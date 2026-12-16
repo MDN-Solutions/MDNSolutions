@@ -68,9 +68,16 @@
   <link rel="preload" href="/catalogo/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/catalogo/assets/css/catalogo.css">
   <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");</script>
+  <link rel="stylesheet" href="/assets/premium/premium.css">
+  <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
   <script src="/catalogo/assets/js/catalogo.js" defer></script>
+  <script src="/assets/vendor/gsap.min.js" defer></script>
+  <script src="/assets/vendor/SplitText.min.js" defer></script>
+  <script src="/assets/vendor/lenis.min.js" defer></script>
+  <script src="/assets/premium/premium.js" defer></script>
 </head>
 <body>
+  <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <svg class="sr-only" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <!-- Ícones: Lucide (lucide.dev), licença ISC -->
@@ -147,6 +154,10 @@
       </div>
     </section>
 
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track"><ul class="ticker__list"><li>Landing pages</li><li>Sites profissionais</li><li>Catálogos e cardápios digitais</li><li>Sistemas personalizados</li><li>Plataformas de cadastro</li><li>Painéis administrativos</li><li>Agendamento</li><li>MDN Flow</li><li>Integração com WhatsApp</li><li>Placas NFC</li><li>QR Codes</li><li>Domínio e publicação</li></ul><ul class="ticker__list ticker__list--copia"><li>Landing pages</li><li>Sites profissionais</li><li>Catálogos e cardápios digitais</li><li>Sistemas personalizados</li><li>Plataformas de cadastro</li><li>Painéis administrativos</li><li>Agendamento</li><li>MDN Flow</li><li>Integração com WhatsApp</li><li>Placas NFC</li><li>QR Codes</li><li>Domínio e publicação</li></ul></div>
+    </div>
     <section class="section" id="solucoes" aria-labelledby="solucoes-titulo">
       <div class="container">
         <div class="section-head">

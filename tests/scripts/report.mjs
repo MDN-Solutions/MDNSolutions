@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const pasta = path.resolve(fileURLToPath(new URL("../../docs/qa", import.meta.url)));
 const auto = JSON.parse(fs.readFileSync(path.join(pasta, "resultados.json"), "utf8"));
 const manual = fs.existsSync(path.join(pasta, "execucao-manual.json")) ? JSON.parse(fs.readFileSync(path.join(pasta, "execucao-manual.json"), "utf8")) : { casos: {} };
-const ordem = ["HTTP, domínios e rotas", "Navegação", "Responsividade", "Interações e conversão", "Acessibilidade e movimento reduzido", "Conteúdo, imagens, assets e SEO", "Performance, rede e segurança", "Compatibilidade e regressão"];
+const ordem = ["HTTP, domínios e rotas", "Navegação", "Responsividade", "Interações e conversão", "Acessibilidade e movimento reduzido", "Conteúdo, imagens, assets e SEO", "Performance, rede e segurança", "Compatibilidade e regressão", "Movimento e animações"];
 const unir = { "Conteúdo, imagens e assets": "Conteúdo, imagens, assets e SEO", "SEO e metadados": "Conteúdo, imagens, assets e SEO" };
 
 const casos = auto.casos.map((c) => {

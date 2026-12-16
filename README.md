@@ -309,3 +309,13 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
 - No GitHub, `.github/workflows/qa.yml` roda tudo isso em cada pull request e envia os resultados como
   artefato. O workflow não publica, não faz deploy e não muda a produção.
 
+## Movimento (GSAP, Lenis e hero 3D)
+
+- `assets/premium/premium.css` e `premium.js` (nas duas páginas): rolagem suave (Lenis), cursor, botões
+  magnéticos, títulos por linha (SplitText), cortina entre página inicial e catálogo e o carregamento
+  do hero 3D. Com "reduzir movimento" nada disso roda.
+- `assets/vendor/`: GSAP, SplitText e Lenis copiados dos pacotes npm, sem CDN (licenças em LICENCAS.md).
+- `js/hero3d.min.js`: monograma MDN em Three.js, gerado de `tools/hero3d/hero3d.src.js`
+  (`cd tools/hero3d && npm install && npm run build`). Só baixa no computador, depois do load.
+- A faixa de serviços do catálogo está no HTML (`.ticker`); se a oferta mudar, atualize a lista ali.
+

@@ -22,6 +22,8 @@
     const doc = document;
     let running = false;
     let position = 0; // posição em decimais (scrollY arredonda em alguns navegadores)
+    // rolagem nativa: a rolagem suave (Lenis) se ressincroniza sozinha pelo evento de scroll
+    const rolarPara = (top) => window.scrollTo({ top, behavior: "instant" });
     let last = 0;
     let frame = 0;
     let touching = false;
@@ -54,17 +56,18 @@
       position += speed() * dt;
       const limit = maxScroll();
       if (position >= limit) {
-        window.scrollTo({ top: limit, behavior: "instant" });
+        rolarPara(limit);
         stop();
         return;
       }
-      window.scrollTo({ top: position, behavior: "instant" });
+      rolarPara(position);
       frame = window.requestAnimationFrame(tick);
     }
 
     function start() {
       if (running) return;
-      if (maxScroll() - window.scrollY < 4) window.scrollTo({ top: 0, behavior: "instant" }); // no fim: recomeça
+      if (window.MDNLenis) window.MDNLenis.stop(); // a rolagem suave descansa enquanto a automática anda
+      if (maxScroll() - window.scrollY < 4) rolarPara(0); // no fim: recomeça
       position = window.scrollY;
       running = true;
       last = window.performance.now();
@@ -76,6 +79,7 @@
       if (!running) return render();
       running = false;
       window.cancelAnimationFrame(frame);
+      if (window.MDNLenis) window.MDNLenis.start();
       render();
     }
 
