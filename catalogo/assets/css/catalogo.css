@@ -315,3 +315,5 @@ a:hover { color: var(--white); }
   .button, .menu-toggle, .tag, .chips li, .svc, .model, .project { border: 1px solid CanvasText; }
   .check-list li::before { forced-color-adjust: none; }
 }
+.model__photo:not(.model__photo--pending) { display: grid; place-items: center; aspect-ratio: 1; background: #ECECEE; }
+.model__photo:not(.model__photo--pending) img { width: 100%; height: 100%; object-fit: contain; }
