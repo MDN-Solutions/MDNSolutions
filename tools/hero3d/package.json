@@ -1,0 +1,13 @@
+{
+  "name": "mdn-hero3d",
+  "private": true,
+  "description": "Gera js/hero3d.min.js (monograma MDN em 3D). Não faz parte do site publicado.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild hero3d.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../../js/hero3d.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

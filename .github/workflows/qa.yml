@@ -1,0 +1,84 @@
+# QA do site: validação de HTML, Lighthouse e a suíte Playwright (Chromium, Firefox e WebKit).
+# Não publica nada, não faz deploy e não altera a produção. O job "producao" só faz leituras (GET) no
+# domínio publicado e roda apenas quando acionado manualmente ou pelo agendamento semanal.
+name: QA do site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 11 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Validação de HTML
+        run: npm run validate:html
+      - name: Lighthouse (celular e computador)
+        run: |
+          node server.mjs &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npm run lighthouse
+      - name: Suíte Playwright
+        run: npx playwright test
+      - name: Relatório de casos
+        if: always()
+        run: npm run report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-resultados
+          path: |
+            docs/qa/
+            tests/test-results/
+          retention-days: 14
+
+  producao:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    env:
+      PROD_URL: https://www.mdnsolutions.com.br
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verificações de produção (somente leitura)
+        run: npx playwright test -g "Produção"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-producao
+          path: docs/qa/resultados.json
+          retention-days: 14

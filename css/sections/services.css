@@ -95,3 +95,28 @@
     grid-column: 2;
   }
 }
+
+/* ---------- Os outros serviços e o caminho para o catálogo ---------- */
+
+.services__more {
+  margin-top: 1.25rem;
+  color: var(--c-pencil);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.services__more-link {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--tap);
+  margin-top: 0.25rem;
+  color: rgb(var(--c-violet));
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.services__more-link:hover {
+  color: var(--c-white);
+}

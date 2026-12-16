@@ -1,0 +1,18 @@
+{
+  "descricao": "Verificações de produção feitas em 16/12/2026 entre 14:32 e 14:40 UTC pela ferramenta da Vercel (web_fetch_vercel_url), somente leitura. Valem para os casos de produção que a suíte automática não consegue rodar neste ambiente (sem acesso de rede ao domínio). Deploy de produção observado: dpl_sFkiVTHJW7iZD8dFRRsXrNRiPb8Y, commit 6cd54d0 (main).",
+  "casos": {
+    "HTTP-025": { "status": "PASS", "real": "GET https://www.mdnsolutions.com.br/ → 200, text/html, título 'Criação de Sites e Sistemas em Olinda e Recife | MDN Solutions'" },
+    "HTTP-026": { "status": "PASS", "real": "GET /catalogo/ → 200, text/html (x-vercel-cache HIT)" },
+    "HTTP-027": { "status": "FAIL", "real": "GET /catalogo (sem barra) → 200 com o HTML do catálogo, que usa caminhos relativos (assets/css/catalogo.css). O navegador resolve para /assets/css/catalogo.css, que responde 404 (x-vercel-error NOT_FOUND): a página abre sem CSS, JS, fontes e imagens. Corrigido na branch (caminhos absolutos /catalogo/assets/...; caso HTTP-004)." },
+    "HTTP-028": { "status": "PASS", "real": "GET /og-image.png → 200, image/png, 177.014 bytes (igual ao arquivo do repositório)" },
+    "HTTP-029": { "status": "PASS", "real": "GET /assets/img/logo.png → 200, PNG 512×512" },
+    "HTTP-030": { "status": "PASS", "real": "GET /pagina-que-nao-existe → 404, x-vercel-error NOT_FOUND" },
+    "HTTP-031": { "status": "FAIL", "real": "A 404 de produção é o texto padrão da Vercel ('The page could not be found / NOT_FOUND'), sem links de volta. Corrigido na branch com 404.html (casos HTTP-006 e HTTP-007)." },
+    "HTTP-032": { "status": "PASS", "real": "GET https://mdnsolutions.com.br/ → 308, location https://www.mdnsolutions.com.br/" },
+    "HTTP-033": { "status": "BLOCKED", "real": "A ferramenta da Vercel converte http:// em https:// antes da requisição e devolveu 200 direto; o redirecionamento não pôde ser observado. Rodar no CI com PROD_URL." },
+    "HTTP-034": { "status": "PASS", "real": "strict-transport-security: max-age=63072000 (2 anos)" },
+    "HTTP-035": { "status": "PASS", "real": "GET /robots.txt → 200, text/plain; Allow: / e Sitemap absoluto" },
+    "HTTP-036": { "status": "PASS", "real": "GET /sitemap.xml → 200, application/xml, 2 URLs (lastmod da home 2026-11-05)" },
+    "CONT-021": { "status": "FAIL", "real": "O HTML de /catalogo/ em produção ainda mostra 'Foto oficial do modelo Google Avaliações/WhatsApp/Instagram a inserir': o commit das fotos entrou na branch catalogo-v3 depois do merge do PR #10. Corrigido na branch (casos CONT-001 a CONT-005)." }
+  }
+}

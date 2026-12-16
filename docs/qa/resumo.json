@@ -1,0 +1,51 @@
+{
+  "geradoEm": "2026-12-16T18:34:54.739Z",
+  "total": 385,
+  "contagem": {
+    "PASS": 369,
+    "BLOCKED": 13,
+    "FAIL": 3
+  },
+  "porCategoria": {
+    "HTTP, domínios e rotas": {
+      "casos": 36,
+      "PASS": 33,
+      "FAIL": 2,
+      "BLOCKED": 1
+    },
+    "Navegação": {
+      "casos": 35,
+      "PASS": 35
+    },
+    "Responsividade": {
+      "casos": 62,
+      "PASS": 62
+    },
+    "Interações e conversão": {
+      "casos": 43,
+      "PASS": 43
+    },
+    "Acessibilidade e movimento reduzido": {
+      "casos": 50,
+      "PASS": 50
+    },
+    "Conteúdo, imagens, assets e SEO": {
+      "casos": 46,
+      "PASS": 45,
+      "FAIL": 1
+    },
+    "Performance, rede e segurança": {
+      "casos": 51,
+      "PASS": 51
+    },
+    "Compatibilidade e regressão": {
+      "casos": 47,
+      "PASS": 35,
+      "BLOCKED": 12
+    },
+    "Movimento e animações": {
+      "casos": 15,
+      "PASS": 15
+    }
+  }
+}

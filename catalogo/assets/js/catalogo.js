@@ -111,54 +111,74 @@
     update();
   }
 
-  /* 3. Formulário → WhatsApp ---------------------------------------------- */
+  /* 3. Pedido de orçamento → WhatsApp ---------------------------------------
+     Nada é salvo nem enviado daqui: o texto vai para o link e só sai do aparelho
+     se a pessoa tocar em "Abrir no WhatsApp". */
   var form = document.querySelector("[data-wa-form]");
   if (form) {
     var status = form.querySelector("[data-form-status]");
+    var result = form.querySelector("[data-wa-result]");
+    var preview = form.querySelector("[data-wa-preview]");
+    var openLink = form.querySelector("[data-wa-open]");
+    var resultTitle = result.querySelector(".quote__result-title");
     var required = [
-      { input: form.elements.nome, error: document.getElementById("e-nome") },
-      { input: form.elements.solucao, error: document.getElementById("e-solucao") }
+      { input: form.elements.nome, error: document.getElementById("e-nome"), label: "Nome" },
+      { input: form.elements.solucao, error: document.getElementById("e-solucao"), label: "Solução desejada" }
     ];
-    var value = function (name) { return (form.elements[name].value || "").trim(); };
+    var oneLine = function (name) { return (form.elements[name].value || "").replace(/\s+/g, " ").trim(); };
+    var setValid = function (item, ok) {
+      item.input.setAttribute("aria-invalid", String(!ok));
+      item.error.hidden = ok;
+    };
+    var clearResult = function () {
+      if (result.hidden) return;
+      result.hidden = true;
+      status.textContent = "";
+    };
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      var firstInvalid = null;
+      var missing = [];
       required.forEach(function (item) {
-        var ok = item.input.value.trim() !== "";
-        item.input.setAttribute("aria-invalid", String(!ok));
-        item.error.hidden = ok;
-        if (!ok && !firstInvalid) firstInvalid = item.input;
+        var ok = oneLine(item.input.name) !== "";
+        setValid(item, ok);
+        if (!ok) missing.push(item);
       });
-      if (firstInvalid) {
-        status.textContent = "Confira os campos destacados.";
-        firstInvalid.focus();
+      if (missing.length) {
+        result.hidden = true;
+        status.textContent = "Preencha " + missing.map(function (item) { return item.label; }).join(" e ") + ".";
+        missing[0].input.focus();
         return;
       }
 
-      var lines = ["Olá, vim pelo catálogo da MDN Solutions e quero conversar sobre um projeto.", ""];
-      lines.push("Nome: " + value("nome"));
-      if (value("empresa")) lines.push("Empresa: " + value("empresa"));
-      if (value("segmento")) lines.push("Segmento: " + value("segmento"));
-      lines.push("Solução de interesse: " + value("solucao"));
-      if (value("descricao")) { lines.push(""); lines.push("Projeto: " + value("descricao")); }
+      var lines = ["Olá, vim pelo catálogo da MDN Solutions e quero um orçamento.", "", "Nome: " + oneLine("nome")];
+      if (oneLine("empresa")) lines.push("Empresa: " + oneLine("empresa"));
+      if (oneLine("segmento")) lines.push("Segmento: " + oneLine("segmento"));
+      lines.push("Solução desejada: " + oneLine("solucao"));
+      var descricao = (form.elements.descricao.value || "").trim();
+      if (descricao) lines.push("Descrição: " + descricao);
+      var message = lines.join("\n");
 
-      var url = form.getAttribute("action") + "?text=" + encodeURIComponent(lines.join("\n"));
-      var win = window.open(url, "_blank", "noopener");
-      status.innerHTML = "";
-      var text = document.createTextNode(win ? "Abrimos o WhatsApp com a sua mensagem pronta. " : "Sua mensagem está pronta. ");
-      var link = document.createElement("a");
-      link.href = url; link.target = "_blank"; link.rel = "noopener";
-      link.textContent = win ? "Se não abriu, toque aqui." : "Toque aqui para abrir o WhatsApp.";
-      status.appendChild(text); status.appendChild(link);
+      preview.textContent = message;
+      openLink.href = form.getAttribute("action") + "?text=" + encodeURIComponent(message);
+      result.hidden = false;
+      status.textContent = "Mensagem pronta. Confira o texto e toque em Abrir no WhatsApp.";
+      resultTitle.setAttribute("tabindex", "-1");
+      resultTitle.focus();
     });
 
-    required.forEach(function (item) {
-      item.input.addEventListener("input", function () {
-        if (item.input.value.trim() !== "") { item.input.setAttribute("aria-invalid", "false"); item.error.hidden = true; }
-      });
-      item.input.addEventListener("change", function () {
-        if (item.input.value.trim() !== "") { item.input.setAttribute("aria-invalid", "false"); item.error.hidden = true; }
+    form.querySelector("[data-wa-edit]").addEventListener("click", function () {
+      clearResult();
+      form.elements.nome.focus();
+    });
+
+    // mudou algum campo depois de montar? a mensagem antiga sai de cena
+    ["input", "change"].forEach(function (type) {
+      form.addEventListener(type, function (event) {
+        required.forEach(function (item) {
+          if (event.target === item.input && oneLine(item.input.name) !== "") setValid(item, true);
+        });
+        clearResult();
       });
     });
   }
