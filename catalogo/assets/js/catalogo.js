@@ -163,19 +163,21 @@
     });
   }
 
-  /* 4. Botão flutuante do WhatsApp: aparece depois da abertura ---------------- */
+  /* 4. Botão flutuante do WhatsApp: aparece fora da abertura e do contato ------ */
   var waFloat = document.querySelector(".wa-float");
   var hero = document.getElementById("inicio");
   var contact = document.getElementById("contato");
-  if (waFloat && hero && "IntersectionObserver" in window) {
-    // Some na abertura (já tem os botões) e na seção de contato (tem o formulário).
-    var visible = {};
-    waFloat.classList.add("is-hidden");
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
-      waFloat.classList.toggle("is-hidden", !!(visible.inicio || visible.contato));
-    }, { threshold: 0.15 });
-    observer.observe(hero);
-    if (contact) observer.observe(contact);
+  if (waFloat) {
+    if (hero && "IntersectionObserver" in window) {
+      var visible = {};
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
+        waFloat.classList.toggle("is-shown", !(visible.inicio || visible.contato));
+      }, { threshold: 0.15 });
+      observer.observe(hero);
+      if (contact) observer.observe(contact);
+    } else {
+      waFloat.classList.add("is-shown");
+    }
   }
 })();
