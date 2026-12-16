@@ -111,3 +111,30 @@ Os valores são de laboratório, com a limitação simulada padrão do Lighthous
 6. **Melhorias opcionais:**
    - O botão de rolagem automática fica no fim da ordem do teclado.
    - Ainda não há Content-Security-Policy; ela exige testar os scripts inline antes.
+
+## G. Camada de movimento (branch `motion-premium`, sobre a `auditoria-qa`)
+
+Inspirada nas técnicas de Lamborghini, Cuberto, Refokus, Landing Love e Awwwards. Nenhuma arte, modelo ou texto delas foi copiado.
+
+- **Hero 3D:** monograma MDN em Three.js com uma rede de partículas. Só carrega no computador com mouse e WebGL, depois do evento `load`. No celular e com "reduzir movimento", a ilustração SVG original continua.
+- **Rolagem suave (Lenis):** convive com o motor de cenas. As âncoras chegam ao mesmo ponto da âncora nativa, e o Lenis descansa enquanto a rolagem automática anda.
+- **Cursor e botões:** cursor que segue o mouse ("Abrir" sobre projetos) e botões magnéticos, só com mouse.
+- **Títulos:** revelados linha a linha (GSAP SplitText), com o texto preservado para leitores de tela.
+- **Navegação entre páginas:** cortina na ida e volta entre a página inicial e o catálogo.
+- **Catálogo:** faixa infinita com os serviços oficiais.
+- **Bibliotecas:** GSAP 3.15.1, SplitText, Lenis 1.3.31 e three 0.187.0, servidas pelo próprio site (`assets/vendor/`, licenças em `LICENCAS.md`).
+
+**Peso:**
+- Página inicial: +~120 KB comprimidos de scripts de movimento.
+- Hero 3D: 574 KB sem compressão (cerca de 148 KB com gzip), baixado só no computador.
+
+**Testes:** 15 casos novos (MOT-001 a MOT-015). Total de 385 casos: 369 PASS, 3 FAIL (os mesmos defeitos de produção já corrigidos) e 13 BLOCKED.
+
+| Lighthouse | Desempenho | Acessibilidade | Boas práticas | SEO |
+|---|---:|---:|---:|---:|
+| Página inicial, celular | 96 | 100 | 100 | 100 |
+| Página inicial, computador | 100 | 100 | 100 | 100 |
+| Catálogo, celular | 100 | 100 | 100 | 100 |
+| Catálogo, computador | 100 | 100 | 100 | 100 |
+
+Para gerar o hero de novo: `cd tools/hero3d && npm install && npm run build` (o resultado vai para `js/hero3d.min.js`).

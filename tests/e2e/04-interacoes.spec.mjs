@@ -79,7 +79,7 @@ for (const [id, como, acao] of interrupcoes) {
     await abrir(page, HOME, DESKTOP);
     await iniciarAutoplay(page);
     await acao(page);
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1100); // a rolagem suave termina o próprio gesto (inércia curta) antes de medir
     const e1 = await estado(page); await page.waitForTimeout(800); const e2 = await estado(page);
     r(`depois de ${como}: estado ${e1.estado}, scrollY ${e1.y} → ${e2.y} em 0,8 s`);
     expect(e1.estado).toBe("paused");

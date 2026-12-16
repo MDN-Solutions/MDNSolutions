@@ -1,11 +1,11 @@
 {
-  "geradoEm": "2026-12-16T15:41:40.197Z",
-  "inicio": "2026-12-16T15:36:57.425Z",
+  "geradoEm": "2026-12-16T18:34:54.739Z",
+  "inicio": "2026-12-16T18:29:33.141Z",
   "playwright": "1.66.0",
   "statusGeral": "passed",
-  "total": 370,
+  "total": 385,
   "contagem": {
-    "PASS": 345,
+    "PASS": 360,
     "BLOCKED": 25
   },
   "casos": [
@@ -20,7 +20,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2948
+      "duracaoMs": 2484
     },
     {
       "id": "A11Y-002",
@@ -33,7 +33,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3261
+      "duracaoMs": 2642
     },
     {
       "id": "A11Y-003",
@@ -46,7 +46,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3364
+      "duracaoMs": 2454
     },
     {
       "id": "A11Y-004",
@@ -59,7 +59,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3528
+      "duracaoMs": 2485
     },
     {
       "id": "A11Y-005",
@@ -72,7 +72,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3491
+      "duracaoMs": 2701
     },
     {
       "id": "A11Y-006",
@@ -85,7 +85,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3724
+      "duracaoMs": 4048
     },
     {
       "id": "A11Y-007",
@@ -98,7 +98,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4039
+      "duracaoMs": 5208
     },
     {
       "id": "A11Y-008",
@@ -111,7 +111,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3996
+      "duracaoMs": 5108
     },
     {
       "id": "A11Y-009",
@@ -124,7 +124,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3464
+      "duracaoMs": 4361
     },
     {
       "id": "A11Y-010",
@@ -137,7 +137,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3019
+      "duracaoMs": 2534
     },
     {
       "id": "A11Y-011",
@@ -150,7 +150,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2731
+      "duracaoMs": 2561
     },
     {
       "id": "A11Y-012",
@@ -163,7 +163,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2864
+      "duracaoMs": 2574
     },
     {
       "id": "A11Y-013",
@@ -176,7 +176,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2954
+      "duracaoMs": 2633
     },
     {
       "id": "A11Y-014",
@@ -189,7 +189,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3128
+      "duracaoMs": 2799
     },
     {
       "id": "A11Y-015",
@@ -202,7 +202,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3831
+      "duracaoMs": 3188
     },
     {
       "id": "A11Y-016",
@@ -215,7 +215,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4061
+      "duracaoMs": 3693
     },
     {
       "id": "A11Y-017",
@@ -228,7 +228,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4526
+      "duracaoMs": 2879
     },
     {
       "id": "A11Y-018",
@@ -241,7 +241,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4109
+      "duracaoMs": 2879
     },
     {
       "id": "A11Y-019",
@@ -254,7 +254,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2083
+      "duracaoMs": 1891
     },
     {
       "id": "A11Y-020",
@@ -267,7 +267,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3985
+      "duracaoMs": 3755
     },
     {
       "id": "A11Y-021",
@@ -280,7 +280,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1900
+      "duracaoMs": 1840
     },
     {
       "id": "A11Y-022",
@@ -293,7 +293,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2738
+      "duracaoMs": 2186
     },
     {
       "id": "A11Y-023",
@@ -306,7 +306,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1216
+      "duracaoMs": 1098
     },
     {
       "id": "A11Y-024",
@@ -319,7 +319,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 572
+      "duracaoMs": 635
     },
     {
       "id": "A11Y-025",
@@ -332,7 +332,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 538
+      "duracaoMs": 499
     },
     {
       "id": "A11Y-026",
@@ -345,7 +345,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 669
+      "duracaoMs": 699
     },
     {
       "id": "A11Y-027",
@@ -358,7 +358,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 592
+      "duracaoMs": 571
     },
     {
       "id": "A11Y-028",
@@ -371,7 +371,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 670
+      "duracaoMs": 718
     },
     {
       "id": "A11Y-029",
@@ -384,7 +384,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 465
+      "duracaoMs": 506
     },
     {
       "id": "A11Y-030",
@@ -397,7 +397,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1670
+      "duracaoMs": 3936
     },
     {
       "id": "A11Y-031",
@@ -410,7 +410,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1105
+      "duracaoMs": 1233
     },
     {
       "id": "A11Y-032",
@@ -423,7 +423,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 526
+      "duracaoMs": 509
     },
     {
       "id": "A11Y-033",
@@ -436,7 +436,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 742
+      "duracaoMs": 552
     },
     {
       "id": "A11Y-034",
@@ -449,7 +449,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1158
+      "duracaoMs": 1070
     },
     {
       "id": "A11Y-035",
@@ -462,7 +462,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 930
+      "duracaoMs": 975
     },
     {
       "id": "A11Y-036",
@@ -475,7 +475,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1542
+      "duracaoMs": 1465
     },
     {
       "id": "A11Y-037",
@@ -488,7 +488,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 416
+      "duracaoMs": 362
     },
     {
       "id": "A11Y-038",
@@ -501,7 +501,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 490
+      "duracaoMs": 2278
     },
     {
       "id": "A11Y-039",
@@ -514,7 +514,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 745
+      "duracaoMs": 576
     },
     {
       "id": "A11Y-040",
@@ -527,7 +527,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 723
+      "duracaoMs": 555
     },
     {
       "id": "A11Y-041",
@@ -540,7 +540,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 824
+      "duracaoMs": 645
     },
     {
       "id": "A11Y-042",
@@ -553,7 +553,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 550
+      "duracaoMs": 509
     },
     {
       "id": "A11Y-043",
@@ -566,7 +566,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 478
+      "duracaoMs": 434
     },
     {
       "id": "A11Y-044",
@@ -579,7 +579,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 548
+      "duracaoMs": 565
     },
     {
       "id": "A11Y-045",
@@ -592,7 +592,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1173
+      "duracaoMs": 3343
     },
     {
       "id": "A11Y-046",
@@ -605,7 +605,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 583
+      "duracaoMs": 556
     },
     {
       "id": "A11Y-047",
@@ -618,7 +618,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 463
+      "duracaoMs": 455
     },
     {
       "id": "A11Y-048",
@@ -631,7 +631,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 814
+      "duracaoMs": 750
     },
     {
       "id": "A11Y-049",
@@ -644,7 +644,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 907
+      "duracaoMs": 916
     },
     {
       "id": "A11Y-050",
@@ -657,7 +657,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1915
+      "duracaoMs": 1847
     },
     {
       "id": "COMP-001",
@@ -670,7 +670,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2483
+      "duracaoMs": 4385
     },
     {
       "id": "COMP-002",
@@ -683,7 +683,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1691
+      "duracaoMs": 1639
     },
     {
       "id": "COMP-003",
@@ -696,7 +696,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1565
+      "duracaoMs": 2696
     },
     {
       "id": "COMP-004",
@@ -709,7 +709,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1420
+      "duracaoMs": 930
     },
     {
       "id": "COMP-005",
@@ -722,7 +722,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4599
+      "duracaoMs": 4568
     },
     {
       "id": "COMP-006",
@@ -731,11 +731,11 @@
       "pre": "Chromium instalado pelo Playwright (no CI: npx playwright install --with-deps).",
       "procedimento": "Abrir o navegador Chromium e executar o fluxo: rolagem automática só começa quando a pessoa pede",
       "esperado": "Fluxo concluído sem erros",
-      "real": "Chromium 158.0.8127.107: scrollY após 3,5 s sem tocar: 0; 1,5 s após tocar: 226",
+      "real": "Chromium 158.0.8127.107: scrollY após 3,5 s sem tocar: 0; 1,5 s após tocar: 302",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 6620
+      "duracaoMs": 7126
     },
     {
       "id": "COMP-011",
@@ -748,7 +748,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 227
+      "duracaoMs": 148
     },
     {
       "id": "COMP-012",
@@ -761,7 +761,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 217
+      "duracaoMs": 173
     },
     {
       "id": "COMP-013",
@@ -774,7 +774,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 239
+      "duracaoMs": 138
     },
     {
       "id": "COMP-014",
@@ -787,7 +787,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 282
+      "duracaoMs": 168
     },
     {
       "id": "COMP-015",
@@ -800,7 +800,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 269
+      "duracaoMs": 156
     },
     {
       "id": "COMP-016",
@@ -813,7 +813,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 273
+      "duracaoMs": 209
     },
     {
       "id": "COMP-021",
@@ -826,7 +826,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 297
+      "duracaoMs": 229
     },
     {
       "id": "COMP-022",
@@ -839,7 +839,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 259
+      "duracaoMs": 201
     },
     {
       "id": "COMP-023",
@@ -852,7 +852,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 313
+      "duracaoMs": 184
     },
     {
       "id": "COMP-024",
@@ -865,7 +865,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 225
+      "duracaoMs": 159
     },
     {
       "id": "COMP-025",
@@ -878,7 +878,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 207
+      "duracaoMs": 158
     },
     {
       "id": "COMP-026",
@@ -891,7 +891,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 234
+      "duracaoMs": 177
     },
     {
       "id": "COMP-031",
@@ -904,7 +904,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1762
+      "duracaoMs": 1323
     },
     {
       "id": "COMP-032",
@@ -917,7 +917,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1661
+      "duracaoMs": 1228
     },
     {
       "id": "COMP-033",
@@ -930,7 +930,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1719
+      "duracaoMs": 1432
     },
     {
       "id": "COMP-034",
@@ -943,7 +943,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1677
+      "duracaoMs": 1387
     },
     {
       "id": "COMP-035",
@@ -956,7 +956,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2672
+      "duracaoMs": 1947
     },
     {
       "id": "COMP-036",
@@ -969,7 +969,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2532
+      "duracaoMs": 1852
     },
     {
       "id": "COMP-037",
@@ -982,7 +982,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1515
+      "duracaoMs": 1704
     },
     {
       "id": "COMP-038",
@@ -995,7 +995,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2294
+      "duracaoMs": 1780
     },
     {
       "id": "COMP-039",
@@ -1008,7 +1008,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 749
+      "duracaoMs": 774
     },
     {
       "id": "COMP-040",
@@ -1021,7 +1021,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 835
+      "duracaoMs": 781
     },
     {
       "id": "COMP-041",
@@ -1034,7 +1034,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 736
+      "duracaoMs": 737
     },
     {
       "id": "COMP-042",
@@ -1047,7 +1047,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 448
+      "duracaoMs": 603
     },
     {
       "id": "COMP-043",
@@ -1056,11 +1056,11 @@
       "pre": "Chromium com rede emulada via DevTools: 150 ms de latência, 1,6 Mbps.",
       "procedimento": "Emular a rede e medir o tempo até o h1 do catálogo e da página inicial ficarem visíveis",
       "esperado": "Menos de 5 s em cada página",
-      "real": "/catalogo/: 1.1 s, /: 1.6 s",
+      "real": "/catalogo/: 1.1 s, /: 1.7 s",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4449
+      "duracaoMs": 4809
     },
     {
       "id": "COMP-044",
@@ -1073,7 +1073,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 492
+      "duracaoMs": 435
     },
     {
       "id": "COMP-045",
@@ -1086,7 +1086,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 358
+      "duracaoMs": 225
     },
     {
       "id": "COMP-046",
@@ -1099,7 +1099,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 260
+      "duracaoMs": 194
     },
     {
       "id": "CONT-001",
@@ -1112,7 +1112,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 493
+      "duracaoMs": 488
     },
     {
       "id": "CONT-002",
@@ -1125,7 +1125,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 864
+      "duracaoMs": 582
     },
     {
       "id": "CONT-003",
@@ -1138,7 +1138,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 457
+      "duracaoMs": 441
     },
     {
       "id": "CONT-004",
@@ -1151,7 +1151,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1050
+      "duracaoMs": 819
     },
     {
       "id": "CONT-005",
@@ -1164,7 +1164,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 507
+      "duracaoMs": 528
     },
     {
       "id": "CONT-006",
@@ -1177,7 +1177,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 529
+      "duracaoMs": 562
     },
     {
       "id": "CONT-007",
@@ -1190,7 +1190,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1211
+      "duracaoMs": 1219
     },
     {
       "id": "CONT-008",
@@ -1203,7 +1203,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1275
+      "duracaoMs": 1211
     },
     {
       "id": "CONT-009",
@@ -1216,7 +1216,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 888
+      "duracaoMs": 759
     },
     {
       "id": "CONT-010",
@@ -1229,7 +1229,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1239
+      "duracaoMs": 1261
     },
     {
       "id": "CONT-011",
@@ -1242,7 +1242,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 950
+      "duracaoMs": 1040
     },
     {
       "id": "CONT-012",
@@ -1255,7 +1255,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1470
+      "duracaoMs": 1398
     },
     {
       "id": "CONT-013",
@@ -1268,7 +1268,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 812
+      "duracaoMs": 667
     },
     {
       "id": "CONT-014",
@@ -1281,7 +1281,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1428
+      "duracaoMs": 1145
     },
     {
       "id": "CONT-015",
@@ -1294,7 +1294,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1511
+      "duracaoMs": 1501
     },
     {
       "id": "CONT-016",
@@ -1307,7 +1307,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1328
+      "duracaoMs": 1185
     },
     {
       "id": "CONT-017",
@@ -1320,7 +1320,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1512
+      "duracaoMs": 1216
     },
     {
       "id": "CONT-018",
@@ -1333,7 +1333,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 270
+      "duracaoMs": 242
     },
     {
       "id": "CONT-019",
@@ -1346,7 +1346,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 875
+      "duracaoMs": 650
     },
     {
       "id": "CONT-020",
@@ -1359,7 +1359,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2055
+      "duracaoMs": 1721
     },
     {
       "id": "CONT-021",
@@ -1372,7 +1372,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 210
+      "duracaoMs": 179
     },
     {
       "id": "HTTP-001",
@@ -1381,11 +1381,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "GET /",
       "esperado": "Status 200 e Content-Type com \"text/html\"",
-      "real": "status 200, text/html; charset=utf-8, 66322 bytes",
+      "real": "status 200, text/html; charset=utf-8, 67208 bytes",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 484
+      "duracaoMs": 415
     },
     {
       "id": "HTTP-002",
@@ -1394,11 +1394,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "GET /index.html",
       "esperado": "Status 200 e Content-Type com \"text/html\"",
-      "real": "status 200, text/html; charset=utf-8, 66322 bytes",
+      "real": "status 200, text/html; charset=utf-8, 67208 bytes",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 507
+      "duracaoMs": 421
     },
     {
       "id": "HTTP-003",
@@ -1407,11 +1407,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "GET /catalogo/",
       "esperado": "Status 200 e Content-Type com \"text/html\"",
-      "real": "status 200, text/html; charset=utf-8, 45928 bytes",
+      "real": "status 200, text/html; charset=utf-8, 47628 bytes",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 230
+      "duracaoMs": 210
     },
     {
       "id": "HTTP-004",
@@ -1424,7 +1424,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 597
+      "duracaoMs": 626
     },
     {
       "id": "HTTP-005",
@@ -1433,11 +1433,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "GET /catalogo/index.html",
       "esperado": "Status 200 e Content-Type com \"text/html\"",
-      "real": "status 200, text/html; charset=utf-8, 45928 bytes",
+      "real": "status 200, text/html; charset=utf-8, 47628 bytes",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 293
+      "duracaoMs": 194
     },
     {
       "id": "HTTP-006",
@@ -1450,7 +1450,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 500
+      "duracaoMs": 322
     },
     {
       "id": "HTTP-007",
@@ -1463,7 +1463,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 569
+      "duracaoMs": 365
     },
     {
       "id": "HTTP-008",
@@ -1476,7 +1476,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 264
+      "duracaoMs": 231
     },
     {
       "id": "HTTP-009",
@@ -1489,7 +1489,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 260
+      "duracaoMs": 218
     },
     {
       "id": "HTTP-010",
@@ -1502,7 +1502,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 317
+      "duracaoMs": 209
     },
     {
       "id": "HTTP-011",
@@ -1515,7 +1515,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 292
+      "duracaoMs": 210
     },
     {
       "id": "HTTP-012",
@@ -1528,7 +1528,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 305
+      "duracaoMs": 243
     },
     {
       "id": "HTTP-013",
@@ -1541,7 +1541,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 309
+      "duracaoMs": 201
     },
     {
       "id": "HTTP-014",
@@ -1554,7 +1554,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 280
+      "duracaoMs": 282
     },
     {
       "id": "HTTP-015",
@@ -1567,7 +1567,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 263
+      "duracaoMs": 244
     },
     {
       "id": "HTTP-016",
@@ -1580,7 +1580,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 254
+      "duracaoMs": 245
     },
     {
       "id": "HTTP-017",
@@ -1593,7 +1593,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 319
+      "duracaoMs": 251
     },
     {
       "id": "HTTP-018",
@@ -1606,7 +1606,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 281
+      "duracaoMs": 185
     },
     {
       "id": "HTTP-019",
@@ -1619,7 +1619,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 322
+      "duracaoMs": 199
     },
     {
       "id": "HTTP-020",
@@ -1632,7 +1632,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 281
+      "duracaoMs": 210
     },
     {
       "id": "HTTP-021",
@@ -1645,7 +1645,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 337
+      "duracaoMs": 183
     },
     {
       "id": "HTTP-022",
@@ -1658,7 +1658,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 266
+      "duracaoMs": 209
     },
     {
       "id": "HTTP-023",
@@ -1671,7 +1671,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 287
+      "duracaoMs": 215
     },
     {
       "id": "HTTP-024",
@@ -1680,11 +1680,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Ler .vercelignore e requisitar /tests/package.json, /docs/qa/ e /.github/",
       "esperado": ".vercelignore lista tests, docs e .github; as três rotas respondem 404",
-      "real": ".vercelignore: tests, docs, .github; /tests/package.json → 404, /docs/qa/ → 404, /.github/workflows/qa.yml → 404",
+      "real": ".vercelignore: tests, docs, .github, tools; /tests/package.json → 404, /docs/qa/ → 404, /.github/workflows/qa.yml → 404",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 308
+      "duracaoMs": 153
     },
     {
       "id": "HTTP-025",
@@ -1697,7 +1697,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 293
+      "duracaoMs": 224
     },
     {
       "id": "HTTP-026",
@@ -1710,7 +1710,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 249
+      "duracaoMs": 164
     },
     {
       "id": "HTTP-027",
@@ -1723,7 +1723,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 249
+      "duracaoMs": 202
     },
     {
       "id": "HTTP-028",
@@ -1736,7 +1736,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 218
+      "duracaoMs": 196
     },
     {
       "id": "HTTP-029",
@@ -1749,7 +1749,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 254
+      "duracaoMs": 202
     },
     {
       "id": "HTTP-030",
@@ -1762,7 +1762,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 244
+      "duracaoMs": 165
     },
     {
       "id": "HTTP-031",
@@ -1775,7 +1775,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 270
+      "duracaoMs": 137
     },
     {
       "id": "HTTP-032",
@@ -1788,7 +1788,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 222
+      "duracaoMs": 185
     },
     {
       "id": "HTTP-033",
@@ -1801,7 +1801,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 290
+      "duracaoMs": 173
     },
     {
       "id": "HTTP-034",
@@ -1814,7 +1814,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 208
+      "duracaoMs": 160
     },
     {
       "id": "HTTP-035",
@@ -1827,7 +1827,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 265
+      "duracaoMs": 179
     },
     {
       "id": "HTTP-036",
@@ -1840,7 +1840,7 @@
       "status": "BLOCKED",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 273
+      "duracaoMs": 167
     },
     {
       "id": "INT-001",
@@ -1853,7 +1853,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 5995
+      "duracaoMs": 6106
     },
     {
       "id": "INT-002",
@@ -1866,7 +1866,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 885
+      "duracaoMs": 897
     },
     {
       "id": "INT-003",
@@ -1875,11 +1875,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Clicar no botão e medir scrollY depois de 1,5 s",
       "esperado": "Página descendo, aria-pressed=true e rótulo 'Pausar rolagem'",
-      "real": "scrollY 316 após 1,5 s, estado playing, aria-pressed true, rótulo \"Pausar rolagem\"",
+      "real": "scrollY 232 após 1,5 s, estado playing, aria-pressed true, rótulo \"Pausar rolagem\"",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2596
+      "duracaoMs": 2758
     },
     {
       "id": "INT-004",
@@ -1888,11 +1888,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Iniciar, clicar no botão outra vez e medir scrollY por 1 s",
       "esperado": "scrollY parado e aria-pressed=false",
-      "real": "scrollY 146 → 146 em 1 s, estado paused, aria-pressed false",
+      "real": "scrollY 217 → 217 em 1 s, estado paused, aria-pressed false",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2674
+      "duracaoMs": 6614
     },
     {
       "id": "INT-005",
@@ -1901,11 +1901,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Focar o botão, apertar Enter, esperar 1,2 s e apertar Espaço",
       "esperado": "Enter inicia (playing) e Espaço pausa (paused), sem a página pular pelo Espaço",
-      "real": "Enter → playing (y 181); Espaço → paused (y 181 → 181)",
+      "real": "Enter → playing (y 15); Espaço → paused (y 15 → 15)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3332
+      "duracaoMs": 4251
     },
     {
       "id": "INT-006",
@@ -1914,11 +1914,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Iniciar a rolagem automática e simular roda do mouse",
       "esperado": "Estado 'paused' e página parada",
-      "real": "depois de roda do mouse: estado paused, scrollY 268 → 268 em 0,8 s",
+      "real": "depois de roda do mouse: estado paused, scrollY 291 → 291 em 0,8 s",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3527
+      "duracaoMs": 6484
     },
     {
       "id": "INT-007",
@@ -1931,7 +1931,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2452
+      "duracaoMs": 5268
     },
     {
       "id": "INT-008",
@@ -1944,7 +1944,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4147
+      "duracaoMs": 6589
     },
     {
       "id": "INT-009",
@@ -1953,11 +1953,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Iniciar a rolagem automática e simular toque na tela",
       "esperado": "Estado 'paused' e página parada",
-      "real": "depois de toque na tela: estado paused, scrollY 134 → 134 em 0,8 s",
+      "real": "depois de toque na tela: estado paused, scrollY 132 → 132 em 0,8 s",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3118
+      "duracaoMs": 6508
     },
     {
       "id": "INT-010",
@@ -1970,7 +1970,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4785
+      "duracaoMs": 4572
     },
     {
       "id": "INT-011",
@@ -1983,7 +1983,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3197
+      "duracaoMs": 3682
     },
     {
       "id": "INT-012",
@@ -1992,11 +1992,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Iniciar a rolagem automática e simular troca de aba (página oculta)",
       "esperado": "Estado 'paused' e página parada",
-      "real": "depois de troca de aba (página oculta): estado paused, scrollY 121 → 121 em 0,8 s",
+      "real": "depois de troca de aba (página oculta): estado paused, scrollY 125 → 125 em 0,8 s",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2995
+      "duracaoMs": 5661
     },
     {
       "id": "INT-013",
@@ -2005,11 +2005,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Iniciar a rolagem automática e simular foco movido para outro elemento (leitor de tela ou script)",
       "esperado": "Estado 'paused' e página parada",
-      "real": "depois de foco movido para outro elemento (leitor de tela ou script): estado paused, scrollY 121 → 121 em 0,8 s",
+      "real": "depois de foco movido para outro elemento (leitor de tela ou script): estado paused, scrollY 123 → 123 em 0,8 s",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3002
+      "duracaoMs": 6227
     },
     {
       "id": "INT-015",
@@ -2022,7 +2022,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1035
+      "duracaoMs": 985
     },
     {
       "id": "INT-016",
@@ -2035,7 +2035,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1320
+      "duracaoMs": 2760
     },
     {
       "id": "INT-017",
@@ -2048,7 +2048,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 974
+      "duracaoMs": 965
     },
     {
       "id": "INT-018",
@@ -2061,7 +2061,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1134
+      "duracaoMs": 845
     },
     {
       "id": "INT-019",
@@ -2074,7 +2074,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1205
+      "duracaoMs": 1122
     },
     {
       "id": "INT-020",
@@ -2087,7 +2087,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1113
+      "duracaoMs": 1042
     },
     {
       "id": "INT-021",
@@ -2100,7 +2100,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1137
+      "duracaoMs": 1028
     },
     {
       "id": "INT-022",
@@ -2113,7 +2113,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1164
+      "duracaoMs": 1079
     },
     {
       "id": "INT-023",
@@ -2126,7 +2126,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1247
+      "duracaoMs": 1113
     },
     {
       "id": "INT-024",
@@ -2139,7 +2139,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1210
+      "duracaoMs": 1105
     },
     {
       "id": "INT-025",
@@ -2152,7 +2152,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1190
+      "duracaoMs": 1034
     },
     {
       "id": "INT-026",
@@ -2165,7 +2165,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1295
+      "duracaoMs": 1008
     },
     {
       "id": "INT-027",
@@ -2178,7 +2178,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1231
+      "duracaoMs": 1077
     },
     {
       "id": "INT-028",
@@ -2191,7 +2191,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1068
+      "duracaoMs": 927
     },
     {
       "id": "INT-029",
@@ -2204,7 +2204,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1414
+      "duracaoMs": 1040
     },
     {
       "id": "INT-030",
@@ -2217,7 +2217,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1701
+      "duracaoMs": 1481
     },
     {
       "id": "INT-031",
@@ -2230,7 +2230,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1797
+      "duracaoMs": 1562
     },
     {
       "id": "INT-032",
@@ -2243,7 +2243,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1935
+      "duracaoMs": 1976
     },
     {
       "id": "INT-033",
@@ -2256,7 +2256,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1163
+      "duracaoMs": 1095
     },
     {
       "id": "INT-034",
@@ -2269,7 +2269,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 769
+      "duracaoMs": 606
     },
     {
       "id": "INT-035",
@@ -2282,7 +2282,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1288
+      "duracaoMs": 1129
     },
     {
       "id": "INT-036",
@@ -2295,7 +2295,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1144
+      "duracaoMs": 952
     },
     {
       "id": "INT-037",
@@ -2308,7 +2308,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1016
+      "duracaoMs": 528
     },
     {
       "id": "INT-038",
@@ -2321,7 +2321,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 872
+      "duracaoMs": 789
     },
     {
       "id": "INT-039",
@@ -2334,7 +2334,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 918
+      "duracaoMs": 1029
     },
     {
       "id": "INT-040",
@@ -2347,7 +2347,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1031
+      "duracaoMs": 815
     },
     {
       "id": "INT-041",
@@ -2360,7 +2360,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 847
+      "duracaoMs": 688
     },
     {
       "id": "INT-042",
@@ -2373,7 +2373,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2338
+      "duracaoMs": 2222
     },
     {
       "id": "INT-043",
@@ -2386,7 +2386,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 535
+      "duracaoMs": 492
     },
     {
       "id": "INT-044",
@@ -2399,7 +2399,202 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 604
+      "duracaoMs": 524
+    },
+    {
+      "id": "MOT-001",
+      "descricao": "Bibliotecas de animação servidas pelo próprio site",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Abrir as duas páginas e listar de onde vêm GSAP, SplitText, Lenis e o script de movimento",
+      "esperado": "Todos do próprio domínio, com status 200, e nenhuma CDN externa",
+      "real": "/assets/premium/premium.css 200, /assets/vendor/lenis.min.js 200, /assets/premium/premium.js 200, /assets/vendor/SplitText.min.js 200, /assets/vendor/gsap.min.js 200; externas: 0",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 1310
+    },
+    {
+      "id": "MOT-002",
+      "descricao": "Rolagem suave ligada no computador",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Abrir a página inicial e o catálogo em 1440×900",
+      "esperado": "html com a classe lenis e window.MDNLenis nas duas",
+      "real": "página inicial true, catálogo true",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 1390
+    },
+    {
+      "id": "MOT-003",
+      "descricao": "Com 'reduzir movimento' o site volta ao comportamento nativo",
+      "categoria": "Movimento e animações",
+      "pre": "Chromium com prefers-reduced-motion: reduce.",
+      "procedimento": "Abrir o catálogo e a página inicial com reduzir movimento e procurar Lenis, cursor, títulos divididos, cortina e faixa animada",
+      "esperado": "Nada disso ativo",
+      "real": "{\"lenis\":false,\"cursor\":false,\"linhas\":0,\"cortina\":\"none\",\"faixa\":\"none\",\"hero3d\":false} | {\"lenis\":false,\"cursor\":false,\"linhas\":0,\"cortina\":\"none\",\"faixa\":\"none\",\"hero3d\":false}",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 1593
+    },
+    {
+      "id": "MOT-004",
+      "descricao": "Cursor segue o mouse, cresce em links e mostra 'Abrir' nos projetos",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Mover o mouse sobre texto, sobre um link do menu e sobre o link de um projeto do catálogo",
+      "esperado": "Cursor visível; classe is-link no menu; is-view com rótulo 'Abrir' no projeto",
+      "real": "visível true; sobre o menu: cursor is-on is-link; sobre o projeto: cursor is-on is-view / Abrir",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 1425
+    },
+    {
+      "id": "MOT-005",
+      "descricao": "Em telas de toque não há cursor nem botões magnéticos",
+      "categoria": "Movimento e animações",
+      "pre": "Contexto com toque (isMobile, hasTouch), 390×844.",
+      "procedimento": "Abrir as duas páginas em modo celular com toque",
+      "esperado": "Nenhum .cursor e nenhum [data-magnetic]",
+      "real": "página inicial 0,0, catálogo 0,0 (cursores, magnéticos)",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 981
+    },
+    {
+      "id": "MOT-006",
+      "descricao": "Botão magnético acompanha o mouse e volta ao lugar",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Mover o mouse para a borda do botão principal do catálogo e depois sair dele",
+      "esperado": "--mag-x diferente de 0 com o mouse dentro e volta a ~0 depois de sair",
+      "real": "--mag-x com o mouse na borda: 36.2px; depois de sair: 0.0px",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 2975
+    },
+    {
+      "id": "MOT-007",
+      "descricao": "Títulos revelados por linha mantêm o texto para leitores de tela",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Ler o título 'Soluções' do catálogo depois da divisão em linhas",
+      "esperado": "Dividido em linhas com máscara e nome acessível igual ao texto original",
+      "real": "linhas 1, aria-label \"Soluções\", título encontrado pelo nome acessível: 1",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 571
+    },
+    {
+      "id": "MOT-008",
+      "descricao": "Nenhum título fica escondido depois de entrar na tela",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Percorrer o catálogo inteiro devagar e medir o deslocamento de cada linha dividida",
+      "esperado": "Todas as linhas no lugar (deslocamento < 1px)",
+      "real": "9 linhas; ainda deslocadas: nenhuma",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 4344
+    },
+    {
+      "id": "MOT-009",
+      "descricao": "Cortina cobre a tela na ida do catálogo para a página inicial e sai sozinha na chegada",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Clicar na marca do catálogo, medir a cortina antes da troca e na página inicial depois de 1,5 s",
+      "esperado": "Antes da troca: cortina no topo (≈ 0px); depois: página inicial com a cortina já escondida",
+      "real": "cortina cobriu antes da troca; na chegada: curtain-in=true, visibilidade hidden",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 3711
+    },
+    {
+      "id": "MOT-010",
+      "descricao": "Âncoras suaves chegam ao mesmo ponto da âncora nativa e atualizam o endereço",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "No catálogo, clicar em 'Projetos' no menu, esperar e comparar com a posição de scrollIntoView",
+      "esperado": "Diferença ≤ 2px e endereço com #projetos",
+      "real": "suave 3365px, nativo 3365px, endereço #projetos",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 2609
+    },
+    {
+      "id": "MOT-011",
+      "descricao": "Faixa de serviços do catálogo anda, é decorativa e só cita serviços oficiais",
+      "categoria": "Movimento e animações",
+      "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
+      "procedimento": "Ler aria-hidden, animação e itens da faixa",
+      "esperado": "aria-hidden=true, animação rodando e itens todos presentes na lista de soluções",
+      "real": "aria-hidden true, animando true, 12 itens; fora da lista de soluções: nenhum",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 512
+    },
+    {
+      "id": "MOT-012",
+      "descricao": "Hero 3D com o monograma MDN carrega no computador e substitui a ilustração",
+      "categoria": "Movimento e animações",
+      "pre": "Chromium com WebGL por software (SwiftShader), 1440×900, mouse.",
+      "procedimento": "Abrir a página inicial, mover o mouse e esperar o 3D",
+      "esperado": "Canvas WebGL no hero, classe hero--3d e ilustração SVG escondida",
+      "real": "canvas true, opacidade da ilustração SVG 0",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 4569
+    },
+    {
+      "id": "MOT-013",
+      "descricao": "Hero 3D só é baixado depois do carregamento da página",
+      "categoria": "Movimento e animações",
+      "pre": "Chromium com WebGL por software, 1440×900.",
+      "procedimento": "Comparar o instante do evento load com o início da requisição de hero3d.min.js",
+      "esperado": "Requisição começa depois do load (não atrasa a primeira tela)",
+      "real": "load em 406 ms; hero3d pedido em 643 ms (574 KB)",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 3690
+    },
+    {
+      "id": "MOT-014",
+      "descricao": "Hero 3D não é baixado no celular",
+      "categoria": "Movimento e animações",
+      "pre": "Chromium com WebGL por software.",
+      "procedimento": "Abrir a página inicial no celular, mover o mouse e esperar 4 s",
+      "esperado": "Nenhuma requisição de hero3d.min.js e ilustração SVG visível",
+      "real": "requisições do 3D: 0; opacidade da ilustração 1",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 5014
+    },
+    {
+      "id": "MOT-015",
+      "descricao": "Hero 3D não é baixado com 'reduzir movimento'",
+      "categoria": "Movimento e animações",
+      "pre": "Chromium com WebGL por software.",
+      "procedimento": "Abrir a página inicial com 'reduzir movimento', mover o mouse e esperar 4 s",
+      "esperado": "Nenhuma requisição de hero3d.min.js e ilustração SVG visível",
+      "real": "requisições do 3D: 0; opacidade da ilustração 1",
+      "status": "PASS",
+      "erro": "",
+      "evidencia": "",
+      "duracaoMs": 4947
     },
     {
       "id": "NAV-001",
@@ -2412,7 +2607,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3765
+      "duracaoMs": 6161
     },
     {
       "id": "NAV-002",
@@ -2425,7 +2620,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4248
+      "duracaoMs": 4726
     },
     {
       "id": "NAV-003",
@@ -2438,7 +2633,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2223
+      "duracaoMs": 3879
     },
     {
       "id": "NAV-004",
@@ -2451,7 +2646,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3584
+      "duracaoMs": 5793
     },
     {
       "id": "NAV-005",
@@ -2464,7 +2659,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3776
+      "duracaoMs": 4025
     },
     {
       "id": "NAV-006",
@@ -2477,7 +2672,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3951
+      "duracaoMs": 4004
     },
     {
       "id": "NAV-007",
@@ -2490,7 +2685,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1145
+      "duracaoMs": 881
     },
     {
       "id": "NAV-008",
@@ -2503,7 +2698,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3748
+      "duracaoMs": 3647
     },
     {
       "id": "NAV-009",
@@ -2516,7 +2711,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1038
+      "duracaoMs": 691
     },
     {
       "id": "NAV-010",
@@ -2529,7 +2724,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2113
+      "duracaoMs": 2184
     },
     {
       "id": "NAV-011",
@@ -2542,7 +2737,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 6781
+      "duracaoMs": 6435
     },
     {
       "id": "NAV-012",
@@ -2555,7 +2750,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 943
+      "duracaoMs": 951
     },
     {
       "id": "NAV-013",
@@ -2568,7 +2763,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 900
+      "duracaoMs": 3501
     },
     {
       "id": "NAV-014",
@@ -2577,11 +2772,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Ir até a seção Serviços pelo menu e clicar no link do catálogo",
       "esperado": "Abre /catalogo/#solucoes com a seção Soluções no topo",
-      "real": "2.8s em Serviços; 4.1s clicou; 4.1s no catálogo; url /catalogo/#solucoes, topo de #solucoes a 88px",
+      "real": "4.3s em Serviços; 7.1s clicou; 7.1s no catálogo; url /catalogo/#solucoes, topo de #solucoes a 88px",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 6014
+      "duracaoMs": 8690
     },
     {
       "id": "NAV-015",
@@ -2594,7 +2789,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 924
+      "duracaoMs": 910
     },
     {
       "id": "NAV-016",
@@ -2607,7 +2802,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1601
+      "duracaoMs": 4494
     },
     {
       "id": "NAV-017",
@@ -2620,7 +2815,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3697
+      "duracaoMs": 4004
     },
     {
       "id": "NAV-018",
@@ -2629,11 +2824,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Em 1280×800, clicar em \"Soluções\" no menu do topo",
       "esperado": "Seção #solucoes visível no topo da tela",
-      "real": "topo de #solucoes a 88px, scrollY 713, hash #solucoes",
+      "real": "topo de #solucoes a 88px, scrollY 789, hash #solucoes",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1948
+      "duracaoMs": 2377
     },
     {
       "id": "NAV-019",
@@ -2642,11 +2837,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Em 1280×800, clicar em \"Projetos\" no menu do topo",
       "esperado": "Seção #projetos visível no topo da tela",
-      "real": "topo de #projetos a 88px, scrollY 3190, hash #projetos",
+      "real": "topo de #projetos a 88px, scrollY 3267, hash #projetos",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2409
+      "duracaoMs": 2454
     },
     {
       "id": "NAV-020",
@@ -2655,11 +2850,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Em 1280×800, clicar em \"NFC\" no menu do topo",
       "esperado": "Seção #nfc visível no topo da tela",
-      "real": "topo de #nfc a 88px, scrollY 4475, hash #nfc",
+      "real": "topo de #nfc a 88px, scrollY 4551, hash #nfc",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2423
+      "duracaoMs": 2650
     },
     {
       "id": "NAV-021",
@@ -2668,11 +2863,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Em 1280×800, clicar em \"Contato\" no menu do topo",
       "esperado": "Seção #contato visível no topo da tela",
-      "real": "topo de #contato a 88px, scrollY 5484, hash #contato",
+      "real": "topo de #contato a 88px, scrollY 5561, hash #contato",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2681
+      "duracaoMs": 2457
     },
     {
       "id": "NAV-022",
@@ -2685,7 +2880,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 518
+      "duracaoMs": 669
     },
     {
       "id": "NAV-023",
@@ -2698,7 +2893,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2783
+      "duracaoMs": 2466
     },
     {
       "id": "NAV-024",
@@ -2711,7 +2906,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 511
+      "duracaoMs": 465
     },
     {
       "id": "NAV-025",
@@ -2724,7 +2919,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 921
+      "duracaoMs": 3811
     },
     {
       "id": "NAV-026",
@@ -2737,7 +2932,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 960
+      "duracaoMs": 1915
     },
     {
       "id": "NAV-027",
@@ -2750,7 +2945,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 856
+      "duracaoMs": 747
     },
     {
       "id": "NAV-028",
@@ -2763,7 +2958,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1469
+      "duracaoMs": 1577
     },
     {
       "id": "NAV-029",
@@ -2776,7 +2971,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2921
+      "duracaoMs": 2748
     },
     {
       "id": "NAV-030",
@@ -2789,7 +2984,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2987
+      "duracaoMs": 3384
     },
     {
       "id": "NAV-031",
@@ -2802,7 +2997,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2943
+      "duracaoMs": 3377
     },
     {
       "id": "NAV-032",
@@ -2815,7 +3010,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2964
+      "duracaoMs": 3420
     },
     {
       "id": "NAV-033",
@@ -2824,11 +3019,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir /catalogo/#nfc direto, em 390×844",
       "esperado": "#nfc visível, sem ficar escondida sob o cabeçalho",
-      "real": "topo de #nfc a 80px, base do cabeçalho em 65px, scrollY 7131",
+      "real": "topo de #nfc a 80px, base do cabeçalho em 65px, scrollY 7195",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2653
+      "duracaoMs": 2665
     },
     {
       "id": "NAV-034",
@@ -2841,7 +3036,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2775
+      "duracaoMs": 2809
     },
     {
       "id": "NAV-035",
@@ -2854,7 +3049,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2605
+      "duracaoMs": 3420
     },
     {
       "id": "PERF-001",
@@ -2863,11 +3058,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir em 390×844 sem rolar e somar transferSize de documento e recursos",
       "esperado": "Menos de 1500 KB",
-      "real": "443 KB em 38 requisições",
+      "real": "560 KB em 43 requisições",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1494
+      "duracaoMs": 1125
     },
     {
       "id": "PERF-002",
@@ -2876,11 +3071,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir em 390×844 sem rolar e somar transferSize de documento e recursos",
       "esperado": "Menos de 1000 KB",
-      "real": "137 KB em 9 requisições",
+      "real": "255 KB em 14 requisições",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 983
+      "duracaoMs": 1008
     },
     {
       "id": "PERF-003",
@@ -2889,11 +3084,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Contar as requisições até a rede ficar ociosa, sem rolar",
       "esperado": "Menos de 50",
-      "real": "38 requisições (link: 23, script: 5, img: 6, css: 1, other: 2)",
+      "real": "43 requisições (link: 24, script: 9, img: 6, css: 1, other: 2)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1088
+      "duracaoMs": 1177
     },
     {
       "id": "PERF-004",
@@ -2902,11 +3097,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Contar as requisições até a rede ficar ociosa, sem rolar",
       "esperado": "Menos de 40",
-      "real": "9 requisições (link: 3, img: 2, script: 1, other: 2)",
+      "real": "14 requisições (link: 4, script: 5, img: 2, other: 2)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1057
+      "duracaoMs": 1003
     },
     {
       "id": "PERF-005",
@@ -2915,11 +3110,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir, percorrer a página inteira e registrar respostas 4xx/5xx e falhas de rede",
       "esperado": "Nenhuma",
-      "real": "37 respostas; com erro: nenhuma",
+      "real": "42 respostas; com erro: nenhuma",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1776
+      "duracaoMs": 1559
     },
     {
       "id": "PERF-006",
@@ -2928,11 +3123,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir, percorrer a página inteira e registrar respostas 4xx/5xx e falhas de rede",
       "esperado": "Nenhuma",
-      "real": "8 respostas; com erro: nenhuma",
+      "real": "13 respostas; com erro: nenhuma",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1560
+      "duracaoMs": 1439
     },
     {
       "id": "PERF-007",
@@ -2945,7 +3140,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2381
+      "duracaoMs": 2007
     },
     {
       "id": "PERF-008",
@@ -2958,7 +3153,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2246
+      "duracaoMs": 1943
     },
     {
       "id": "PERF-009",
@@ -2967,11 +3162,11 @@
       "pre": "Servidor local, sem limitação de rede ou CPU (valor de laboratório).",
       "procedimento": "Medir largest-contentful-paint com PerformanceObserver até 2 s após o load",
       "esperado": "LCP < 2500 ms",
-      "real": "LCP 336 ms",
+      "real": "LCP 228 ms",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2688
+      "duracaoMs": 2415
     },
     {
       "id": "PERF-010",
@@ -2980,11 +3175,11 @@
       "pre": "Servidor local, sem limitação de rede ou CPU (valor de laboratório).",
       "procedimento": "Medir largest-contentful-paint com PerformanceObserver até 2 s após o load",
       "esperado": "LCP < 2500 ms",
-      "real": "LCP 204 ms",
+      "real": "LCP 172 ms",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2527
+      "duracaoMs": 2446
     },
     {
       "id": "PERF-011",
@@ -2993,11 +3188,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Somar layout-shift sem interação recente durante o carregamento e uma rolagem completa",
       "esperado": "CLS < 0,1",
-      "real": "CLS 0.0002",
+      "real": "CLS 0.0000",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3028
+      "duracaoMs": 2777
     },
     {
       "id": "PERF-012",
@@ -3010,7 +3205,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2874
+      "duracaoMs": 2830
     },
     {
       "id": "PERF-013",
@@ -3023,7 +3218,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2431
+      "duracaoMs": 2749
     },
     {
       "id": "PERF-014",
@@ -3036,7 +3231,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2327
+      "duracaoMs": 1627
     },
     {
       "id": "PERF-015",
@@ -3049,7 +3244,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1702
+      "duracaoMs": 1417
     },
     {
       "id": "PERF-016",
@@ -3062,7 +3257,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2032
+      "duracaoMs": 1499
     },
     {
       "id": "PERF-017",
@@ -3075,7 +3270,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1636
+      "duracaoMs": 1469
     },
     {
       "id": "PERF-018",
@@ -3088,7 +3283,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 734
+      "duracaoMs": 505
     },
     {
       "id": "PERF-019",
@@ -3101,7 +3296,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 465
+      "duracaoMs": 439
     },
     {
       "id": "PERF-020",
@@ -3110,11 +3305,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Listar <script src> no <head> sem defer, async ou type=module",
       "esperado": "Nenhum",
-      "real": "5 scripts externos; bloqueantes no head: nenhum",
+      "real": "9 scripts externos; bloqueantes no head: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 894
+      "duracaoMs": 696
     },
     {
       "id": "PERF-021",
@@ -3123,11 +3318,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Listar <script src> no <head> sem defer, async ou type=module",
       "esperado": "Nenhum",
-      "real": "1 scripts externos; bloqueantes no head: nenhum",
+      "real": "5 scripts externos; bloqueantes no head: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 836
+      "duracaoMs": 673
     },
     {
       "id": "PERF-022",
@@ -3136,11 +3331,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de performance em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 80",
-      "real": "nota 97 (Lighthouse 13.8.0; LCP 2115 ms, TBT 17 ms, CLS 0)",
+      "real": "nota 96 (Lighthouse 13.8.0; LCP 2269 ms, TBT 43 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 304
+      "duracaoMs": 200
     },
     {
       "id": "PERF-023",
@@ -3149,11 +3344,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de accessibility em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 2115 ms, TBT 17 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 2269 ms, TBT 43 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 241
+      "duracaoMs": 153
     },
     {
       "id": "PERF-024",
@@ -3162,11 +3357,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de best-practices em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 2115 ms, TBT 17 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 2269 ms, TBT 43 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 249
+      "duracaoMs": 161
     },
     {
       "id": "PERF-025",
@@ -3175,11 +3370,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de seo em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 2115 ms, TBT 17 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 2269 ms, TBT 43 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 227
+      "duracaoMs": 148
     },
     {
       "id": "PERF-026",
@@ -3188,11 +3383,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de performance em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 90",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.003)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.001)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 255
+      "duracaoMs": 158
     },
     {
       "id": "PERF-027",
@@ -3201,11 +3396,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de accessibility em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.003)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.001)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 253
+      "duracaoMs": 175
     },
     {
       "id": "PERF-028",
@@ -3214,11 +3409,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de best-practices em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.003)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.001)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 275
+      "duracaoMs": 154
     },
     {
       "id": "PERF-029",
@@ -3227,11 +3422,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de seo em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.003)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 531 ms, TBT 0 ms, CLS 0.001)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 244
+      "duracaoMs": 165
     },
     {
       "id": "PERF-030",
@@ -3240,11 +3435,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de performance em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 80",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 1055 ms, TBT 7 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 1242 ms, TBT 7 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 255
+      "duracaoMs": 170
     },
     {
       "id": "PERF-031",
@@ -3253,11 +3448,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de accessibility em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 1055 ms, TBT 7 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 1242 ms, TBT 7 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 266
+      "duracaoMs": 140
     },
     {
       "id": "PERF-032",
@@ -3266,11 +3461,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de best-practices em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 1055 ms, TBT 7 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 1242 ms, TBT 7 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 268
+      "duracaoMs": 183
     },
     {
       "id": "PERF-033",
@@ -3279,11 +3474,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de seo em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 1055 ms, TBT 7 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 1242 ms, TBT 7 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 227
+      "duracaoMs": 167
     },
     {
       "id": "PERF-034",
@@ -3292,11 +3487,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de performance em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 90",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 297 ms, TBT 0 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 335 ms, TBT 0 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 282
+      "duracaoMs": 175
     },
     {
       "id": "PERF-035",
@@ -3305,11 +3500,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de accessibility em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 297 ms, TBT 0 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 335 ms, TBT 0 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 276
+      "duracaoMs": 174
     },
     {
       "id": "PERF-036",
@@ -3318,11 +3513,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de best-practices em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 297 ms, TBT 0 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 335 ms, TBT 0 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 254
+      "duracaoMs": 171
     },
     {
       "id": "PERF-037",
@@ -3331,11 +3526,11 @@
       "pre": "Lighthouse rodado localmente por tests/scripts/lighthouse.mjs (limitação simulada padrão; 2 núcleos, sem GPU).",
       "procedimento": "Ler a nota de seo em docs/qa/lighthouse/resumo.json",
       "esperado": "Nota ≥ 95",
-      "real": "nota 100 (Lighthouse 13.8.0; LCP 297 ms, TBT 0 ms, CLS 0)",
+      "real": "nota 100 (Lighthouse 13.8.0; LCP 335 ms, TBT 0 ms, CLS 0)",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 284
+      "duracaoMs": 205
     },
     {
       "id": "REG-001",
@@ -3348,7 +3543,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 676
+      "duracaoMs": 775
     },
     {
       "id": "REG-002",
@@ -3361,7 +3556,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 709
+      "duracaoMs": 599
     },
     {
       "id": "REG-003",
@@ -3374,7 +3569,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 864
+      "duracaoMs": 893
     },
     {
       "id": "REG-004",
@@ -3387,7 +3582,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1011
+      "duracaoMs": 889
     },
     {
       "id": "REG-005",
@@ -3400,7 +3595,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 823
+      "duracaoMs": 905
     },
     {
       "id": "REG-006",
@@ -3413,7 +3608,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 977
+      "duracaoMs": 931
     },
     {
       "id": "REG-007",
@@ -3426,7 +3621,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3293
+      "duracaoMs": 3432
     },
     {
       "id": "REG-008",
@@ -3439,7 +3634,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 565
+      "duracaoMs": 669
     },
     {
       "id": "REG-009",
@@ -3452,7 +3647,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 745
+      "duracaoMs": 714
     },
     {
       "id": "REG-010",
@@ -3465,7 +3660,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 860
+      "duracaoMs": 798
     },
     {
       "id": "REG-011",
@@ -3478,7 +3673,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 907
+      "duracaoMs": 766
     },
     {
       "id": "REG-012",
@@ -3491,7 +3686,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 794
+      "duracaoMs": 789
     },
     {
       "id": "REG-013",
@@ -3504,7 +3699,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 812
+      "duracaoMs": 805
     },
     {
       "id": "RESP-001",
@@ -3517,7 +3712,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1034
+      "duracaoMs": 935
     },
     {
       "id": "RESP-002",
@@ -3530,7 +3725,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1099
+      "duracaoMs": 1037
     },
     {
       "id": "RESP-003",
@@ -3543,7 +3738,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1164
+      "duracaoMs": 1136
     },
     {
       "id": "RESP-004",
@@ -3556,7 +3751,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1182
+      "duracaoMs": 1074
     },
     {
       "id": "RESP-005",
@@ -3569,7 +3764,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1334
+      "duracaoMs": 1053
     },
     {
       "id": "RESP-006",
@@ -3582,7 +3777,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1171
+      "duracaoMs": 2989
     },
     {
       "id": "RESP-007",
@@ -3595,7 +3790,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1214
+      "duracaoMs": 2408
     },
     {
       "id": "RESP-008",
@@ -3608,7 +3803,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1175
+      "duracaoMs": 3494
     },
     {
       "id": "RESP-009",
@@ -3621,7 +3816,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1211
+      "duracaoMs": 3175
     },
     {
       "id": "RESP-010",
@@ -3634,7 +3829,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 817
+      "duracaoMs": 841
     },
     {
       "id": "RESP-011",
@@ -3647,7 +3842,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 766
+      "duracaoMs": 966
     },
     {
       "id": "RESP-012",
@@ -3660,7 +3855,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 779
+      "duracaoMs": 870
     },
     {
       "id": "RESP-013",
@@ -3673,7 +3868,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 793
+      "duracaoMs": 945
     },
     {
       "id": "RESP-014",
@@ -3686,7 +3881,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 857
+      "duracaoMs": 854
     },
     {
       "id": "RESP-015",
@@ -3699,7 +3894,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1018
+      "duracaoMs": 870
     },
     {
       "id": "RESP-016",
@@ -3712,7 +3907,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 962
+      "duracaoMs": 1015
     },
     {
       "id": "RESP-017",
@@ -3725,7 +3920,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1153
+      "duracaoMs": 1093
     },
     {
       "id": "RESP-018",
@@ -3738,7 +3933,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1290
+      "duracaoMs": 1113
     },
     {
       "id": "RESP-019",
@@ -3751,7 +3946,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3416
+      "duracaoMs": 2987
     },
     {
       "id": "RESP-020",
@@ -3764,7 +3959,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3300
+      "duracaoMs": 3040
     },
     {
       "id": "RESP-021",
@@ -3777,7 +3972,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3241
+      "duracaoMs": 2684
     },
     {
       "id": "RESP-022",
@@ -3790,7 +3985,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3148
+      "duracaoMs": 2772
     },
     {
       "id": "RESP-023",
@@ -3803,7 +3998,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3197
+      "duracaoMs": 3024
     },
     {
       "id": "RESP-024",
@@ -3816,7 +4011,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 5113
+      "duracaoMs": 6550
     },
     {
       "id": "RESP-025",
@@ -3829,7 +4024,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 5047
+      "duracaoMs": 7914
     },
     {
       "id": "RESP-026",
@@ -3842,7 +4037,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 5304
+      "duracaoMs": 8408
     },
     {
       "id": "RESP-027",
@@ -3855,7 +4050,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 4754
+      "duracaoMs": 6859
     },
     {
       "id": "RESP-028",
@@ -3864,11 +4059,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "15 telas verificadas (altura 10247px); cortados: nenhum",
+      "real": "15 telas verificadas (altura 10311px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2742
+      "duracaoMs": 2754
     },
     {
       "id": "RESP-029",
@@ -3877,11 +4072,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "14 telas verificadas (altura 10208px); cortados: nenhum",
+      "real": "15 telas verificadas (altura 10273px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2455
+      "duracaoMs": 2626
     },
     {
       "id": "RESP-030",
@@ -3890,11 +4085,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "14 telas verificadas (altura 10202px); cortados: nenhum",
+      "real": "14 telas verificadas (altura 10266px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2472
+      "duracaoMs": 2436
     },
     {
       "id": "RESP-031",
@@ -3903,11 +4098,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "13 telas verificadas (altura 10161px); cortados: nenhum",
+      "real": "13 telas verificadas (altura 10226px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2311
+      "duracaoMs": 2443
     },
     {
       "id": "RESP-032",
@@ -3916,11 +4111,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "9 telas verificadas (altura 7594px); cortados: nenhum",
+      "real": "9 telas verificadas (altura 7663px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1708
+      "duracaoMs": 1820
     },
     {
       "id": "RESP-033",
@@ -3929,11 +4124,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "11 telas verificadas (altura 7066px); cortados: nenhum",
+      "real": "11 telas verificadas (altura 7140px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2175
+      "duracaoMs": 2196
     },
     {
       "id": "RESP-034",
@@ -3942,11 +4137,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "10 telas verificadas (altura 7125px); cortados: nenhum",
+      "real": "11 telas verificadas (altura 7202px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2013
+      "duracaoMs": 2116
     },
     {
       "id": "RESP-035",
@@ -3955,11 +4150,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "9 telas verificadas (altura 7240px); cortados: nenhum",
+      "real": "10 telas verificadas (altura 7317px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1936
+      "duracaoMs": 1984
     },
     {
       "id": "RESP-036",
@@ -3968,11 +4163,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Percorrer /catalogo/ de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)",
       "esperado": "Nenhum elemento cortado em nenhuma posição da rolagem",
-      "real": "8 telas verificadas (altura 7255px); cortados: nenhum",
+      "real": "8 telas verificadas (altura 7332px); cortados: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1748
+      "duracaoMs": 1619
     },
     {
       "id": "RESP-037",
@@ -3981,11 +4176,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 360×800, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 147 a 313px (tela 800px); botões visíveis: Ver projetos | Conhecer serviços",
+      "real": "h1 de 147 a 316px (tela 800px); botões visíveis: Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2143
+      "duracaoMs": 1885
     },
     {
       "id": "RESP-038",
@@ -3994,11 +4189,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 375×812, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 148 a 314px (tela 812px); botões visíveis: Ver projetos | Conhecer serviços",
+      "real": "h1 de 148 a 317px (tela 812px); botões visíveis: Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2218
+      "duracaoMs": 2024
     },
     {
       "id": "RESP-039",
@@ -4007,11 +4202,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 390×844, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 148 a 315px (tela 844px); botões visíveis: Ver projetos | Conhecer serviços",
+      "real": "h1 de 148 a 318px (tela 844px); botões visíveis: Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2193
+      "duracaoMs": 2071
     },
     {
       "id": "RESP-040",
@@ -4020,11 +4215,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 414×896, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 149 a 276px (tela 896px); botões visíveis: Ver projetos | Conhecer serviços",
+      "real": "h1 de 149 a 279px (tela 896px); botões visíveis: Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2233
+      "duracaoMs": 2162
     },
     {
       "id": "RESP-041",
@@ -4033,11 +4228,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 768×1024, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 167 a 329px (tela 1024px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
+      "real": "h1 de 167 a 333px (tela 1024px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2351
+      "duracaoMs": 2525
     },
     {
       "id": "RESP-042",
@@ -4046,11 +4241,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 1024×768, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 168 a 480px (tela 768px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
+      "real": "h1 de 177 a 493px (tela 768px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2479
+      "duracaoMs": 3493
     },
     {
       "id": "RESP-043",
@@ -4059,11 +4254,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 1280×800, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 236 a 440px (tela 800px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
+      "real": "h1 de 238 a 447px (tela 800px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2307
+      "duracaoMs": 4389
     },
     {
       "id": "RESP-044",
@@ -4072,11 +4267,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 1440×900, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 235 a 539px (tela 900px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
+      "real": "h1 de 243 a 554px (tela 900px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2338
+      "duracaoMs": 2884
     },
     {
       "id": "RESP-045",
@@ -4085,11 +4280,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Abrir / em 1920×1080, esperar a entrada e medir o h1 e os botões dentro da primeira tela",
       "esperado": "h1 inteiro na tela e ao menos um botão principal visível sem rolar",
-      "real": "h1 de 318 a 634px (tela 1080px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
+      "real": "h1 de 318 a 640px (tela 1080px); botões visíveis: Solicitar orçamento (abre o WhatsApp em nova aba) | Ver projetos | Conhecer serviços",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2416
+      "duracaoMs": 2616
     },
     {
       "id": "RESP-046",
@@ -4102,7 +4297,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1914
+      "duracaoMs": 2021
     },
     {
       "id": "RESP-047",
@@ -4115,7 +4310,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1889
+      "duracaoMs": 1971
     },
     {
       "id": "RESP-048",
@@ -4128,7 +4323,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1939
+      "duracaoMs": 1775
     },
     {
       "id": "RESP-049",
@@ -4141,7 +4336,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1871
+      "duracaoMs": 1734
     },
     {
       "id": "RESP-050",
@@ -4154,7 +4349,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2028
+      "duracaoMs": 1788
     },
     {
       "id": "RESP-051",
@@ -4167,7 +4362,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2165
+      "duracaoMs": 1868
     },
     {
       "id": "RESP-052",
@@ -4180,7 +4375,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2262
+      "duracaoMs": 1919
     },
     {
       "id": "RESP-053",
@@ -4193,7 +4388,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2468
+      "duracaoMs": 2007
     },
     {
       "id": "RESP-054",
@@ -4206,7 +4401,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2380
+      "duracaoMs": 2159
     },
     {
       "id": "RESP-055",
@@ -4219,7 +4414,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1169
+      "duracaoMs": 1044
     },
     {
       "id": "RESP-056",
@@ -4228,11 +4423,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Em 1440×900, medir a posição dos três cartões",
       "esperado": "Mesmo topo para os três e nenhum fora da tela",
-      "real": "cartões (topo, esquerda, direita): 5007/140/516 | 5007/532/908 | 5007/924/1300",
+      "real": "cartões (topo, esquerda, direita): 5084/140/516 | 5084/532/908 | 5084/924/1300",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 712
+      "duracaoMs": 717
     },
     {
       "id": "RESP-057",
@@ -4241,11 +4436,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Em 360×800, comparar a posição dos campos Nome e Solução",
       "esperado": "Solução abaixo de Nome",
-      "real": "Nome em y=8777, Solução em y=8873; larguras 278 e 278px",
+      "real": "Nome em y=8841, Solução em y=8938; larguras 278 e 278px",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 542
+      "duracaoMs": 672
     },
     {
       "id": "RESP-058",
@@ -4254,11 +4449,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Em 768×1024, comparar a posição dos campos Nome e Solução",
       "esperado": "Nome e Solução na mesma linha",
-      "real": "Nome em y=6564, Solução em y=6564; larguras 309 e 309px",
+      "real": "Nome em y=6634, Solução em y=6634; larguras 309 e 309px",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 703
+      "duracaoMs": 771
     },
     {
       "id": "RESP-059",
@@ -4271,7 +4466,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2508
+      "duracaoMs": 1978
     },
     {
       "id": "RESP-060",
@@ -4284,7 +4479,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1885
+      "duracaoMs": 1894
     },
     {
       "id": "RESP-061",
@@ -4297,7 +4492,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 697
+      "duracaoMs": 598
     },
     {
       "id": "RESP-062",
@@ -4310,7 +4505,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 577
+      "duracaoMs": 642
     },
     {
       "id": "SEC-001",
@@ -4323,7 +4518,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1159
+      "duracaoMs": 904
     },
     {
       "id": "SEC-002",
@@ -4336,7 +4531,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 887
+      "duracaoMs": 712
     },
     {
       "id": "SEC-003",
@@ -4349,7 +4544,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1370
+      "duracaoMs": 1119
     },
     {
       "id": "SEC-004",
@@ -4362,7 +4557,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 300
+      "duracaoMs": 232
     },
     {
       "id": "SEC-005",
@@ -4375,7 +4570,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 3120
+      "duracaoMs": 3025
     },
     {
       "id": "SEC-006",
@@ -4388,7 +4583,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2550
+      "duracaoMs": 2511
     },
     {
       "id": "SEC-007",
@@ -4401,7 +4596,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 2322
+      "duracaoMs": 932
     },
     {
       "id": "SEC-008",
@@ -4414,7 +4609,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 867
+      "duracaoMs": 781
     },
     {
       "id": "SEC-009",
@@ -4427,7 +4622,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 606
+      "duracaoMs": 800
     },
     {
       "id": "SEC-010",
@@ -4436,11 +4631,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Varrer HTML, CSS, JS, JSON e TXT publicados procurando padrões de segredo (sk_, api_key, token, password, AKIA, chaves privadas)",
       "esperado": "Nenhuma ocorrência",
-      "real": "36 arquivos varridos; com possível segredo: nenhum",
+      "real": "45 arquivos varridos; com possível segredo: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 209
+      "duracaoMs": 207
     },
     {
       "id": "SEC-011",
@@ -4453,7 +4648,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1705
+      "duracaoMs": 1681
     },
     {
       "id": "SEC-012",
@@ -4466,7 +4661,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1609
+      "duracaoMs": 1500
     },
     {
       "id": "SEC-013",
@@ -4479,7 +4674,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 251
+      "duracaoMs": 153
     },
     {
       "id": "SEC-014",
@@ -4492,7 +4687,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1515
+      "duracaoMs": 1238
     },
     {
       "id": "SEO-001",
@@ -4505,7 +4700,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 702
+      "duracaoMs": 604
     },
     {
       "id": "SEO-002",
@@ -4518,7 +4713,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 760
+      "duracaoMs": 622
     },
     {
       "id": "SEO-003",
@@ -4531,7 +4726,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 928
+      "duracaoMs": 885
     },
     {
       "id": "SEO-004",
@@ -4544,7 +4739,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 836
+      "duracaoMs": 589
     },
     {
       "id": "SEO-005",
@@ -4557,7 +4752,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1011
+      "duracaoMs": 744
     },
     {
       "id": "SEO-006",
@@ -4570,7 +4765,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 835
+      "duracaoMs": 608
     },
     {
       "id": "SEO-007",
@@ -4583,7 +4778,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 826
+      "duracaoMs": 674
     },
     {
       "id": "SEO-008",
@@ -4596,7 +4791,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 774
+      "duracaoMs": 605
     },
     {
       "id": "SEO-009",
@@ -4609,7 +4804,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 825
+      "duracaoMs": 743
     },
     {
       "id": "SEO-010",
@@ -4622,7 +4817,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 709
+      "duracaoMs": 675
     },
     {
       "id": "SEO-011",
@@ -4635,7 +4830,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1176
+      "duracaoMs": 678
     },
     {
       "id": "SEO-012",
@@ -4648,7 +4843,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 874
+      "duracaoMs": 632
     },
     {
       "id": "SEO-013",
@@ -4661,7 +4856,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 909
+      "duracaoMs": 727
     },
     {
       "id": "SEO-014",
@@ -4674,7 +4869,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 808
+      "duracaoMs": 653
     },
     {
       "id": "SEO-015",
@@ -4687,7 +4882,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 302
+      "duracaoMs": 186
     },
     {
       "id": "SEO-016",
@@ -4700,7 +4895,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 226
+      "duracaoMs": 198
     },
     {
       "id": "SEO-017",
@@ -4713,7 +4908,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1734
+      "duracaoMs": 1086
     },
     {
       "id": "SEO-018",
@@ -4726,7 +4921,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 493
+      "duracaoMs": 333
     },
     {
       "id": "SEO-019",
@@ -4739,7 +4934,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1004
+      "duracaoMs": 637
     },
     {
       "id": "SEO-020",
@@ -4748,11 +4943,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Listar src, srcset, href de link/script e url() das folhas de estilo locais e requisitar cada caminho",
       "esperado": "Todos respondem 200",
-      "real": "53 arquivos locais referenciados; com erro: nenhum",
+      "real": "58 arquivos locais referenciados; com erro: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1172
+      "duracaoMs": 3366
     },
     {
       "id": "SEO-021",
@@ -4761,11 +4956,11 @@
       "pre": "Servidor local (tests/server.mjs) com a branch auditoria-qa; Chromium controlado pelo Playwright; navegação externa interceptada.",
       "procedimento": "Listar src, srcset, href de link/script e url() das folhas de estilo locais e requisitar cada caminho",
       "esperado": "Todos respondem 200",
-      "real": "27 arquivos locais referenciados; com erro: nenhum",
+      "real": "32 arquivos locais referenciados; com erro: nenhum",
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 988
+      "duracaoMs": 819
     },
     {
       "id": "SEO-022",
@@ -4778,7 +4973,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1428
+      "duracaoMs": 1143
     },
     {
       "id": "SEO-023",
@@ -4791,7 +4986,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 960
+      "duracaoMs": 779
     },
     {
       "id": "SEO-024",
@@ -4804,7 +4999,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 769
+      "duracaoMs": 767
     },
     {
       "id": "SEO-025",
@@ -4817,7 +5012,7 @@
       "status": "PASS",
       "erro": "",
       "evidencia": "",
-      "duracaoMs": 1457
+      "duracaoMs": 1153
     }
   ]
 }

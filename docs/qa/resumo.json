@@ -1,8 +1,8 @@
 {
-  "geradoEm": "2026-12-16T15:41:40.197Z",
-  "total": 370,
+  "geradoEm": "2026-12-16T18:34:54.739Z",
+  "total": 385,
   "contagem": {
-    "PASS": 354,
+    "PASS": 369,
     "BLOCKED": 13,
     "FAIL": 3
   },
@@ -42,6 +42,10 @@
       "casos": 47,
       "PASS": 35,
       "BLOCKED": 12
+    },
+    "Movimento e animações": {
+      "casos": 15,
+      "PASS": 15
     }
   }
 }

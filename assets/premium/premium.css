@@ -1,0 +1,120 @@
+/*
+ * Camada de movimento "premium" da MDN Solutions, usada pela página inicial e pelo catálogo.
+ * Cursor que segue o mouse, botões magnéticos, títulos revelados por linha, cortina entre páginas,
+ * faixa de serviços e o palco do hero 3D. Tudo some com "reduzir movimento" (veja o fim do arquivo).
+ */
+
+/* Rolagem suave (Lenis): a suavização é do script, não do CSS */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* ---------- Cortina entre a página inicial e o catálogo ---------- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 50% at 50% 100%, rgb(163 107 255 / 0.35), transparent 70%),
+    #0b0613;
+  color: #f5f5f7;
+  pointer-events: none;
+  transform: translateY(100%);
+  visibility: hidden;
+}
+.curtain__mark {
+  font: 600 clamp(1.5rem, 1.1rem + 2vw, 2.75rem) / 1 "Space Grotesk", "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  opacity: 0.92;
+}
+.curtain__mark b { color: #a36bff; font-weight: inherit; }
+html.curtain-out .curtain { visibility: visible; }
+html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s 0.08s cubic-bezier(0.76, 0, 0.24, 1) both; }
+@keyframes mdn-cortina-sai {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+
+/* ---------- Cursor (só mouse; o cursor do sistema continua visível) ---------- */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 190;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem 0 0 -1.125rem;
+  border: 1.5px solid rgb(163 107 255 / 0.75);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, border-color 0.3s, opacity 0.3s;
+}
+.cursor.is-on { opacity: 1; }
+.cursor.is-link { width: 3.25rem; height: 3.25rem; margin: -1.625rem 0 0 -1.625rem; background: rgb(123 63 242 / 0.14); }
+.cursor.is-view { width: 5.5rem; height: 5.5rem; margin: -2.75rem 0 0 -2.75rem; border-color: transparent; background: #7b3ff2; }
+.cursor.is-down { width: 1.75rem; height: 1.75rem; margin: -0.875rem 0 0 -0.875rem; }
+.cursor__label {
+  color: #fff;
+  font: 600 0.8125rem / 1 system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cursor.is-view .cursor__label { opacity: 1; transform: none; }
+
+/* ---------- Botões magnéticos ---------- */
+[data-magnetic] { translate: calc(var(--mag-x, 0) * 1px) calc(var(--mag-y, 0) * 1px); }
+
+/* ---------- Títulos revelados por linha (GSAP SplitText) ---------- */
+.split-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* ---------- Faixa infinita de serviços ---------- */
+.ticker {
+  overflow: hidden;
+  padding-block: 1.25rem;
+  border-block: 1px solid rgb(245 245 247 / 0.08);
+  background: #0b0b11;
+}
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: mdn-ticker 42s linear infinite;
+}
+.ticker:hover .ticker__track { animation-play-state: paused; }
+.ticker__list {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2.5rem;
+  margin: 0;
+  padding: 0 1.25rem 0 0;
+  list-style: none;
+  color: rgb(245 245 247 / 0.86);
+  font: 600 clamp(1.25rem, 1rem + 1.2vw, 2rem) / 1.1 "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ticker__list li { display: flex; align-items: center; gap: 2.5rem; }
+.ticker__list li::after { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #a36bff; }
+@keyframes mdn-ticker { to { transform: translateX(-50%); } }
+
+/* ---------- Hero 3D (só no computador, quando o WebGL carrega) ---------- */
+.hero__art { position: relative; }
+.hero3d { position: absolute; inset: -6% -6% -6% -4%; pointer-events: none; }
+.hero3d__canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
+.hero--3d .hero3d__canvas { opacity: 1; }
+.hero--3d .hero-visual { opacity: 0; transition: opacity 0.6s ease; }
+
+/* ---------- Reduzir movimento: nada disso aparece ou anda ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .curtain, .cursor, .hero3d { display: none !important; }
+  .ticker__track { animation: none; flex-wrap: wrap; width: auto; }
+  .ticker__list--copia { display: none; }
+  [data-magnetic] { translate: none; }
+}
