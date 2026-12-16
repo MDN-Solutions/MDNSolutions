@@ -1,13 +1,21 @@
 # MDN Solutions — site estático
 
-Abra `index.html` direto no navegador. Não precisa de build nem de servidor (para testar do jeito
-que o Vercel serve, use `python3 -m http.server 8000` dentro desta pasta).
+Abra `index.html` direto no navegador. Não precisa de build nem de servidor. Para testar do jeito
+que a Vercel serve (inclusive `/catalogo` sem barra, a página 404 e os cabeçalhos de `vercel.json`),
+use `node tests/server.mjs` e abra `http://127.0.0.1:4173/`.
 
 ```
 index.html                 Conteúdo da página (seções marcadas com <!-- ===== NOME ===== -->)
+404.html                   Página de endereço não encontrado (a Vercel usa este arquivo sozinha)
+catalogo/                  Catálogo de soluções (página própria, com CSS, JS, fontes e imagens em catalogo/assets/)
 robots.txt                 Libera a indexação e aponta para o sitemap
-sitemap.xml                Páginas do site para o Google (hoje, só a página inicial)
+sitemap.xml                Páginas do site para o Google (página inicial e catálogo)
 og-image.png               Imagem que aparece ao compartilhar o link (1200×630)
+vercel.json                Cabeçalhos: segurança em todas as rotas e cache de fontes e imagens
+.vercelignore              Deixa tests/, docs/ e .github/ fora do site publicado
+tests/                     Testes automatizados (Playwright, axe-core, html-validate, Lighthouse); ver "Testes e QA"
+docs/qa/                   Relatório da auditoria, casos de teste e resultados
+.github/workflows/qa.yml   Roda os testes no GitHub a cada pull request (não publica nada)
 css/
   base.css                 Fontes, variáveis (cores, tamanhos, espaçamentos), reset e utilitários
   components.css           Botões, logo e molduras de dispositivo (navegador e celular)
@@ -22,7 +30,7 @@ js/main.js                 Header, menu, link ativo, entrada ao rolar, ano no ro
 js/scene.js                Inclinação 3D das cenas e brilho que segue o mouse
 js/scenes.js               Motor das cenas de rolagem (lê a rolagem e escreve --e, --q, --x, --st)
 js/extras.js               Numerais que contam e % de leitura
-js/autoplay.js             Rolagem automática contínua (para ao tocar/rolar/teclar; botão pausar/continuar)
+js/autoplay.js             Rolagem automática opcional (só começa pelo botão; para ao tocar/rolar/teclar/focar)
 css/autoplay.css           Botão da rolagem automática
 assets/                    Fontes, logo, ícones, capturas dos projetos (assets/projects/) e logos de clientes (assets/clients/)
 ```
@@ -55,8 +63,8 @@ Cada projeto é um `<li class="case">` em `index.html`, com capturas em `assets/
 - **Link para o site no ar:** cada projeto tem o botão "Visitar site" (`.case__link`, abre em nova aba).
   Trio Vilela (`https://trio-vilela.vercel.app/`) e Tio Pet (`https://tio-pet.vercel.app/`) vêm dos
   nomes dos projetos no Vercel da MDN e foram conferidos pelo conteúdo de cada página; Studio Monique
-  Marques (`https://monique-megahair.vercel.app/`) foi informado pela MDN e o site está "Em
-  desenvolvimento". Só publique um endereço confirmado; se um site mudar de endereço ou sair do ar,
+  Marques usa o domínio próprio `https://www.estudiomoniquemarques.com.br/` (o mesmo do catálogo;
+  o endereço `monique-megahair.vercel.app` continua respondendo, mas não é o oficial). Só publique um endereço confirmado; se um site mudar de endereço ou sair do ar,
   atualize ou remova o link do projeto. Modelo (dentro de `.case__body`, depois da ficha):
   `<div class="case__actions"><a class="button button--secondary button--sm case__link" href="https://…" target="_blank" rel="noopener noreferrer"><span>Visitar site</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg><span class="visually-hidden">do NOME (abre em nova aba)</span></a></div>`
 - **Capturas no hero:** a animação "do papel ao site" do hero usa `tiopet-desktop-sm.webp` e
@@ -246,9 +254,9 @@ um script antes da página que faça `CSS.supports` devolver `false` para o recu
 
 ## Como conferir uma mudança
 
-O repositório não tem lint, verificação de tipos nem build; a conferência é manual:
+Rode os testes automatizados (seção "Testes e QA") e faça a conferência visual:
 
-1. `python3 -m http.server 8000` nesta pasta e abra `http://localhost:8000/`.
+1. `node tests/server.mjs` e abra `http://127.0.0.1:4173/`.
 2. Percorra a página de cima a baixo, depois de baixo para cima, parando no meio das animações e
    rolando devagar e rápido: nada pode ficar sumido, cortado ou sobreposto.
 3. Teste de 960×576 a 1920×1080 (modo `pin`) e em celular (~390×844, modo `lite`): sem rolagem
@@ -261,9 +269,10 @@ O repositório não tem lint, verificação de tipos nem build; a conferência �
 
 ## Rolagem automática
 
-`js/autoplay.js`: a página desce sozinha ~2,5 s após carregar (se ninguém mexeu) e para em qualquer toque, roda do mouse,
-tecla de navegação, clique em link/botão ou arrasto da barra. O botão fixo "Rolagem automática / Pausar rolagem" retoma ou
-pausa. Para no fim da página e com a aba em segundo plano; não inicia com "reduzir movimento". Velocidade: ~28% da altura da
+`js/autoplay.js`: opcional. A página só desce sozinha depois que a pessoa toca no botão fixo "Rolagem automática"; o mesmo
+botão pausa ("Pausar rolagem"). Para em qualquer toque, roda do mouse, tecla de navegação (inclusive Tab e Esc com o foco no
+próprio botão), clique em link/botão, arrasto da barra ou quando o foco vai para outro elemento. Para no fim da página e com a
+aba em segundo plano; com "reduzir movimento" o botão nem aparece. Velocidade: ~28% da altura da
 tela por segundo (entre 170 e 380 px/s), ajustável em `speed()`. Para desligar: remova o `<script>` e o `<link>` do `index.html`.
 
 ### Desempenho no celular
@@ -271,3 +280,32 @@ tela por segundo (entre 170 e 380 px/s), ajustável em `speed()`. Para desligar:
 `js/scenes.js` escreve `--page` só no cabeçalho (na raiz forçava recalcular o estilo da página toda a cada quadro) e, no modo
 `lite`, só grava `--e/--q/--x` quando mudam mais de `LITE_STEP` (0,008, cerca de 1 px de efeito); ao parar grava o valor exato.
 Medido no Chromium com CPU 4x mais lenta e a rolagem automática ligada: mediana de quadro de ~100 ms para ~17 ms.
+
+## Testes e QA
+
+Os testes ficam em `tests/`, com o próprio `package.json`: nada disso vai para o site publicado
+(`.vercelignore`) e a raiz continua sem dependências e sem build.
+
+```
+cd tests
+npm ci                                   # instala Playwright, axe-core, html-validate e Lighthouse
+npx playwright install chromium          # ou: CHROME_PATH=/usr/bin/google-chrome para usar um Chrome já instalado
+npm run validate:html                    # HTML válido (index.html, catalogo/index.html, 404.html)
+node server.mjs & npm run lighthouse     # Lighthouse celular e computador → docs/qa/lighthouse/resumo.json
+npx playwright test                      # suíte completa (sobe o servidor local sozinha)
+npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a partir dos resultados
+```
+
+- `tests/server.mjs` imita a Vercel: `/catalogo` e `/catalogo/` servem o catálogo, rota inexistente
+  devolve `404.html` com status 404 e os cabeçalhos de `vercel.json` são aplicados.
+- Cada caso tem ID, pré-condição, procedimento, resultado esperado e resultado real; o resultado
+  sai em `docs/qa/resultados.json` (PASS, FAIL, BLOCKED com motivo ou NOT RUN).
+- Toda navegação para fora do site é interceptada: os testes nunca abrem o WhatsApp, o Instagram ou
+  os sites de clientes de verdade; só conferem o endereço e a mensagem gerados.
+- Casos de produção (prefixo "Produção" no nome) só leem o site publicado e rodam com
+  `PROD_URL=https://www.mdnsolutions.com.br npx playwright test -g "Produção"`.
+- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-026 usam esses
+  navegadores e ficam BLOCKED quando eles não estão instalados.
+- No GitHub, `.github/workflows/qa.yml` roda tudo isso em cada pull request e envia os resultados como
+  artefato. O workflow não publica, não faz deploy e não muda a produção.
+

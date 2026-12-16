@@ -24,7 +24,7 @@
   --muted: var(--gray);            /* 6,8:1 sobre o preto */
   --accent: var(--purple-2);       /* 5,8:1 sobre o preto */
   --action: var(--purple);         /* texto branco 5:1 */
-  --action-hover: #8C55F5;
+  --action-hover: #6A2FE0;        /* hover mais escuro: texto branco 6,2:1 (o tom claro anterior dava 4,1:1) */
   --line: rgb(245 245 247 / 0.09);
   --line-strong: rgb(245 245 247 / 0.28);
   --glow: rgb(123 63 242 / 0.32);
@@ -317,3 +317,34 @@ a:hover { color: var(--white); }
 }
 .model__photo:not(.model__photo--pending) { display: grid; place-items: center; aspect-ratio: 1; background: #ECECEE; }
 .model__photo:not(.model__photo--pending) img { width: 100%; height: 100%; object-fit: contain; }
+
+/* 14. Pedido de orçamento: monta a mensagem; nada sai daqui sem a pessoa abrir o WhatsApp ---- */
+.quote { display: grid; gap: var(--s4); width: 100%; max-width: 44rem; margin-top: var(--s8); padding: var(--s6) var(--s5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); text-align: left; }
+.no-js .quote { display: none; }
+.quote [hidden] { display: none !important; }
+.quote__title { font-size: var(--t-h4); }
+.quote__hint { color: var(--muted); font-size: var(--t-caption); }
+.field { display: grid; gap: var(--s2); align-content: start; }
+.field label { font-size: var(--t-small); font-weight: 600; }
+.field__opt { color: var(--muted); font-weight: 500; }
+.field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: var(--s3) var(--s4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--black); color: var(--text); font: inherit; font-size: 1rem; line-height: 1.4; }
+.field select { appearance: none; padding-right: 2.75rem; background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A9FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 0.875rem center / 1.1rem no-repeat; }
+.field textarea { min-height: 7.5rem; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 1; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.field [aria-invalid="true"] { border-color: #FF9B9B; }
+.field__error { color: #FFB8B8; font-size: var(--t-caption); font-weight: 600; }
+.quote__submit { width: 100%; }
+.quote__result { display: grid; gap: var(--s3); padding: var(--s5); border: 1px solid rgb(163 107 255 / 0.45); border-radius: var(--r-md); background: rgb(123 63 242 / 0.1); }
+.quote__result-title { font-weight: 700; }
+.quote__result-title:focus { outline: none; }
+.quote__preview { margin: 0; color: var(--text); font-size: var(--t-small); white-space: pre-line; overflow-wrap: anywhere; }
+.quote__actions { display: grid; gap: var(--s3); }
+.quote__status { color: var(--muted); font-size: var(--t-caption); }
+.quote__status:empty { display: none; }
+@media (min-width: 640px) {
+  .quote { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); padding: var(--s8); }
+  .quote__title, .quote__hint, .field--full { grid-column: 1 / -1; }
+  .quote__submit { width: auto; }
+  .quote__actions { display: flex; flex-wrap: wrap; }
+}

@@ -1,11 +1,12 @@
 /*
  * Rolagem automática (JavaScript puro).
  *
- * A página desce sozinha, em ritmo contínuo, e para quando a pessoa mexe: toque, roda do mouse, teclas de
- * navegação, clique ou arrastar da barra. Um botão fixo (pausar/continuar) deixa o controle sempre à vista.
+ * Opcional: a página só desce sozinha quando a pessoa toca no botão "Rolagem automática". Para quando a
+ * pessoa mexe: toque, roda do mouse, teclas de navegação, clique, foco em outro elemento ou arrastar da barra.
+ * O mesmo botão pausa e continua.
  *
- *  - Não inicia com "reduzir movimento" no aparelho, nem sem JS (o botão só existe quando este arquivo roda).
- *  - Começa sozinha ~2,5 s depois do carregamento, se a pessoa ainda não tiver mexido em nada.
+ *  - Não aparece com "reduzir movimento" no aparelho, nem sem JS (o botão só existe quando este arquivo roda).
+ *  - Nunca começa sozinha: a rolagem é sempre uma escolha de quem está lendo.
  *  - Para no fim da página e quando a aba fica em segundo plano.
  *  - A velocidade acompanha a altura da tela (~9% da tela por segundo, entre 55 e 120 px/s).
  *  - Quem rola é o próprio navegador (scrollTo): as cenas de js/scenes.js seguem a rolagem normalmente.
@@ -14,7 +15,6 @@
   "use strict";
 
   try {
-    const START_DELAY = 2500; // ms parado no início antes de começar sozinha
     const reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     if (reduceQuery && reduceQuery.matches) return;
 
@@ -24,7 +24,6 @@
     let position = 0; // posição em decimais (scrollY arredonda em alguns navegadores)
     let last = 0;
     let frame = 0;
-    let startTimer = 0;
     let touching = false;
 
     const button = doc.createElement("button");
@@ -44,9 +43,8 @@
     function render() {
       button.dataset.state = running ? "playing" : "paused";
       button.setAttribute("aria-pressed", String(running));
-      const text = running ? "Pausar rolagem" : "Rolagem automática";
-      label.textContent = text;
-      button.setAttribute("aria-label", running ? "Pausar a rolagem automática" : "Continuar a rolagem automática");
+      label.textContent = running ? "Pausar rolagem" : "Rolagem automática";
+      button.setAttribute("aria-label", running ? "Pausar a rolagem automática" : "Iniciar a rolagem automática");
     }
 
     function tick(now) {
@@ -66,7 +64,6 @@
 
     function start() {
       if (running) return;
-      window.clearTimeout(startTimer);
       if (maxScroll() - window.scrollY < 4) window.scrollTo({ top: 0, behavior: "instant" }); // no fim: recomeça
       position = window.scrollY;
       running = true;
@@ -76,7 +73,6 @@
     }
 
     function stop() {
-      window.clearTimeout(startTimer);
       if (!running) return render();
       running = false;
       window.cancelAnimationFrame(frame);
@@ -90,7 +86,8 @@
     window.addEventListener("touchend", () => { touching = false; }, { passive: true });
     window.addEventListener("touchcancel", () => { touching = false; }, { passive: true });
     window.addEventListener("keydown", (event) => {
-      if (event.target === button) return; // Enter/Espaço no botão têm o papel do próprio botão
+      // Enter/Espaço no botão têm o papel do próprio botão; Tab, Esc e setas param a rolagem em qualquer lugar
+      if (event.target === button && ["Enter", " ", "Spacebar"].includes(event.key)) return;
       if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Spacebar", "Escape", "Tab"].includes(event.key)) halt();
     });
     // clique em links/menu/botões e arrastar da barra de rolagem (pointerdown fora da área do documento)
@@ -108,6 +105,8 @@
       { passive: true },
     );
     doc.addEventListener("visibilitychange", () => { if (doc.hidden) halt(); });
+    // foco em outro elemento (Tab, leitor de tela, âncora) também devolve o controle a quem lê
+    doc.addEventListener("focusin", (event) => { if (event.target !== button) halt(); });
     if (reduceQuery) {
       const onChange = (event) => { if (event.matches) { stop(); button.hidden = true; } };
       if (reduceQuery.addEventListener) reduceQuery.addEventListener("change", onChange);
@@ -117,10 +116,6 @@
     button.addEventListener("click", () => (running ? stop() : start()));
 
     render();
-    // começa sozinha se a pessoa não mexeu em nada nos primeiros segundos
-    startTimer = window.setTimeout(() => {
-      if (!doc.hidden && window.scrollY < 8) start();
-    }, START_DELAY);
   } catch (error) {
     if (window.console) console.error("[MDN] Falha na rolagem automática:", error);
   }

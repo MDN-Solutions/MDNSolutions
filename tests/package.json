@@ -1,0 +1,22 @@
+{
+  "name": "mdnsolutions-qa",
+  "private": true,
+  "description": "Testes automatizados do site da MDN Solutions. Ficam fora do site publicado (veja .vercelignore).",
+  "type": "module",
+  "scripts": {
+    "serve": "node server.mjs",
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:browsers": "playwright test --project=firefox --project=webkit",
+    "test:prod": "PROD_URL=https://www.mdnsolutions.com.br playwright test --project=producao",
+    "validate:html": "html-validate -c .htmlvalidate.json ../index.html ../404.html ../catalogo/index.html",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "report": "node scripts/report.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "html-validate": "^11.29.0",
+    "lighthouse": "^13.8.0"
+  }
+}

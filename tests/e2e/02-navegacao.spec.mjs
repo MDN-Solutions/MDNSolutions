@@ -1,0 +1,292 @@
+import { caso, expect, abrir, aguardarRolagem, HOME, CATALOGO } from "../helpers.mjs";
+
+const cat = "Navegação";
+const DESKTOP = { width: 1280, height: 800 };
+const CELULAR = { width: 390, height: 844 };
+
+async function posicaoDoAlvo(page, id) {
+  return page.evaluate((alvo) => {
+    const el = document.getElementById(alvo);
+    if (!el) return null;
+    const box = el.getBoundingClientRect();
+    return { topo: Math.round(box.top), fim: Math.round(box.bottom), altura: innerHeight, hash: location.hash, y: Math.round(scrollY) };
+  }, id);
+}
+
+const visivelNoTopo = (p) => p && p.topo > -4 && p.topo < p.altura * 0.6;
+
+// 1. Menu principal da página inicial (computador)
+const menuHome = [
+  ["NAV-001", "Projetos", "projetos"], ["NAV-002", "Serviços", "servicos"], ["NAV-004", "Como funciona", "como-funciona"],
+  ["NAV-005", "Sobre", "sobre"], ["NAV-006", "Contato", "contato"]
+];
+for (const [id, nome, alvo] of menuHome) {
+  caso(id, { cat, descricao: `Página inicial: link "${nome}" do menu leva à seção`, proc: `Em ${DESKTOP.width}×${DESKTOP.height}, clicar em "${nome}" no menu do topo e esperar a rolagem parar`, esperado: `A seção #${alvo} começa no terço superior da tela e o endereço termina em #${alvo}` }, async ({ page, r }) => {
+    await abrir(page, HOME, DESKTOP);
+    await page.locator(".header__nav").getByRole("link", { name: nome, exact: true }).click();
+    await aguardarRolagem(page, { mudar: true, de: 0 });
+    const p = await posicaoDoAlvo(page, alvo);
+    r(`topo da seção a ${p.topo}px (tela de ${p.altura}px), scrollY ${p.y}, hash ${p.hash}`);
+    expect(p.hash).toBe(`#${alvo}`);
+    expect(visivelNoTopo(p)).toBe(true);
+  });
+}
+
+caso("NAV-003", { cat, descricao: 'Página inicial: link "Catálogo" do menu abre o catálogo', proc: 'Em 1280×800, clicar em "Catálogo" no menu do topo', esperado: "Endereço /catalogo/ com título do catálogo" }, async ({ page, r }) => {
+  await abrir(page, HOME, DESKTOP);
+  await page.locator(".header__nav").getByRole("link", { name: "Catálogo", exact: true }).click();
+  await page.waitForURL("**/catalogo/");
+  r(`url ${new URL(page.url()).pathname}, título "${await page.title()}"`);
+  expect(await page.title()).toContain("MDN Solutions");
+  expect(new URL(page.url()).pathname).toBe("/catalogo/");
+});
+
+// 2. Menu da página inicial no celular
+caso("NAV-007", { cat, descricao: "Página inicial (celular): botão abre o menu", proc: "Em 390×844, tocar no botão de menu", esperado: "aria-expanded passa a true e os 6 links do painel ficam visíveis" }, async ({ page, r }) => {
+  await abrir(page, HOME, CELULAR);
+  const botao = page.locator(".header__menu-button");
+  await botao.click();
+  const links = page.locator("#menu-mobile .header__panel-link");
+  await expect(links.first()).toBeVisible();
+  const visiveis = await links.evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height > 0).length);
+  r(`aria-expanded=${await botao.getAttribute("aria-expanded")}, links visíveis: ${visiveis}`);
+  expect(await botao.getAttribute("aria-expanded")).toBe("true");
+  expect(visiveis).toBe(6);
+});
+
+caso("NAV-008", { cat, descricao: "Página inicial (celular): link do menu fecha o painel e leva à seção", proc: "Em 390×844, abrir o menu e tocar em Contato", esperado: "Menu fechado (aria-expanded=false) e seção #contato no topo da tela" }, async ({ page, r }) => {
+  await abrir(page, HOME, CELULAR);
+  await page.locator(".header__menu-button").click();
+  await page.locator("#menu-mobile").getByRole("link", { name: "Contato", exact: true }).click();
+  await aguardarRolagem(page, { mudar: true, de: 0 });
+  const p = await posicaoDoAlvo(page, "contato");
+  const expandido = await page.locator(".header__menu-button").getAttribute("aria-expanded");
+  r(`aria-expanded=${expandido}, topo de #contato a ${p.topo}px, hash ${p.hash}`);
+  expect(expandido).toBe("false");
+  expect(visivelNoTopo(p)).toBe(true);
+});
+
+caso("NAV-009", { cat, descricao: "Página inicial (celular): Esc fecha o menu e devolve o foco ao botão", proc: "Em 390×844, abrir o menu pelo teclado e apertar Esc", esperado: "Menu fechado e foco no botão de menu" }, async ({ page, r }) => {
+  await abrir(page, HOME, CELULAR);
+  const botao = page.locator(".header__menu-button");
+  await botao.focus();
+  await page.keyboard.press("Enter");
+  await expect(botao).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  const foco = await page.evaluate(() => document.activeElement?.className || "");
+  r(`aria-expanded=${await botao.getAttribute("aria-expanded")}, foco em .${foco}`);
+  await expect(botao).toHaveAttribute("aria-expanded", "false");
+  expect(foco).toContain("header__menu-button");
+});
+
+caso("NAV-010", { cat, descricao: 'Página inicial (celular): "Catálogo" no menu abre o catálogo', proc: "Em 390×844, abrir o menu e tocar em Catálogo", esperado: "Endereço /catalogo/" }, async ({ page, r }) => {
+  await abrir(page, HOME, CELULAR);
+  await page.locator(".header__menu-button").click();
+  await page.locator("#menu-mobile").getByRole("link", { name: "Catálogo", exact: true }).click();
+  await page.waitForURL("**/catalogo/");
+  r(`url ${new URL(page.url()).pathname}`);
+  expect(new URL(page.url()).pathname).toBe("/catalogo/");
+});
+
+caso("NAV-011", { cat, descricao: "Página inicial: marca no topo volta ao início", proc: "Rolar até #contato e clicar na marca MDN Solutions no topo", esperado: "Volta para #inicio (scrollY perto de 0)" }, async ({ page, r }) => {
+  await abrir(page, HOME, DESKTOP);
+  await page.goto(HOME + "#contato");
+  await aguardarRolagem(page);
+  await page.locator(".header__brand").click();
+  const y = await aguardarRolagem(page);
+  r(`scrollY depois do clique: ${y}, hash ${await page.evaluate(() => location.hash)}`);
+  expect(y).toBeLessThan(40);
+});
+
+for (const [id, rota, nome] of [["NAV-012", HOME, "Página inicial"], ["NAV-027", CATALOGO, "Catálogo"]]) {
+  caso(id, { cat, descricao: `${nome}: todo link interno (#) aponta para um elemento que existe`, proc: "Listar todos os href que começam com # e procurar o id correspondente", esperado: "Nenhum alvo ausente" }, async ({ page, r }) => {
+    await abrir(page, rota, DESKTOP);
+    const res = await page.evaluate(() => {
+      const hrefs = [...document.querySelectorAll("a[href^='#']")].map((a) => a.getAttribute("href")).filter((h) => h.length > 1);
+      return { total: hrefs.length, ausentes: [...new Set(hrefs)].filter((h) => !document.getElementById(decodeURIComponent(h.slice(1)))) };
+    });
+    r(`${res.total} links internos, alvos ausentes: ${res.ausentes.join(", ") || "nenhum"}`);
+    expect(res.ausentes).toEqual([]);
+  });
+}
+
+caso("NAV-013", { cat, descricao: "Página inicial: links do rodapé levam a destinos válidos", proc: "Ler os links de navegação do rodapé e conferir alvo (#id) ou rota (GET)", esperado: "Seis links (incluindo Catálogo), todos válidos" }, async ({ page, request, r }) => {
+  await abrir(page, HOME, DESKTOP);
+  const hrefs = await page.$$eval("footer nav a", (as) => as.map((a) => a.getAttribute("href")));
+  const ok = [];
+  for (const h of hrefs) ok.push(h.startsWith("#") ? await page.evaluate((id) => !!document.getElementById(id), h.slice(1)) : (await request.get(h)).status() === 200);
+  r(`links: ${hrefs.join(", ")}; válidos: ${ok.filter(Boolean).length}/${hrefs.length}`);
+  expect(hrefs).toContain("/catalogo/");
+  expect(ok.every(Boolean)).toBe(true);
+});
+
+caso("NAV-014", { cat, descricao: 'Página inicial: "Ver todas as soluções no catálogo" leva à lista do catálogo', proc: "Ir até a seção Serviços pelo menu e clicar no link do catálogo", esperado: "Abre /catalogo/#solucoes com a seção Soluções no topo" }, async ({ page, r }) => {
+  const t0 = Date.now(); const passo = (s) => r(`${((Date.now() - t0) / 1000).toFixed(1)}s ${s}`);
+  await abrir(page, HOME, DESKTOP);
+  await page.locator(".header__nav").getByRole("link", { name: "Serviços", exact: true }).click();
+  await aguardarRolagem(page, { mudar: true, de: 0 });
+  passo("em Serviços");
+  // a cena de Serviços termina de se acomodar depois da rolagem: espera o link parar de se mover
+  const link = page.locator(".services__more-link");
+  let antes = "";
+  for (let i = 0; i < 30; i++) { const b = JSON.stringify(await link.boundingBox()); if (b === antes) break; antes = b; await page.waitForTimeout(150); }
+  await Promise.all([page.waitForURL("**/catalogo/#solucoes", { timeout: 15000 }), link.click()]);
+  passo("clicou");
+  passo("no catálogo");
+  await aguardarRolagem(page);
+  const p = await posicaoDoAlvo(page, "solucoes");
+  r(`url ${new URL(page.url()).pathname}${p.hash}, topo de #solucoes a ${p.topo}px`);
+  expect(visivelNoTopo(p)).toBe(true);
+});
+
+caso("NAV-015", { cat, descricao: "Página inicial: link 'Pular para o conteúdo' funciona", proc: "Apertar Tab uma vez e Enter", esperado: "Primeiro Tab foca o link de pular; Enter leva o foco a #conteudo" }, async ({ page, r }) => {
+  await abrir(page, HOME, DESKTOP);
+  await page.keyboard.press("Tab");
+  const primeiro = await page.evaluate(() => document.activeElement?.textContent.trim());
+  await page.keyboard.press("Enter");
+  const foco = await page.evaluate(() => document.activeElement?.id);
+  r(`primeiro foco: "${primeiro}", foco após Enter: #${foco}`);
+  expect(primeiro).toBe("Pular para o conteúdo");
+  expect(foco).toBe("conteudo");
+});
+
+caso("NAV-016", { cat, descricao: "Voltar do navegador retorna da página do catálogo para a inicial", proc: "Abrir a inicial, clicar em Catálogo e usar o botão Voltar", esperado: "Endereço volta para /" }, async ({ page, r }) => {
+  await abrir(page, HOME, DESKTOP);
+  await page.locator(".header__nav").getByRole("link", { name: "Catálogo", exact: true }).click();
+  await page.waitForURL("**/catalogo/");
+  await page.goBack();
+  r(`url após voltar: ${new URL(page.url()).pathname}`);
+  expect(new URL(page.url()).pathname).toBe("/");
+});
+
+// 3. Catálogo
+const menuCatalogo = [
+  ["NAV-017", "Início", "inicio"], ["NAV-018", "Soluções", "solucoes"], ["NAV-019", "Projetos", "projetos"],
+  ["NAV-020", "NFC", "nfc"], ["NAV-021", "Contato", "contato"]
+];
+for (const [id, nome, alvo] of menuCatalogo) {
+  caso(id, { cat, descricao: `Catálogo: link "${nome}" do menu leva à seção`, proc: `Em 1280×800, clicar em "${nome}" no menu do topo`, esperado: `Seção #${alvo} visível no topo da tela` }, async ({ page, r }) => {
+    await abrir(page, CATALOGO, DESKTOP);
+    if (alvo === "inicio") { await page.evaluate(() => window.scrollTo(0, 1500)); await aguardarRolagem(page); }
+    const antes = await page.evaluate(() => scrollY);
+    await page.locator("#menu-principal").getByRole("link", { name: nome, exact: true }).click();
+    await aguardarRolagem(page, { mudar: true, de: antes });
+    const p = await posicaoDoAlvo(page, alvo);
+    r(`topo de #${alvo} a ${p.topo}px, scrollY ${p.y}, hash ${p.hash}`);
+    expect(p.hash).toBe(`#${alvo}`);
+    expect(visivelNoTopo(p)).toBe(true);
+  });
+}
+
+caso("NAV-022", { cat, descricao: "Catálogo (celular): botão Menu abre e fecha", proc: "Em 390×844, tocar em Menu duas vezes", esperado: "aria-expanded alterna true → false e o menu aparece e some" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO, CELULAR);
+  const botao = page.locator("[data-menu-toggle]");
+  await botao.click();
+  const aberto = await page.locator("#menu-principal .site-nav__link").first().isVisible();
+  const e1 = await botao.getAttribute("aria-expanded");
+  await botao.click();
+  const fechado = await page.locator("#menu-principal .site-nav__link").first().isVisible();
+  const e2 = await botao.getAttribute("aria-expanded");
+  r(`após 1º toque: aria-expanded=${e1}, links visíveis=${aberto}; após 2º: aria-expanded=${e2}, links visíveis=${fechado}`);
+  expect([e1, e2, aberto, fechado]).toEqual(["true", "false", true, false]);
+});
+
+caso("NAV-023", { cat, descricao: "Catálogo (celular): link do menu fecha o menu e leva à seção", proc: "Em 390×844, abrir o menu e tocar em NFC", esperado: "Menu fechado e #nfc no topo" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO, CELULAR);
+  await page.locator("[data-menu-toggle]").click();
+  await page.locator("#menu-principal").getByRole("link", { name: "NFC", exact: true }).click();
+  await aguardarRolagem(page, { mudar: true, de: 0 });
+  const p = await posicaoDoAlvo(page, "nfc");
+  const e = await page.locator("[data-menu-toggle]").getAttribute("aria-expanded");
+  r(`aria-expanded=${e}, topo de #nfc a ${p.topo}px`);
+  expect(e).toBe("false");
+  expect(visivelNoTopo(p)).toBe(true);
+});
+
+caso("NAV-024", { cat, descricao: "Catálogo (celular): Esc fecha o menu e devolve o foco", proc: "Em 390×844, abrir o menu pelo teclado e apertar Esc", esperado: "Menu fechado e foco no botão Menu" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO, CELULAR);
+  const botao = page.locator("[data-menu-toggle]");
+  await botao.focus();
+  await page.keyboard.press("Enter");
+  await expect(botao).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  const foco = await page.evaluate(() => document.activeElement?.hasAttribute("data-menu-toggle"));
+  r(`aria-expanded=${await botao.getAttribute("aria-expanded")}, foco no botão: ${foco}`);
+  await expect(botao).toHaveAttribute("aria-expanded", "false");
+  expect(foco).toBe(true);
+});
+
+for (const [id, seletor, descricao] of [["NAV-025", ".brand", "marca no topo"], ["NAV-026", "footer a[href='/']", "link 'Voltar ao site' do rodapé"]]) {
+  caso(id, { cat, descricao: `Catálogo: ${descricao} volta para a página inicial`, proc: `Clicar em ${seletor}`, esperado: "Endereço / com título da página inicial" }, async ({ page, r }) => {
+    await abrir(page, CATALOGO, DESKTOP);
+    await page.locator(seletor).first().click();
+    await page.waitForURL((u) => u.pathname === "/");
+    r(`url ${new URL(page.url()).pathname}, título "${await page.title()}"`);
+    expect(await page.title()).toContain("Criação de Sites");
+  });
+}
+
+caso("NAV-028", { cat, descricao: "Catálogo: 'Pular para o conteúdo' é o primeiro foco e leva a #conteudo", proc: "Tab e Enter", esperado: "Primeiro foco no link de pular; após Enter, #conteudo no topo" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO, DESKTOP);
+  await page.keyboard.press("Tab");
+  const primeiro = await page.evaluate(() => document.activeElement?.textContent.trim());
+  await page.keyboard.press("Enter");
+  await aguardarRolagem(page);
+  const hash = await page.evaluate(() => location.hash);
+  r(`primeiro foco "${primeiro}", hash ${hash}`);
+  expect(primeiro).toBe("Pular para o conteúdo");
+  expect(hash).toBe("#conteudo");
+});
+
+caso("NAV-029", { cat, descricao: "Catálogo: o menu marca a seção atual (aria-current)", proc: "Rolar até #nfc e ler aria-current dos links do menu", esperado: 'Somente o link "NFC" com aria-current="location"' }, async ({ page, r }) => {
+  await abrir(page, CATALOGO, DESKTOP);
+  await page.evaluate(() => document.getElementById("nfc").scrollIntoView());
+  await aguardarRolagem(page);
+  await page.waitForTimeout(300);
+  const atuais = await page.$$eval("#menu-principal [aria-current]", (as) => as.map((a) => `${a.textContent.trim()}=${a.getAttribute("aria-current")}`));
+  r(`marcados: ${atuais.join(", ") || "nenhum"}`);
+  expect(atuais).toEqual(["NFC=location"]);
+});
+
+const atalhos = [
+  ["NAV-030", "Ver sites que já fizemos", "projetos"], ["NAV-031", "Produtos NFC", "nfc"], ["NAV-032", "Ver recursos", "mdn-flow"]
+];
+for (const [id, nome, alvo] of atalhos) {
+  caso(id, { cat, descricao: `Catálogo: atalho "${nome}" leva a #${alvo}`, proc: `Clicar no link "${nome}"`, esperado: `#${alvo} visível no topo da tela` }, async ({ page, r }) => {
+    await abrir(page, CATALOGO, DESKTOP);
+    const link = page.locator(`a[href='#${alvo}']`).filter({ hasText: nome }).first();
+    await link.scrollIntoViewIfNeeded();
+    await aguardarRolagem(page);
+    const antes = await page.evaluate(() => scrollY);
+    await link.click();
+    await aguardarRolagem(page, { mudar: true, de: antes });
+    const p = await posicaoDoAlvo(page, alvo);
+    r(`topo de #${alvo} a ${p.topo}px, hash ${p.hash}`);
+    expect(visivelNoTopo(p)).toBe(true);
+  });
+}
+
+for (const [id, rota, alvo, nome] of [["NAV-033", CATALOGO + "#nfc", "nfc", "Catálogo"], ["NAV-034", HOME + "#contato", "contato", "Página inicial"]]) {
+  caso(id, { cat, descricao: `${nome}: endereço com âncora (${rota}) abre na seção certa`, proc: `Abrir ${rota} direto, em 390×844`, esperado: `#${alvo} visível, sem ficar escondida sob o cabeçalho` }, async ({ page, r }) => {
+    await page.setViewportSize(CELULAR);
+    await page.goto(rota, { waitUntil: "load" });
+    await aguardarRolagem(page);
+    const p = await posicaoDoAlvo(page, alvo);
+    const header = await page.evaluate(() => Math.round((document.querySelector("header")?.getBoundingClientRect().bottom) || 0));
+    r(`topo de #${alvo} a ${p.topo}px, base do cabeçalho em ${header}px, scrollY ${p.y}`);
+    expect(p.y).toBeGreaterThan(0);
+    expect(p.topo).toBeGreaterThanOrEqual(header - 2);
+    expect(p.topo).toBeLessThan(p.altura * 0.6);
+  });
+}
+
+caso("NAV-035", { cat, descricao: "Celular: ida e volta entre página inicial e catálogo pelos menus", proc: "Em 390×844: inicial → menu → Catálogo → marca MDN → inicial", esperado: "Os dois trajetos funcionam e terminam em /" }, async ({ page, r }) => {
+  await abrir(page, HOME, CELULAR);
+  await page.locator(".header__menu-button").click();
+  await page.locator("#menu-mobile").getByRole("link", { name: "Catálogo", exact: true }).click();
+  await page.waitForURL("**/catalogo/");
+  await page.locator(".brand").click();
+  await page.waitForURL((u) => u.pathname === "/");
+  r(`trajeto: / → /catalogo/ → ${new URL(page.url()).pathname}`);
+  expect(new URL(page.url()).pathname).toBe("/");
+});

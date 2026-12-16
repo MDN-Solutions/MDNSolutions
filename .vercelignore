@@ -1,0 +1,4 @@
+# Arquivos de desenvolvimento e QA: ficam no repositório, mas não vão para o site publicado.
+tests
+docs
+.github

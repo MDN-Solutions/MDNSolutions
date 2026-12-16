@@ -1,0 +1,249 @@
+import fs from "node:fs";
+import path from "node:path";
+import { chromium, firefox, webkit, devices } from "@playwright/test";
+import { HtmlValidate } from "html-validate";
+import { caso, expect, abrir, larguras, lerWhatsApp, carregarFotosNfc, test, HOME, CATALOGO, PAGINAS, WA_NUMERO } from "../helpers.mjs";
+
+const cat = "Compatibilidade e regressão";
+const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
+const RAIZ = path.resolve(new URL("../..", import.meta.url).pathname);
+const CELULAR = { width: 390, height: 844 };
+
+// 1. Motores de navegador (Chromium, Firefox e WebKit/Safari)
+const motores = [["Chromium", chromium, "COMP-0"], ["Firefox", firefox, "COMP-1"], ["WebKit (Safari)", webkit, "COMP-2"]];
+async function lancar(tipo) {
+  const exe = tipo === chromium && process.env.CHROME_PATH ? process.env.CHROME_PATH : tipo.executablePath();
+  if (!fs.existsSync(exe)) return { erro: `executável ausente (${exe})` };
+  const semRede = process.env.PROD_URL ? {} : { proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localhost" } };
+  try { return await tipo.launch({ timeout: 20000, ...semRede, ...(tipo === chromium && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) }); }
+  catch (e) { return { erro: e.message.split("\n")[0].slice(0, 160) }; }
+}
+const fluxos = [
+  ["1", "página inicial carrega sem erros", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
+    const res = await page.goto(BASE + HOME, { waitUntil: "load" }); await page.waitForTimeout(800);
+    const h1 = await page.locator("h1").isVisible();
+    return { real: `status ${res.status()}, h1 visível ${h1}, erros: ${erros.join(" | ") || "nenhum"}`, ok: res.status() === 200 && h1 && !erros.length };
+  }],
+  ["2", "catálogo carrega sem erros e com as fotos NFC", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
+    const res = await page.goto(BASE + CATALOGO, { waitUntil: "load" });
+    await carregarFotosNfc(page);
+    const fotos = await page.$$eval(".models img", (imgs) => imgs.filter((i) => i.naturalWidth > 0).length);
+    return { real: `status ${res.status()}, fotos NFC carregadas ${fotos}/3, erros: ${erros.join(" | ") || "nenhum"}`, ok: res.status() === 200 && fotos === 3 && !erros.length };
+  }],
+  ["3", "pedido de orçamento monta a mensagem do WhatsApp", async (page) => {
+    await page.goto(BASE + CATALOGO); await page.fill("#f-nome", "Teste Motor"); await page.selectOption("#f-solucao", "MDN Flow");
+    await page.click("#orcamento .quote__submit");
+    const w = lerWhatsApp(await page.getAttribute("[data-wa-open]", "href"));
+    return { real: `número ${w.numero}, texto: ${JSON.stringify(w.texto)}`, ok: w.numero === WA_NUMERO && w.texto.includes("Nome: Teste Motor") && w.texto.includes("Solução desejada: MDN Flow") };
+  }],
+  ["4", "menu do catálogo abre e fecha no celular", async (page) => {
+    await page.setViewportSize(CELULAR); await page.goto(BASE + CATALOGO);
+    await page.click("[data-menu-toggle]"); const aberto = await page.locator("#menu-principal .site-nav__link").first().isVisible();
+    await page.keyboard.press("Escape"); const fechado = !(await page.locator("#menu-principal .site-nav__link").first().isVisible());
+    return { real: `abriu ${aberto}, fechou com Esc ${fechado}`, ok: aberto && fechado };
+  }],
+  ["5", "menu da página inicial abre e leva à seção no celular", async (page) => {
+    await page.setViewportSize(CELULAR); await page.goto(BASE + HOME);
+    await page.click(".header__menu-button"); await page.locator("#menu-mobile").getByRole("link", { name: "Contato", exact: true }).click();
+    await page.waitForTimeout(2500);
+    const topo = await page.evaluate(() => Math.round(document.getElementById("contato").getBoundingClientRect().top));
+    return { real: `topo de #contato a ${topo}px`, ok: topo > -4 && topo < 500 };
+  }],
+  ["6", "rolagem automática só começa quando a pessoa pede", async (page) => {
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.goto(BASE + HOME); await page.waitForTimeout(3500);
+    const parado = await page.evaluate(() => scrollY);
+    await page.click("button.autoplay"); await page.waitForTimeout(1500);
+    const depois = await page.evaluate(() => scrollY);
+    return { real: `scrollY após 3,5 s sem tocar: ${parado}; 1,5 s após tocar: ${depois}`, ok: parado === 0 && depois > 100 };
+  }]
+];
+for (const [motor, tipo, prefixo] of motores) for (const [num, nome, fluxo] of fluxos) {
+  caso(`${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"), { cat, descricao: `${motor}: ${nome}`, pre: `${motor} instalado pelo Playwright (no CI: npx playwright install --with-deps).`, proc: `Abrir o navegador ${motor} e executar o fluxo: ${nome}`, esperado: "Fluxo concluído sem erros" }, async ({ r }) => {
+    const b = await lancar(tipo);
+    test.skip(!!b.erro, `${motor} não está instalado neste ambiente (download dos navegadores bloqueado pela rede da auditoria); roda no CI`);
+    try {
+      const ctx = await b.newContext({ locale: "pt-BR" });
+      await ctx.route((u) => !["127.0.0.1", "localhost"].includes(u.hostname), (route) => route.abort());
+      const page = await ctx.newPage();
+      const res = await fluxo(page);
+      r(`${motor} ${b.version()}: ${res.real}`);
+      expect(res.ok).toBe(true);
+    } finally { await b.close(); }
+  });
+}
+
+// 2. Emulação de aparelhos no Chromium (tamanho, densidade, toque e user agent; não substitui o Safari real)
+const aparelhos = [["iPhone 13", "COMP-031"], ["Pixel 7", "COMP-033"], ["iPad (gen 7)", "COMP-035"], ["Galaxy S9+", "COMP-037"]];
+for (const [nome, base] of aparelhos) for (const [i, pg] of PAGINAS.entries()) {
+  const id = `COMP-0${Number(base.slice(-2)) + i}`;
+  caso(id, { cat, descricao: `${pg.nome} emulando ${nome}: sem rolagem lateral e com navegação por toque`, pre: `Chromium emulando ${nome} (viewport, densidade, toque e user agent). Não substitui o aparelho real.`, proc: "Abrir a página, medir a largura e tocar no botão de menu (ou num link do menu, quando o menu fica aberto)", esperado: "Sem rolagem lateral e menu respondendo ao toque" }, async ({ browser, r }) => {
+    const { defaultBrowserType, ...opcoes } = devices[nome];
+    const ctx = await browser.newContext({ ...opcoes, locale: "pt-BR" });
+    await ctx.route((u) => !["127.0.0.1", "localhost"].includes(u.hostname), (route) => route.abort());
+    const page = await ctx.newPage();
+    try {
+      await page.goto(BASE + pg.path, { waitUntil: "load" });
+      const l = await larguras(page);
+      const botao = page.locator(pg.path === HOME ? ".header__menu-button" : "[data-menu-toggle]");
+      let menu = "menu em linha (sem botão)";
+      if (await botao.isVisible()) { await botao.tap(); menu = `aria-expanded=${await botao.getAttribute("aria-expanded")} após toque`; }
+      r(`${opcoes.viewport.width}×${opcoes.viewport.height} @${opcoes.deviceScaleFactor}x; scrollWidth ${l.scroll}/${l.cliente}; ${menu}`);
+      expect(l.scroll).toBeLessThanOrEqual(l.cliente);
+      if (menu.startsWith("aria")) expect(menu).toContain("true");
+    } finally { await ctx.close(); }
+  });
+}
+
+// 3. Sem JavaScript, preferências do sistema e rede lenta
+caso("COMP-039", { cat, descricao: "Página inicial sem JavaScript mostra todo o conteúdo", pre: "Contexto com JavaScript desligado.", proc: "Abrir sem JS e medir a opacidade dos elementos com entrada animada e a presença das seções", esperado: "Todas as seções presentes e nenhum conteúdo invisível" }, async ({ browser, r }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: CELULAR }); const page = await ctx.newPage();
+  await page.goto(BASE + HOME);
+  const res = await page.evaluate(() => ({ secoes: ["projetos", "servicos", "como-funciona", "sobre", "contato"].filter((id) => document.getElementById(id)).length, ocultos: [...document.querySelectorAll("[data-reveal]")].filter((e) => Number(getComputedStyle(e).opacity) < 1).length }));
+  await ctx.close();
+  r(`seções presentes ${res.secoes}/5; elementos invisíveis: ${res.ocultos}`);
+  expect([res.secoes, res.ocultos]).toEqual([5, 0]);
+});
+
+caso("COMP-040", { cat, descricao: "Catálogo sem JavaScript: menu em linha e fotos visíveis", pre: "Contexto com JavaScript desligado.", proc: "Abrir sem JS e ler a visibilidade dos links do menu e das fotos NFC", esperado: "Links do menu visíveis e três fotos com src" }, async ({ browser, r }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: CELULAR }); const page = await ctx.newPage();
+  await page.goto(BASE + CATALOGO);
+  const links = await page.locator("#menu-principal .site-nav__link").evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height > 0).length);
+  const fotos = await page.locator(".models img").count();
+  await ctx.close();
+  r(`links do menu visíveis: ${links}; fotos NFC: ${fotos}`);
+  expect([links, fotos]).toEqual([5, 3]);
+});
+
+for (const [id, pg] of [["COMP-041", PAGINAS[0]], ["COMP-042", PAGINAS[1]]]) {
+  caso(id, { cat, descricao: `${pg.nome} com o sistema em tema claro continua legível`, pre: "Chromium com prefers-color-scheme: light.", proc: "Emular tema claro e ler as cores de fundo e de texto do corpo", esperado: "Design escuro mantido: fundo escuro e texto claro (contraste alto)" }, async ({ page, r }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await abrir(page, pg.path, CELULAR);
+    const c = await page.evaluate(() => { const cs = getComputedStyle(document.body); return { fundo: cs.backgroundColor, texto: cs.color }; });
+    const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const contraste = (Math.max(lum(c.fundo), lum(c.texto)) + 0.05) / (Math.min(lum(c.fundo), lum(c.texto)) + 0.05);
+    r(`fundo ${c.fundo}, texto ${c.texto}, contraste ${contraste.toFixed(1)}:1`);
+    expect(contraste).toBeGreaterThan(7);
+  });
+}
+
+caso("COMP-043", { cat, descricao: "Rede lenta (perfil 3G rápido): conteúdo principal aparece em menos de 5 s", pre: "Chromium com rede emulada via DevTools: 150 ms de latência, 1,6 Mbps.", proc: "Emular a rede e medir o tempo até o h1 do catálogo e da página inicial ficarem visíveis", esperado: "Menos de 5 s em cada página" }, async ({ page, context, r }) => {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
+  const tempos = [];
+  for (const rota of [CATALOGO, HOME]) {
+    const t0 = Date.now();
+    await page.goto(rota, { waitUntil: "commit" });
+    await page.locator("h1").waitFor({ state: "visible", timeout: 15000 });
+    tempos.push(`${rota}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  r(tempos.join(", "));
+  expect(tempos.every((t) => parseFloat(t.split(": ")[1]) < 5)).toBe(true);
+});
+
+// 4. Validação de HTML (html-validate, regras de conformidade com o padrão)
+const validador = new HtmlValidate({ extends: ["html-validate:standard"], rules: { "no-inline-style": "off", "void-style": "off", "attribute-boolean-style": "off", "no-trailing-whitespace": "off" } });
+for (const [id, arquivo] of [["COMP-044", "index.html"], ["COMP-045", "catalogo/index.html"], ["COMP-046", "404.html"]]) {
+  caso(id, { cat, descricao: `HTML válido: ${arquivo}`, pre: "html-validate com o preset 'standard' (conformidade com a especificação; regras só de estilo de escrita desligadas).", proc: `Validar ${arquivo}`, esperado: "0 erros" }, async ({ r }) => {
+    const rel = await validador.validateFile(path.join(RAIZ, arquivo));
+    const erros = rel.results.flatMap((x) => x.messages).map((m) => `${m.ruleId} l.${m.line}: ${m.message}`);
+    r(`${erros.length} erros${erros.length ? ": " + erros.slice(0, 5).join(" | ") : ""}`);
+    expect(erros).toEqual([]);
+  });
+}
+
+// 5. Regressão: o que já funcionava continua igual
+caso("REG-001", { cat, descricao: "Aba 'Catálogo' continua no menu da página inicial (PR #9)", proc: "Ler os links do menu do topo e do painel do celular", esperado: "'Catálogo' → /catalogo/ nos dois menus" }, async ({ page, r }) => {
+  await abrir(page, HOME);
+  const hrefs = await page.$$eval(".header__nav-link, .header__panel-link", (as) => as.filter((a) => a.textContent.trim() === "Catálogo").map((a) => a.getAttribute("href")));
+  r(`links 'Catálogo': ${hrefs.join(", ")}`);
+  expect(hrefs).toEqual(["/catalogo/", "/catalogo/"]);
+});
+caso("REG-002", { cat, descricao: "Catálogo mantém os cinco links originais de WhatsApp", proc: "Procurar os cinco links do catálogo original (topo, abertura, NFC, contato e rodapé)", esperado: "Os cinco presentes, sem alteração" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO);
+  const originais = ["https://wa.me/5581998576040", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20quero%20conhecer%20as%20solu%C3%A7%C3%B5es%20da%20MDN%20Solutions.", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento.", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20tenho%20interesse%20nas%20placas%20NFC%20da%20MDN%20Solutions%20por%20R%24%2079%2C90.", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20conversar%20sobre%20uma%20solu%C3%A7%C3%A3o."];
+  const hrefs = new Set(await page.$$eval("a[href*='wa.me']", (as) => as.map((a) => a.getAttribute("href"))));
+  const faltam = originais.filter((o) => !hrefs.has(o));
+  r(`${originais.length - faltam.length}/5 presentes${faltam.length ? "; faltam: " + faltam.join(", ") : ""}`);
+  expect(faltam).toEqual([]);
+});
+caso("REG-003", { cat, descricao: "Mensagem do botão de orçamento da página inicial inalterada", proc: "Decodificar o link do botão 'Solicitar orçamento' do topo", esperado: "'Olá! Conheci a MDN Solutions pelo site e gostaria de solicitar um orçamento.'" }, async ({ page, r }) => {
+  await abrir(page, HOME);
+  const w = lerWhatsApp(await page.getAttribute(".header__cta", "href"));
+  r(`"${w.texto}"`);
+  expect(w.texto).toBe("Olá! Conheci a MDN Solutions pelo site e gostaria de solicitar um orçamento.");
+});
+caso("REG-004", { cat, descricao: "Ordem das seções da página inicial preservada", proc: "Listar os ids das seções principais na ordem do documento", esperado: "inicio, projetos, servicos, como-funciona, mdn-flow, sobre, contato" }, async ({ page, r }) => {
+  await abrir(page, HOME);
+  const ids = await page.$$eval("main [id]", (els) => els.map((e) => e.id).filter((id) => ["inicio", "projetos", "servicos", "como-funciona", "mdn-flow", "sobre", "contato"].includes(id)));
+  r(ids.join(", "));
+  expect(ids).toEqual(["inicio", "projetos", "servicos", "como-funciona", "mdn-flow", "sobre", "contato"]);
+});
+caso("REG-005", { cat, descricao: "Ordem das áreas do catálogo preservada", proc: "Listar as seções principais do catálogo", esperado: "inicio, solucoes, projetos, nfc, contato" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO);
+  const ids = await page.$$eval("main > section", (ss) => ss.map((s) => s.id));
+  r(ids.join(", "));
+  expect(ids).toEqual(["inicio", "solucoes", "projetos", "nfc", "contato"]);
+});
+caso("REG-006", { cat, descricao: "Cenas e animações da página inicial continuam ativas", proc: "Abrir no computador sem 'reduzir movimento' e ler o modo de movimento e as cenas", esperado: "html com data-scenes, window.MDNMotion definido e seções com data-scene" }, async ({ page, r }) => {
+  await abrir(page, HOME, { width: 1280, height: 800 });
+  const res = await page.evaluate(() => ({ cenas: document.documentElement.hasAttribute("data-scenes"), motion: typeof window.MDNMotion, total: document.querySelectorAll("[data-scene]").length }));
+  r(`data-scenes ${res.cenas}, MDNMotion ${res.motion}, seções com cena ${res.total}`);
+  expect(res.cenas).toBe(true);
+  expect(res.motion).not.toBe("undefined");
+  expect(res.total).toBeGreaterThan(3);
+});
+caso("REG-007", { cat, descricao: "Entradas animadas da página inicial continuam funcionando", proc: "Em 390×844, deixar #sobre abaixo da tela (antes), depois rolar através da seção e esperar as entradas terminarem", esperado: "Antes: elementos ainda escondidos (animação ativa); depois: todos com opacidade 1" }, async ({ page, r }) => {
+  await abrir(page, HOME, CELULAR);
+  await page.evaluate(() => { const s = document.getElementById("sobre"); window.scrollTo({ top: s.offsetTop - innerHeight * 1.5, behavior: "instant" }); });
+  await page.waitForTimeout(900);
+  const antes = await page.$$eval("#sobre [data-reveal]", (els) => els.map((e) => Number(getComputedStyle(e).opacity)));
+  await page.evaluate(async () => { const s = document.getElementById("sobre"); for (let y = s.offsetTop - innerHeight; y <= s.offsetTop + s.offsetHeight; y += 200) { window.scrollTo({ top: y, behavior: "instant" }); await new Promise((ok) => setTimeout(ok, 120)); } });
+  await page.waitForFunction(() => [...document.querySelectorAll("#sobre [data-reveal]")].every((e) => Number(getComputedStyle(e).opacity) === 1), null, { timeout: 8000 }).catch(() => {});
+  const depois = await page.$$eval("#sobre [data-reveal]", (els) => els.map((e) => Number(getComputedStyle(e).opacity)));
+  r(`${depois.length} elementos; opacidade antes: ${antes.map((o) => o.toFixed(2)).join(",")}; depois: ${depois.map((o) => o.toFixed(2)).join(",")}`);
+  expect(antes.some((o) => o < 1)).toBe(true);
+  expect(depois.every((o) => o === 1)).toBe(true);
+});
+caso("REG-008", { cat, descricao: "Título e descrição do catálogo iguais aos publicados no PR #10", proc: "Ler <title> e meta description do catálogo", esperado: "Mesmos textos da versão em produção" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO);
+  const t = await page.title(); const d = await page.getAttribute("meta[name='description']", "content");
+  r(`"${t}" / "${d.slice(0, 60)}…"`);
+  expect(t).toBe("MDN Solutions | Tecnologia, Sites e Soluções Digitais");
+  expect(d).toBe("Catálogo da MDN Solutions: sites, landing pages, catálogos digitais, sistemas, MDN Flow, placas NFC e domínios. Veja projetos reais e fale com a MDN pelo WhatsApp.");
+});
+caso("REG-009", { cat, descricao: "Canonical e Open Graph da página inicial iguais aos de produção", proc: "Ler canonical, og:title, og:url e og:image", esperado: "Mesmos valores publicados" }, async ({ page, r }) => {
+  await abrir(page, HOME);
+  const v = await page.evaluate(() => [document.querySelector("link[rel=canonical]").href, ...["og:title", "og:url", "og:image"].map((p) => document.querySelector(`meta[property='${p}']`).content)]);
+  r(v.join(" | "));
+  expect(v).toEqual(["https://www.mdnsolutions.com.br/", "Criação de Sites e Sistemas em Olinda e Recife | MDN Solutions", "https://www.mdnsolutions.com.br/", "https://www.mdnsolutions.com.br/og-image.png"]);
+});
+caso("REG-010", { cat, descricao: "Ano do rodapé atualizado pelo script", proc: "Ler o [data-year] do rodapé da página inicial", esperado: "Ano atual" }, async ({ page, r }) => {
+  await abrir(page, HOME);
+  const ano = await page.textContent("[data-year]");
+  r(`ano exibido ${ano}`);
+  expect(ano).toBe(String(new Date().getFullYear()));
+});
+caso("REG-011", { cat, descricao: "Links de Trio Vilela e Tio Pet inalterados", proc: "Ler os links desses casos na página inicial", esperado: "https://trio-vilela.vercel.app/ e https://tio-pet.vercel.app/" }, async ({ page, r }) => {
+  await abrir(page, HOME);
+  const l = await page.$$eval("#projetos a.case__link", (as) => as.slice(0, 2).map((a) => a.getAttribute("href")));
+  r(l.join(", "));
+  expect(l).toEqual(["https://trio-vilela.vercel.app/", "https://tio-pet.vercel.app/"]);
+});
+caso("REG-012", { cat, descricao: "Botões diretos de orçamento continuam ao lado do novo formulário", proc: "Contar os botões .svc de WhatsApp no catálogo", esperado: "13 botões de serviço" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO);
+  const n = await page.locator("a.svc[href*='wa.me']").count();
+  r(`${n} botões de serviço`);
+  expect(n).toBe(13);
+});
+caso("REG-013", { cat, descricao: "Catálogo sem JavaScript continua utilizável (menu em linha, links funcionando)", pre: "Contexto com JavaScript desligado.", proc: "Abrir o catálogo sem JS e clicar em 'NFC' no menu", esperado: "Endereço muda para #nfc" }, async ({ browser, r }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: CELULAR }); const page = await ctx.newPage();
+  await page.goto(BASE + CATALOGO);
+  await page.locator("#menu-principal").getByRole("link", { name: "NFC", exact: true }).click();
+  const hash = await page.evaluate(() => location.hash);
+  await ctx.close();
+  r(`hash após clicar: ${hash}`);
+  expect(hash).toBe("#nfc");
+});
