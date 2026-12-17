@@ -256,6 +256,34 @@
     }
   }
 
+  /* ---------- Leitura para outras camadas (fibras luminosas) ----------
+     Só leitura: quem assina recebe um aviso a cada quadro em que as cenas mudam e lê os valores
+     atuais (já suavizados, os mesmos que vão para o CSS). Nada aqui escreve no motor nem na página. */
+  const listeners = new Set();
+  function notify() {
+    listeners.forEach((fn) => {
+      try {
+        fn();
+      } catch (error) {
+        /* uma camada externa com erro não derruba as cenas */
+      }
+    });
+  }
+  window.MDNScenes = {
+    get mode() {
+      return mode;
+    },
+    read(name) {
+      const s = scenes.find((item) => item.el.dataset.scene === name);
+      if (!s || !s.enabled || failed) return null;
+      return { e: s.cur.e, q: s.cur.q, x: s.cur.x, pinned: s.pinned };
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+
   const pageBar = document.querySelector(".header");
   let pageWritten = -1;
 
@@ -284,6 +312,7 @@
 
     if (moving) request();
     else last = 0;
+    notify();
   }
 
   function request() {
