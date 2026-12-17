@@ -153,8 +153,12 @@
     });
   }
 
-  // 6. Hero 3D: monograma MDN (só telas largas, mouse e WebGL; depois do carregamento)
-  const arte = document.querySelector(".hero__art");
+  // 6. Hero 3D: monograma MDN em three.js (só telas largas, mouse e WebGL; depois do carregamento).
+  // Continua disponível como alternativa ao monograma feito de fibras (assets/fibras/): entra quando
+  // <html data-monograma="3d"> ou com ?monograma=3d no endereço.
+  const pedidoMonograma = new URLSearchParams(window.location.search).get("monograma");
+  const monograma3d = (pedidoMonograma || root.dataset.monograma || "fibras") === "3d";
+  const arte = monograma3d ? document.querySelector(".hero__art") : null;
   const economia = navigator.connection && navigator.connection.saveData;
   const temWebGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } };
   if (arte && largo && mouse && !economia && root.hasAttribute("data-scenes") && temWebGL()) {
