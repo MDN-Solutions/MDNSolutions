@@ -92,11 +92,11 @@ caso("CONT-010", { cat: catC, descricao: "Projetos: categorias iguais nas duas p
   expect(home.every((h) => h.cat === cat.find((c) => c.nome === h.nome)?.cat)).toBe(true);
 });
 
-caso("CONT-011", { cat: catC, descricao: "Página inicial: seção Serviços apresenta o restante da oferta e leva ao catálogo", proc: "Ler o parágrafo complementar da seção Serviços e o link", esperado: "Parágrafo citando catálogos, cadastro, painéis, agendamento, MDN Flow, integrações, NFC e domínio, com link para /catalogo/#solucoes" }, async ({ page, r }) => {
+caso("CONT-011", { cat: catC, descricao: "Página inicial: 'Todas as soluções' apresenta toda a oferta e leva ao catálogo", proc: "Ler a seção #solucoes e o link para o catálogo", esperado: "Cita catálogos, cadastro, painéis, agendamento, MDN Flow, WhatsApp, Instagram, QR Codes, NFC e domínio; link para /catalogo/#solucoes" }, async ({ page, r }) => {
   await abrir(page, HOME, { width: 1280, height: 800 });
-  const res = await page.evaluate(() => ({ texto: document.querySelector(".services__more").textContent.replace(/\s+/g, " ").trim(), href: document.querySelector(".services__more-link").getAttribute("href") }));
-  r(`${res.texto} → ${res.href}`);
-  for (const termo of ["catálogos", "cadastro", "painéis", "agendamento", "MDN Flow", "WhatsApp", "Instagram", "QR Codes", "NFC", "domínio"]) expect(res.texto).toContain(termo);
+  const res = await page.evaluate(() => ({ texto: document.querySelector("#solucoes").textContent.replace(/\s+/g, " ").trim(), href: document.querySelector(".solutions__more a").getAttribute("href") }));
+  r(`${res.texto.slice(0, 160)}… → ${res.href}`);
+  for (const termo of ["catálogos", "cadastro", "painéis", "agendamento", "MDN Flow", "WhatsApp", "Instagram", "QR Codes", "NFC", "domínio"]) expect(res.texto.toLowerCase()).toContain(termo.toLowerCase());
   expect(res.href).toBe("/catalogo/#solucoes");
 });
 

@@ -116,6 +116,7 @@
     </script>
 
     <!-- Estilos -->
+    <link rel="stylesheet" href="/assets/shared/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/header.css" />
@@ -138,7 +139,6 @@
     <link rel="stylesheet" href="css/scenes/about.css" />
     <link rel="stylesheet" href="css/scenes/closing.css" />
     <link rel="stylesheet" href="css/scenes/lite.css" />
-    <link rel="stylesheet" href="css/autoplay.css" />
 
     <!-- Cenas de rolagem: o modo é decidido antes da 1ª pintura para o layout não "pular".
          Cada recurso tem o seu requisito (veja window.MDNMotion abaixo); faltar um só não desliga tudo:
@@ -310,9 +310,13 @@
         </nav>
 
         <div class="header__actions">
-          <span class="header__pct" aria-hidden="true" hidden><span data-read-pct>0</span>%</span>
+          <!-- Progresso de leitura (visual; leitores de tela já informam a posição na página) -->
+          <span class="header__pct" title="Progresso de leitura da página" aria-hidden="true" hidden>
+            <svg class="header__pct-ring" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" /><circle class="header__pct-fill" cx="10" cy="10" r="8" pathLength="100" /></svg>
+            <span class="header__pct-text"><span data-read-pct>0</span>% lido</span>
+          </span>
           <a
-            class="button button--primary button--sm header__cta"
+            class="button button--action button--sm header__cta"
             href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento."
             target="_blank"
             rel="noopener noreferrer"
@@ -347,7 +351,7 @@
 
           <div class="header__panel-footer">
             <a
-              class="button button--primary button--lg button--block"
+              class="button button--action button--lg button--block"
               href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento."
               target="_blank"
               rel="noopener noreferrer"
@@ -393,6 +397,16 @@
               <a class="button button--secondary button--lg" href="#servicos">
                 <span>Conhecer serviços</span>
               </a>
+            </div>
+
+            <!-- Prova logo na primeira dobra: clientes reais, cada um leva ao seu case -->
+            <div class="hero__recent">
+              <p class="hero__recent-label" id="recentes-label">Projetos recentes</p>
+              <ul class="hero__recent-list" aria-labelledby="recentes-label">
+                <li><a class="hero__recent-link" href="#trio-vilela"><img src="assets/projects/trio-mini.webp" alt="" width="112" height="112" fetchpriority="low" decoding="async" /><span>Trio Vilela</span></a></li>
+                <li><a class="hero__recent-link" href="#tio-pet"><img src="assets/projects/tiopet-mini.webp" alt="" width="112" height="112" fetchpriority="low" decoding="async" /><span>Tio Pet</span></a></li>
+                <li><a class="hero__recent-link" href="#studio-monique-marques"><img src="assets/projects/monique-mini.webp" alt="" width="112" height="112" fetchpriority="low" decoding="async" /><span>Studio Monique Marques</span></a></li>
+              </ul>
             </div>
           </div>
 
@@ -449,7 +463,7 @@
               <!-- Capturas reais (Tio Pet) que preenchem o desenho conforme a rolagem: "do papel ao site".
                    Só aparecem com as cenas de rolagem ligadas; as mesmas imagens são usadas em Projetos. -->
               <div class="hero-visual__shot hero-visual__shot--browser">
-                <img src="assets/projects/tiopet-desktop-sm.webp" srcset="assets/projects/tiopet-desktop-sm.webp 800w, assets/projects/tiopet-desktop.webp 1200w" sizes="(min-width: 60em) 560px, 72vw" alt="" width="800" height="500" loading="lazy" decoding="async" />
+                <img src="assets/projects/tiopet-desktop-960.webp" srcset="assets/projects/tiopet-desktop-720.webp 720w, assets/projects/tiopet-desktop-960.webp 960w, assets/projects/tiopet-desktop-1600.webp 1600w, assets/projects/tiopet-desktop-2400.webp 2400w" sizes="(min-width: 60em) 560px, 72vw" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
               </div>
 
               <div class="hero-visual__logo">
@@ -478,7 +492,7 @@
                   <path class="stroke stroke--soft" d="M510 456H550" pathLength="1" style="--delay: 1.2s; --duration: 0.4s" />
                 </svg>
                 <div class="hero-visual__shot hero-visual__shot--phone">
-                  <img src="assets/projects/tiopet-mobile.webp" alt="" width="340" height="736" loading="lazy" decoding="async" />
+                  <img src="assets/projects/tiopet-mobile-390.webp" srcset="assets/projects/tiopet-mobile-200.webp 200w, assets/projects/tiopet-mobile-390.webp 390w, assets/projects/tiopet-mobile-780.webp 780w" sizes="200px" alt="" width="390" height="844" loading="lazy" decoding="async" />
                 </div>
               </div>
 
@@ -543,10 +557,10 @@
                 <div class="case__scene">
                   <figure class="device device--browser case__main">
                     <div class="device__bar"><i></i><i></i><i></i></div>
-                    <img src="assets/projects/trio-desktop.webp" srcset="assets/projects/trio-desktop-sm.webp 800w, assets/projects/trio-desktop.webp 1200w" sizes="(min-width: 60em) 640px, 92vw" alt="Página inicial do site do Trio Vilela, com título em letras grandes, foto da banda e botão de contratação." width="1200" height="750" loading="lazy" decoding="async" />
+                    <img src="assets/projects/trio-desktop-1600.webp" srcset="assets/projects/trio-desktop-720.webp 720w, assets/projects/trio-desktop-960.webp 960w, assets/projects/trio-desktop-1600.webp 1600w, assets/projects/trio-desktop-2400.webp 2400w" sizes="(min-width: 75em) 720px, (min-width: 60em) 58vw, 92vw" alt="Página inicial do site do Trio Vilela, com título em letras grandes, foto da banda e botão de contratação." width="1600" height="1000" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="device device--phone case__phone">
-                    <img src="assets/projects/trio-mobile.webp" alt="Versão para celular do site do Trio Vilela." width="300" height="649" loading="lazy" decoding="async" />
+                    <img src="assets/projects/trio-mobile-390.webp" srcset="assets/projects/trio-mobile-200.webp 200w, assets/projects/trio-mobile-390.webp 390w, assets/projects/trio-mobile-780.webp 780w" sizes="(min-width: 60em) 200px, 26vw" alt="Versão para celular do site do Trio Vilela." width="390" height="844" loading="lazy" decoding="async" />
                   </figure>
                 </div>
               </div>
@@ -577,10 +591,10 @@
                 <div class="case__scene">
                   <figure class="device device--browser case__main">
                     <div class="device__bar"><i></i><i></i><i></i></div>
-                    <img src="assets/projects/tiopet-desktop.webp" srcset="assets/projects/tiopet-desktop-sm.webp 800w, assets/projects/tiopet-desktop.webp 1200w" sizes="(min-width: 60em) 640px, 92vw" alt="Página inicial do site do Tio Pet, em tons de azul, com o título &quot;Seu pet merece um cuidado especial&quot; e a ilustração de um cachorro no banho." width="1200" height="750" loading="lazy" decoding="async" />
+                    <img src="assets/projects/tiopet-desktop-1600.webp" srcset="assets/projects/tiopet-desktop-720.webp 720w, assets/projects/tiopet-desktop-960.webp 960w, assets/projects/tiopet-desktop-1600.webp 1600w, assets/projects/tiopet-desktop-2400.webp 2400w" sizes="(min-width: 75em) 720px, (min-width: 60em) 58vw, 92vw" alt="Página inicial do site do Tio Pet, em tons de azul, com o título &quot;Seu pet merece um cuidado especial&quot; e a ilustração de um cachorro no banho." width="1600" height="1000" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="device device--phone case__phone">
-                    <img src="assets/projects/tiopet-mobile.webp" alt="Versão para celular do site do Tio Pet." width="340" height="736" loading="lazy" decoding="async" />
+                    <img src="assets/projects/tiopet-mobile-390.webp" srcset="assets/projects/tiopet-mobile-200.webp 200w, assets/projects/tiopet-mobile-390.webp 390w, assets/projects/tiopet-mobile-780.webp 780w" sizes="(min-width: 60em) 200px, 26vw" alt="Versão para celular do site do Tio Pet." width="390" height="844" loading="lazy" decoding="async" />
                   </figure>
                 </div>
               </div>
@@ -613,10 +627,10 @@
                 <div class="case__scene">
                   <figure class="device device--browser case__main">
                     <div class="device__bar"><i></i><i></i><i></i></div>
-                    <img src="assets/projects/monique-desktop.webp" srcset="assets/projects/monique-desktop-sm.webp 800w, assets/projects/monique-desktop.webp 1200w" sizes="(min-width: 60em) 640px, 92vw" alt="Site do Studio Monique Marques no computador: seção sobre o studio, com a foto da Monique." width="1200" height="750" loading="lazy" decoding="async" />
+                    <img src="assets/projects/monique-desktop-1600.webp" srcset="assets/projects/monique-desktop-720.webp 720w, assets/projects/monique-desktop-960.webp 960w, assets/projects/monique-desktop-1600.webp 1600w, assets/projects/monique-desktop-2400.webp 2400w" sizes="(min-width: 75em) 720px, (min-width: 60em) 58vw, 92vw" alt="Site do Studio Monique Marques no computador: seção sobre o studio, com a foto da Monique." width="1600" height="1000" loading="lazy" decoding="async" />
                   </figure>
                   <figure class="device device--phone case__phone">
-                    <img src="assets/projects/monique-mobile.webp" alt="Versão para celular do site do Studio Monique Marques." width="340" height="736" loading="lazy" decoding="async" />
+                    <img src="assets/projects/monique-mobile-390.webp" srcset="assets/projects/monique-mobile-200.webp 200w, assets/projects/monique-mobile-390.webp 390w, assets/projects/monique-mobile-780.webp 780w" sizes="(min-width: 60em) 200px, 26vw" alt="Versão para celular do site do Studio Monique Marques." width="390" height="844" loading="lazy" decoding="async" />
                   </figure>
                 </div>
               </div>
@@ -672,10 +686,7 @@
               Do site que apresenta o seu negócio ao sistema que tira tarefas manuais do caminho.
             </p>
             <p class="services__more">
-              Também fazemos catálogos e cardápios digitais, plataformas de cadastro, painéis administrativos,
-              agendamento, o MDN Flow, integrações com WhatsApp e Instagram, formulários, links personalizados,
-              QR Codes, placas NFC, domínio e publicação.
-              <a class="services__more-link" href="/catalogo/#solucoes">Ver todas as soluções no catálogo</a>
+              <a class="services__more-link" href="#solucoes">Ver todas as soluções</a>
             </p>
           </header>
 
@@ -804,6 +815,80 @@
         </div>
         </div>
        </div>
+      </section>
+
+      <!-- ==================== TODAS AS SOLUÇÕES ==================== -->
+      <!-- Continua o "papel" dos serviços: as três frentes do catálogo, cada uma com o benefício,
+           o que inclui e o pedido de orçamento já com o assunto. Sem cena de rolagem (lista simples). -->
+      <section class="section solutions" id="solucoes" data-tone="paper" aria-labelledby="solucoes-title">
+        <div class="container">
+          <header class="section-head solutions__head" data-reveal="up">
+            <p class="section-kicker">Todas as soluções</p>
+            <h2 class="section-title" id="solucoes-title">Escolha por onde começar.</h2>
+            <p class="lead">O que a MDN faz, em três frentes. Peça orçamento da que faz sentido agora; as outras podem vir depois.</p>
+          </header>
+          <ul class="solutions__grid" role="list">
+            <li class="solution-group" id="solucoes-presenca" data-reveal="up" style="--i: 0">
+              <div class="solution-group__top">
+                <span class="solution-group__icon" aria-hidden="true"><svg class="icon" width="22" height="22"><use href="#icon-devices" /></svg></span>
+                <h3 class="solution-group__title">Presença digital</h3>
+                <p class="solution-group__benefit">Sua empresa encontrada, bem apresentada e fácil de contatar.</p>
+              </div>
+              <ul class="solution-group__items" role="list">
+                <li class="solution-group__item"><strong>Landing pages</strong><span>Para campanhas, lançamentos e captar clientes.</span></li>
+                <li class="solution-group__item"><strong>Sites profissionais</strong><span>Sua empresa, seus serviços e seu portfólio em um só endereço.</span></li>
+                <li class="solution-group__item"><strong>Catálogos e cardápios digitais</strong><span>Produtos organizados e fáceis de compartilhar no WhatsApp.</span></li>
+                <li class="solution-group__item"><strong>Domínio e publicação</strong><span>Seu site no ar, com endereço próprio.</span></li>
+              </ul>
+              <a class="button button--action button--sm solution-group__cta" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20presen%C3%A7a%20digital%20%28site%2C%20landing%20page%20ou%20cat%C3%A1logo%29." target="_blank" rel="noopener noreferrer">
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
+                <span>Pedir orçamento</span>
+                <span class="visually-hidden">de presença digital pelo WhatsApp (abre em nova aba)</span>
+              </a>
+            </li>
+            <li class="solution-group" id="solucoes-sistemas" data-reveal="up" style="--i: 1">
+              <div class="solution-group__top">
+                <span class="solution-group__icon" aria-hidden="true"><svg class="icon" width="22" height="22"><use href="#icon-layout-list" /></svg></span>
+                <h3 class="solution-group__title">Sistemas e gestão</h3>
+                <p class="solution-group__benefit">Ferramentas sob medida para organizar a rotina e os números do negócio.</p>
+              </div>
+              <ul class="solution-group__items" role="list">
+                <li class="solution-group__item"><strong>Sistemas personalizados</strong><span>Feitos para o processo da sua empresa.</span></li>
+                <li class="solution-group__item"><strong>Plataformas de cadastro</strong><span>Formulários e registros organizados e fáceis de consultar.</span></li>
+                <li class="solution-group__item"><strong>Painéis administrativos</strong><span>As informações do negócio em uma tela só.</span></li>
+                <li class="solution-group__item"><strong>Agendamento</strong><span>Solicitações, horários e etapas da operação em ordem.</span></li>
+                <li class="solution-group__item"><strong>MDN Flow</strong><span>Receitas, despesas e saldo do negócio, num sistema da própria MDN.</span></li>
+              </ul>
+              <a class="button button--action button--sm solution-group__cta" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20sistema%20ou%20gest%C3%A3o%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener noreferrer">
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
+                <span>Pedir orçamento</span>
+                <span class="visually-hidden">de sistemas e gestão pelo WhatsApp (abre em nova aba)</span>
+              </a>
+            </li>
+            <li class="solution-group" id="solucoes-comunicacao" data-reveal="up" style="--i: 2">
+              <div class="solution-group__top">
+                <span class="solution-group__icon" aria-hidden="true"><svg class="icon" width="22" height="22"><use href="#icon-chat" /></svg></span>
+                <h3 class="solution-group__title">Comunicação e conexão</h3>
+                <p class="solution-group__benefit">Menos passos entre o cliente e a sua empresa.</p>
+              </div>
+              <ul class="solution-group__items" role="list">
+                <li class="solution-group__item"><strong>WhatsApp e Instagram</strong><span>Botões e links que levam direto à conversa ou ao perfil.</span></li>
+                <li class="solution-group__item"><strong>Formulários</strong><span>Pedidos e dúvidas chegando organizados.</span></li>
+                <li class="solution-group__item"><strong>Links personalizados</strong><span>Um link para cada canal, campanha ou produto.</span></li>
+                <li class="solution-group__item"><strong>QR Codes</strong><span>Do material impresso direto para o digital.</span></li>
+                <li class="solution-group__item"><strong>Placas NFC</strong><span>Abrem o Google, o Instagram ou o WhatsApp com um toque.</span></li>
+              </ul>
+              <a class="button button--action button--sm solution-group__cta" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20comunica%C3%A7%C3%A3o%20%28WhatsApp%2C%20links%2C%20QR%20Code%20ou%20placa%20NFC%29." target="_blank" rel="noopener noreferrer">
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
+                <span>Pedir orçamento</span>
+                <span class="visually-hidden">de comunicação e conexão pelo WhatsApp (abre em nova aba)</span>
+              </a>
+            </li>
+          </ul>
+          <p class="solutions__more" data-reveal="up">
+            <a class="link-underline" href="/catalogo/#solucoes">Ver as soluções em detalhe no catálogo</a>
+          </p>
+        </div>
       </section>
 
       <!-- ==================== COMO FUNCIONA ==================== -->

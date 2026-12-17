@@ -9,6 +9,9 @@ const estado = (page) => page.evaluate(() => {
   return b ? { estado: b.dataset.state, pressed: b.getAttribute("aria-pressed"), rotulo: b.textContent.replace(/\s+/g, " ").trim(), nome: b.getAttribute("aria-label"), y: Math.round(scrollY) } : null;
 });
 async function iniciarAutoplay(page) {
+  // espera a página terminar a inicialização pesada (cena 3D, fontes) antes de tocar: sob carga da suíte paralela,
+  // o clique chegava a esperar mais de 3 s pela thread principal, e a medida abaixo estourava sem defeito na rolagem
+  await page.evaluate(() => new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 3000 }) : setTimeout(ok, 300))));
   await page.locator("button.autoplay").click();
   await page.waitForFunction(() => scrollY > 120, null, { timeout: 6000 });
 }
@@ -36,9 +39,11 @@ caso("INT-002", { cat, descricao: "Botão de rolagem automática visível e com 
 caso("INT-003", { cat, descricao: "Tocar no botão inicia a rolagem automática", proc: "Clicar no botão e medir scrollY depois de 1,5 s", esperado: "Página descendo, aria-pressed=true e rótulo 'Pausar rolagem'" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
   await page.locator("button.autoplay").click();
-  await page.waitForTimeout(1500);
+  // em ambiente de teste o 3D é desenhado pela CPU e pode travar a página por mais de 1 s logo depois de carregar
+  const t0 = Date.now();
+  await page.waitForFunction(() => scrollY > 120, null, { timeout: 5000 }).catch(() => {});
   const e = await estado(page);
-  r(`scrollY ${e.y} após 1,5 s, estado ${e.estado}, aria-pressed ${e.pressed}, rótulo "${e.rotulo}"`);
+  r(`scrollY ${e.y} após ${((Date.now() - t0) / 1000).toFixed(1)} s, estado ${e.estado}, aria-pressed ${e.pressed}, rótulo "${e.rotulo}"`);
   expect(e.y).toBeGreaterThan(120);
   expect([e.estado, e.pressed, e.rotulo]).toEqual(["playing", "true", "Pausar rolagem"]);
 });
@@ -197,12 +202,12 @@ caso("INT-019", { cat, descricao: "Formulário vazio: mostra os dois erros e foc
   expect([f.erroNome, f.erroSol, f.invNome, f.invSol, f.foco]).toEqual([true, true, "true", "true", "f-nome"]);
 });
 
-caso("INT-020", { cat, descricao: "Formulário vazio: a área de status anuncia o que falta", proc: "Enviar vazio e ler a região role=status", esperado: "Texto 'Preencha Nome e Solução desejada.'" }, async ({ page, r }) => {
+caso("INT-020", { cat, descricao: "Formulário vazio: a área de status anuncia o que falta", proc: "Enviar vazio e ler a região role=status", esperado: "As mesmas mensagens dos campos: 'Informe seu nome. Selecione uma solução.'" }, async ({ page, r }) => {
   await irAoFormulario(page);
   await page.click(ENVIAR);
   const f = await lerForm(page);
   r(`status: "${f.status}"`);
-  expect(f.status).toBe("Preencha Nome e Solução desejada.");
+  expect(f.status).toBe("Informe seu nome. Selecione uma solução.");
 });
 
 caso("INT-021", { cat, descricao: "Só o nome preenchido: erro apenas na solução, com foco nela", proc: "Preencher Nome e enviar", esperado: "Somente o erro de Solução e foco em #f-solucao" }, async ({ page, r }) => {

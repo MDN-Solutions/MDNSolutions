@@ -34,8 +34,8 @@ for (const [id, nome, alvo] of menuHome) {
 
 caso("NAV-003", { cat, descricao: 'Página inicial: link "Catálogo" do menu abre o catálogo', proc: 'Em 1280×800, clicar em "Catálogo" no menu do topo', esperado: "Endereço /catalogo/ com título do catálogo" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
-  await page.locator(".header__nav").getByRole("link", { name: "Catálogo", exact: true }).click();
-  await page.waitForURL("**/catalogo/");
+  // espera a navegação junto com o clique (esperar depois deixava uma corrida com o carregamento do catálogo)
+  await Promise.all([page.waitForURL("**/catalogo/", { waitUntil: "domcontentloaded" }), page.locator(".header__nav").getByRole("link", { name: "Catálogo", exact: true }).click()]);
   r(`url ${new URL(page.url()).pathname}, título "${await page.title()}"`);
   expect(await page.title()).toContain("MDN Solutions");
   expect(new URL(page.url()).pathname).toBe("/catalogo/");
@@ -120,22 +120,21 @@ caso("NAV-013", { cat, descricao: "Página inicial: links do rodapé levam a des
   expect(ok.every(Boolean)).toBe(true);
 });
 
-caso("NAV-014", { cat, descricao: 'Página inicial: "Ver todas as soluções no catálogo" leva à lista do catálogo', proc: "Ir até a seção Serviços pelo menu e clicar no link do catálogo", esperado: "Abre /catalogo/#solucoes com a seção Soluções no topo" }, async ({ page, r }) => {
-  const t0 = Date.now(); const passo = (s) => r(`${((Date.now() - t0) / 1000).toFixed(1)}s ${s}`);
+caso("NAV-014", { cat, descricao: 'Página inicial: "Ver todas as soluções" leva à seção e dela ao catálogo', proc: "Em Serviços, clicar em 'Ver todas as soluções'; em #solucoes, clicar no link do catálogo", esperado: "Chega a #solucoes na home e depois abre /catalogo/#solucoes com a seção no topo" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
   await page.locator(".header__nav").getByRole("link", { name: "Serviços", exact: true }).click();
   await aguardarRolagem(page, { mudar: true, de: 0 });
-  passo("em Serviços");
-  // a cena de Serviços termina de se acomodar depois da rolagem: espera o link parar de se mover
-  const link = page.locator(".services__more-link");
+  const atalho = page.locator(".services__more-link");
   let antes = "";
-  for (let i = 0; i < 30; i++) { const b = JSON.stringify(await link.boundingBox()); if (b === antes) break; antes = b; await page.waitForTimeout(150); }
-  await Promise.all([page.waitForURL("**/catalogo/#solucoes", { timeout: 15000 }), link.click()]);
-  passo("clicou");
-  passo("no catálogo");
+  for (let i = 0; i < 30; i++) { const b = JSON.stringify(await atalho.boundingBox()); if (b === antes) break; antes = b; await page.waitForTimeout(150); }
+  await atalho.click();
+  await aguardarRolagem(page);
+  const naHome = await posicaoDoAlvo(page, "solucoes");
+  await Promise.all([page.waitForURL("**/catalogo/#solucoes", { timeout: 15000 }), page.locator(".solutions__more a").click()]);
   await aguardarRolagem(page);
   const p = await posicaoDoAlvo(page, "solucoes");
-  r(`url ${new URL(page.url()).pathname}${p.hash}, topo de #solucoes a ${p.topo}px`);
+  r(`home: #solucoes a ${naHome.topo}px; catálogo: url ${new URL(page.url()).pathname}${p.hash}, topo de #solucoes a ${p.topo}px`);
+  expect(visivelNoTopo(naHome)).toBe(true);
   expect(visivelNoTopo(p)).toBe(true);
 });
 
@@ -152,8 +151,8 @@ caso("NAV-015", { cat, descricao: "Página inicial: link 'Pular para o conteúdo
 
 caso("NAV-016", { cat, descricao: "Voltar do navegador retorna da página do catálogo para a inicial", proc: "Abrir a inicial, clicar em Catálogo e usar o botão Voltar", esperado: "Endereço volta para /" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
-  await page.locator(".header__nav").getByRole("link", { name: "Catálogo", exact: true }).click();
-  await page.waitForURL("**/catalogo/");
+  // espera a navegação junto com o clique (esperar depois deixava uma corrida com o carregamento do catálogo)
+  await Promise.all([page.waitForURL("**/catalogo/", { waitUntil: "domcontentloaded" }), page.locator(".header__nav").getByRole("link", { name: "Catálogo", exact: true }).click()]);
   await page.goBack();
   r(`url após voltar: ${new URL(page.url()).pathname}`);
   expect(new URL(page.url()).pathname).toBe("/");

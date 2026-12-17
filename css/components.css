@@ -56,6 +56,22 @@
     0 14px 34px -14px rgb(var(--c-violet) / 0.7);
 }
 
+/* Ação de conversão (orçamento, WhatsApp): a única que usa o violeta da marca */
+.button--action {
+  background: var(--mdn-violet);
+  color: #fff;
+}
+
+.button--action:hover {
+  background: var(--mdn-violet-hover);
+  box-shadow: var(--mdn-glow);
+}
+
+.button--action:focus-visible {
+  outline: 2px solid var(--mdn-violet-soft);
+  outline-offset: 3px;
+}
+
 .button--secondary {
   border-color: var(--c-line-strong);
   color: var(--c-paper);
@@ -152,4 +168,82 @@
 
 .device--phone img {
   border-radius: 1.2rem;
+}
+
+/* ==========================================================================
+   Botão da rolagem automática (criado por js/autoplay.js; sem JS ele não existe)
+   Pílula escura fixa no canto: contraste alto sobre qualquer fundo e alvo de toque de 44px ou mais.
+   ========================================================================== */
+.autoplay {
+  position: fixed;
+  z-index: 60;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem 0 0.9rem;
+  border: 1px solid rgb(139 108 255 / 0.55);
+  border-radius: 999px;
+  background: rgb(14 11 32 / 0.9);
+  color: #fff;
+  font: 600 0.875rem / 1 var(--font-sans, system-ui, sans-serif);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+}
+
+.autoplay:hover {
+  border-color: rgb(139 108 255 / 0.95);
+}
+
+/* Rodando: violeta cheio com o ícone de pausa, para não confundir com o estado parado */
+.autoplay[data-state="playing"] {
+  border-color: transparent;
+  background: var(--mdn-violet, #7b3ff2);
+  box-shadow: 0 0 0 4px rgb(123 63 242 / 0.22), 0 6px 24px rgb(0 0 0 / 0.35);
+}
+
+.autoplay[data-state="playing"]:hover {
+  background: var(--mdn-violet-hover, #6a2fe0);
+}
+
+.autoplay:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.autoplay[hidden] {
+  display: none;
+}
+
+.autoplay__icon {
+  flex: none;
+}
+
+.autoplay[data-state="playing"] .autoplay__play,
+.autoplay[data-state="paused"] .autoplay__pause {
+  display: none;
+}
+
+/* No celular vira um botão redondo só com o ícone (44px): não cobre o texto da página.
+   O rótulo continua no botão para leitores de tela. */
+@media (width < 48em) {
+  .autoplay {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+
+  .autoplay__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }

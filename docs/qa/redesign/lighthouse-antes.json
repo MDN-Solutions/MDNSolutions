@@ -1,0 +1,91 @@
+{
+  "geradoEm": "2026-12-17T12:54:10.693Z",
+  "base": "http://127.0.0.1:4173",
+  "observacao": "Rodado em ambiente local de auditoria (2 núcleos, sem GPU), com a limitação simulada padrão do Lighthouse. Valores de laboratório, não de usuários reais.",
+  "resultados": [
+    {
+      "pagina": "home",
+      "rota": "/",
+      "modo": "celular",
+      "lighthouse": "13.8.0",
+      "notas": {
+        "performance": 0.94,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metricas": {
+        "fcpMs": 2265,
+        "lcpMs": 2265,
+        "tbtMs": 151,
+        "cls": 0,
+        "siMs": 2555
+      },
+      "falhas": [],
+      "avisos": []
+    },
+    {
+      "pagina": "home",
+      "rota": "/",
+      "modo": "computador",
+      "lighthouse": "13.8.0",
+      "notas": {
+        "performance": 1,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metricas": {
+        "fcpMs": 533,
+        "lcpMs": 533,
+        "tbtMs": 0,
+        "cls": 0.001,
+        "siMs": 706
+      },
+      "falhas": [],
+      "avisos": []
+    },
+    {
+      "pagina": "catalogo",
+      "rota": "/catalogo/",
+      "modo": "celular",
+      "lighthouse": "13.8.0",
+      "notas": {
+        "performance": 1,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metricas": {
+        "fcpMs": 1361,
+        "lcpMs": 1361,
+        "tbtMs": 82,
+        "cls": 0,
+        "siMs": 1481
+      },
+      "falhas": [],
+      "avisos": []
+    },
+    {
+      "pagina": "catalogo",
+      "rota": "/catalogo/",
+      "modo": "computador",
+      "lighthouse": "13.8.0",
+      "notas": {
+        "performance": 1,
+        "accessibility": 1,
+        "best-practices": 1,
+        "seo": 1
+      },
+      "metricas": {
+        "fcpMs": 329,
+        "lcpMs": 329,
+        "tbtMs": 0,
+        "cls": 0,
+        "siMs": 507
+      },
+      "falhas": [],
+      "avisos": []
+    }
+  ]
+}

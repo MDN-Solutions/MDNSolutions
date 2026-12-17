@@ -81,7 +81,8 @@ caso("MOT-007", { cat, descricao: "Títulos revelados por linha mantêm o texto 
 caso("MOT-008", { cat, descricao: "Nenhum título fica escondido depois de entrar na tela", proc: "Percorrer o catálogo inteiro devagar e medir o deslocamento de cada linha dividida", esperado: "Todas as linhas no lugar (deslocamento < 1px)" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP);
   await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 300) { window.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 90)); } });
-  await page.waitForTimeout(1600);
+  // a animação dura ~1 s, mas com a máquina ocupada o GSAP estica o tempo: espera até 6 s antes de dizer que ficou presa
+  await page.waitForFunction(() => [...document.querySelectorAll(".split-line")].every((l) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(l).transform).m42) <= 1), null, { timeout: 6000 }).catch(() => {});
   const res = await page.$$eval(".split-line", (ls) => ({ total: ls.length, fora: ls.filter((l) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(l).transform).m42) > 1).map((l) => l.textContent.trim().slice(0, 25)) }));
   r(`${res.total} linhas; ainda deslocadas: ${res.fora.join(", ") || "nenhuma"}`);
   expect(res.fora).toEqual([]);

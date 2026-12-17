@@ -45,6 +45,7 @@ html[data-scenes="pin"] .projects__sheet {
 
 html[data-scenes="pin"] .projects__top {
   display: block;
+  --container: 86rem; /* alinha o título com os painéis, mais largos */
 }
 
 html[data-scenes="pin"] .projects__top .section-head {
@@ -60,7 +61,7 @@ html[data-scenes="pin"] .projects__top .section-title {
 /* ---------- Trilho ---------- */
 
 html[data-scenes="pin"] .rail {
-  --pw: min(100cqw - 2 * var(--gx), 75rem); /* largura de cada painel */
+  --pw: min(100cqw - 2 * var(--gx), 86rem); /* largura de cada painel (mais largo que o resto do site: o portfólio é a vitrine) */
   --gap: clamp(2rem, 6cqw, 6rem);
   position: relative;
   min-height: 0;
@@ -89,7 +90,7 @@ html[data-scenes="pin"] .case {
   --oa: clamp(0, max(var(--o), var(--o) * -1), 1);
   position: relative;
   flex: none;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 9fr) minmax(0, 5fr);
   grid-template-rows: minmax(0, 1fr);
   gap: clamp(1.5rem, 4cqw, 4rem);
   align-items: center;
@@ -102,7 +103,7 @@ html[data-scenes="pin"] .case {
 }
 
 html[data-scenes="pin"] .case--flip {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 9fr);
 }
 
 /* numeral gigante atrás do texto (decorativo; o número "de verdade" é o do kicker) */
@@ -194,6 +195,11 @@ html[data-scenes="pin"] .rail-nav {
   display: block;
   width: min(100cqw - 2 * var(--gx), 75rem);
   translate: -50% 0;
+}
+
+/* o botão fixo da rolagem automática ocupa o canto inferior direito: a navegação encolhe dos dois lados para não ficar sob ele */
+html[data-scenes="pin"] body:has(> .autoplay) .rail-nav {
+  width: min(100cqw - 2 * var(--gx) - 26rem, 75rem);
 }
 
 .rail-nav__list {

@@ -120,3 +120,182 @@
 .services__more-link:hover {
   color: var(--c-white);
 }
+/* ==========================================================================
+   Todas as soluções: as três frentes da MDN em cartões de "papel" (continua o tom dos serviços)
+   Cada cartão: ícone, frente, benefício, o que inclui e o pedido de orçamento com o assunto.
+   Os cantos marcados repetem o desenho de planta da marca.
+   ========================================================================== */
+
+.solutions {
+  padding-top: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  padding-bottom: var(--space-section);
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% 3rem,
+    var(--c-ink);
+}
+
+.solutions__head {
+  max-width: 44rem;
+}
+
+.solutions__grid {
+  display: grid;
+  gap: clamp(1rem, 0.7rem + 1.2vw, 1.5rem);
+  margin-top: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+
+@media (width >= 60em) {
+  .solutions__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+/* ---------- Cartão ---------- */
+
+.solution-group {
+  --corner: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  border: 1px solid var(--c-line);
+  border-radius: var(--mdn-r-lg);
+  background: var(--c-graphite-2);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 18px 40px -28px rgb(22 21 28 / 0.35);
+  transition:
+    border-color var(--mdn-dur-fast) ease,
+    box-shadow var(--mdn-dur-base) var(--mdn-ease-out),
+    transform var(--mdn-dur-base) var(--mdn-ease-out);
+}
+
+/* cantos de planta (superior esquerdo e inferior direito) */
+.solution-group::before,
+.solution-group::after {
+  content: "";
+  position: absolute;
+  width: var(--corner);
+  height: var(--corner);
+  border-color: rgb(var(--c-violet) / 0.55);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.solution-group::before {
+  top: 8px;
+  left: 8px;
+  border-width: 1.5px 0 0 1.5px;
+  border-top-left-radius: 4px;
+}
+
+.solution-group::after {
+  right: 8px;
+  bottom: 8px;
+  border-width: 0 1.5px 1.5px 0;
+  border-bottom-right-radius: 4px;
+}
+
+@media (hover: hover) {
+  .solution-group:hover {
+    border-color: var(--c-line-strong);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 28px 50px -30px rgb(22 21 28 / 0.45);
+    transform: translateY(-3px);
+  }
+}
+
+.solution-group__top {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.solution-group__icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--mdn-r-md);
+  background: rgb(var(--c-violet) / 0.1);
+  color: rgb(var(--c-violet));
+  transition: transform var(--mdn-dur-base) var(--mdn-ease-out);
+}
+
+@media (hover: hover) {
+  .solution-group:hover .solution-group__icon {
+    transform: rotate(-6deg) scale(1.06);
+  }
+}
+
+.solution-group__title {
+  font-size: var(--fs-h3);
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.solution-group__benefit {
+  color: var(--c-pencil);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ---------- O que inclui ---------- */
+
+.solution-group__items {
+  display: grid;
+  border-top: 1px solid var(--c-line);
+}
+
+.solution-group__item {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.solution-group__item strong {
+  font-size: var(--fs-sm);
+  font-weight: 620;
+}
+
+.solution-group__item span {
+  color: var(--c-pencil);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.solution-group__cta {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* ---------- Link para o catálogo ---------- */
+
+.solutions__more {
+  margin-top: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+}
+
+.solutions__more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--c-white);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--c-violet) / 0.6);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--mdn-dur-fast) ease;
+}
+
+.solutions__more a:hover {
+  text-decoration-color: rgb(var(--c-violet));
+}
+
+/* No celular: dois serviços por linha para a lista caber sem virar uma rolagem longa */
+@media (width < 60em) and (width >= 26em) {
+  .solution-group__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+}

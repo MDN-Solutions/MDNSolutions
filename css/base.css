@@ -2,66 +2,27 @@
    Base: fontes, variáveis, reset, utilitários e animação de entrada
    ========================================================================== */
 
-/* ---------- Fontes ---------- */
-
-@font-face {
-  font-family: "Bricolage Grotesque Variable";
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url(../assets/fonts/bricolage-grotesque-latin-ext.woff2) format("woff2-variations");
-  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Bricolage Grotesque Variable";
-  font-style: normal;
-  font-weight: 200 800;
-  font-display: swap;
-  src: url(../assets/fonts/bricolage-grotesque-latin.woff2) format("woff2-variations");
-  unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* Fallbacks com métricas ajustadas para evitar "pulo" do layout enquanto a fonte carrega */
-@font-face {
-  font-family: "Bricolage Fallback";
-  src: local(Arial), local(ArialMT);
-  size-adjust: 104.75%;
-  ascent-override: 88.79%;
-  descent-override: 25.78%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Bricolage Fallback Android";
-  src: local(Roboto), local(Roboto-Regular);
-  size-adjust: 104.68%;
-  ascent-override: 88.84%;
-  descent-override: 25.79%;
-  line-gap-override: 0%;
-}
+/* ---------- Fontes ----------
+   As faces da Bricolage Grotesque e os fallbacks estão em /assets/shared/tokens.css. */
 
 /* ---------- Variáveis ---------- */
 
 :root {
   /* Cores */
-  --c-ink: #000;
-  --c-graphite: #101010;
-  --c-graphite-2: #161616;
-  --c-line: #242424;
+  /* Cores: apelidos dos tokens compartilhados (assets/shared/tokens.css) */
+  --c-ink: var(--mdn-ink);
+  --c-graphite: var(--mdn-graphite);
+  --c-graphite-2: var(--mdn-graphite-2);
+  --c-line: #23232c;
   --c-line-strong: #3b3b3b;
-  --c-pencil: #9b9b9b;
+  --c-pencil: var(--mdn-muted);
   --c-chalk: #c4c4c4;
-  --c-paper: #f3f3f3;
+  --c-paper: var(--mdn-text);
   --c-white: #fff;
-  --c-violet: 139 108 255; /* canais RGB, use como rgb(var(--c-violet) / .5) */
+  --c-violet: var(--mdn-violet-rgb); /* canais RGB, use como rgb(var(--c-violet) / .5) */
 
   /* Tipografia */
-  --font-sans: "Bricolage Grotesque Variable", "Bricolage Fallback", "Bricolage Fallback Android",
-    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--mdn-font);
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
