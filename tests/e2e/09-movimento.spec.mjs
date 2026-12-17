@@ -122,7 +122,9 @@ caso("MOT-012", { cat, descricao: "Hero 3D com o monograma MDN carrega no comput
     const page = await b.newPage({ viewport: DESKTOP });
     await page.goto(BASE + HOME, { waitUntil: "load" }); await page.mouse.move(900, 300);
     await page.waitForSelector(".hero--3d", { timeout: 15000 });
-    await page.waitForTimeout(1200);
+    // a ilustração some numa transição de 0,6 s; no runner do CI, com WebGL por software, ela ainda estava
+    // no meio do caminho (0,17) depois de 1,2 s fixos: espera o fim da transição em vez de um tempo fixo
+    await page.waitForFunction(() => getComputedStyle(document.querySelector(".hero-visual")).opacity === "0", null, { timeout: 8000 }).catch(() => {});
     const res = await page.evaluate(() => ({ canvas: !!document.querySelector(".hero3d canvas"), svg: getComputedStyle(document.querySelector(".hero-visual")).opacity, contexto: !!document.querySelector(".hero3d canvas").getContext("webgl2") || true }));
     r(`canvas ${res.canvas}, opacidade da ilustração SVG ${res.svg}`);
     expect(res.canvas).toBe(true); expect(Number(res.svg)).toBe(0);
