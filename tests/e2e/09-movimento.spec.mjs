@@ -81,7 +81,8 @@ caso("MOT-007", { cat, descricao: "Títulos revelados por linha mantêm o texto 
 caso("MOT-008", { cat, descricao: "Nenhum título fica escondido depois de entrar na tela", proc: "Percorrer o catálogo inteiro devagar e medir o deslocamento de cada linha dividida", esperado: "Todas as linhas no lugar (deslocamento < 1px)" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP);
   await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 300) { window.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 90)); } });
-  await page.waitForTimeout(1600);
+  // a animação dura ~1 s, mas com a máquina ocupada o GSAP estica o tempo: espera até 6 s antes de dizer que ficou presa
+  await page.waitForFunction(() => [...document.querySelectorAll(".split-line")].every((l) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(l).transform).m42) <= 1), null, { timeout: 6000 }).catch(() => {});
   const res = await page.$$eval(".split-line", (ls) => ({ total: ls.length, fora: ls.filter((l) => Math.abs(new DOMMatrixReadOnly(getComputedStyle(l).transform).m42) > 1).map((l) => l.textContent.trim().slice(0, 25)) }));
   r(`${res.total} linhas; ainda deslocadas: ${res.fora.join(", ") || "nenhuma"}`);
   expect(res.fora).toEqual([]);
@@ -121,7 +122,9 @@ caso("MOT-012", { cat, descricao: "Hero 3D com o monograma MDN carrega no comput
     const page = await b.newPage({ viewport: DESKTOP });
     await page.goto(BASE + HOME, { waitUntil: "load" }); await page.mouse.move(900, 300);
     await page.waitForSelector(".hero--3d", { timeout: 15000 });
-    await page.waitForTimeout(1200);
+    // a ilustração some numa transição de 0,6 s; no runner do CI, com WebGL por software, ela ainda estava
+    // no meio do caminho (0,17) depois de 1,2 s fixos: espera o fim da transição em vez de um tempo fixo
+    await page.waitForFunction(() => getComputedStyle(document.querySelector(".hero-visual")).opacity === "0", null, { timeout: 8000 }).catch(() => {});
     const res = await page.evaluate(() => ({ canvas: !!document.querySelector(".hero3d canvas"), svg: getComputedStyle(document.querySelector(".hero-visual")).opacity, contexto: !!document.querySelector(".hero3d canvas").getContext("webgl2") || true }));
     r(`canvas ${res.canvas}, opacidade da ilustração SVG ${res.svg}`);
     expect(res.canvas).toBe(true); expect(Number(res.svg)).toBe(0);

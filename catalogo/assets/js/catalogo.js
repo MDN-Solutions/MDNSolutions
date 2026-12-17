@@ -122,13 +122,16 @@
     var openLink = form.querySelector("[data-wa-open]");
     var resultTitle = result.querySelector(".quote__result-title");
     var required = [
-      { input: form.elements.nome, error: document.getElementById("e-nome"), label: "Nome" },
-      { input: form.elements.solucao, error: document.getElementById("e-solucao"), label: "Solução desejada" }
+      { input: form.elements.nome, error: document.getElementById("e-nome"), message: "Informe seu nome." },
+      { input: form.elements.solucao, error: document.getElementById("e-solucao"), message: "Selecione uma solução." }
     ];
+    var tried = false; // depois da primeira tentativa, os obrigatórios são conferidos enquanto a pessoa digita
     var oneLine = function (name) { return (form.elements[name].value || "").replace(/\s+/g, " ").trim(); };
+    // erro: borda, anel, rótulo e ícone; corrigido: borda de sucesso com o sinal de confirmação
     var setValid = function (item, ok) {
       item.input.setAttribute("aria-invalid", String(!ok));
       item.error.hidden = ok;
+      item.input.closest(".field").setAttribute("data-state", ok ? "ok" : "error");
     };
     var clearResult = function () {
       if (result.hidden) return;
@@ -144,9 +147,11 @@
         setValid(item, ok);
         if (!ok) missing.push(item);
       });
+      tried = true;
       if (missing.length) {
         result.hidden = true;
-        status.textContent = "Preencha " + missing.map(function (item) { return item.label; }).join(" e ") + ".";
+        // as mesmas mensagens que aparecem ao lado de cada campo (antes era um "Preencha Nome e Solução")
+        status.textContent = missing.map(function (item) { return item.message; }).join(" ");
         missing[0].input.focus();
         return;
       }
@@ -176,9 +181,19 @@
     ["input", "change"].forEach(function (type) {
       form.addEventListener(type, function (event) {
         required.forEach(function (item) {
-          if (event.target === item.input && oneLine(item.input.name) !== "") setValid(item, true);
+          if (event.target !== item.input) return;
+          var ok = oneLine(item.input.name) !== "";
+          if (ok) setValid(item, true);
+          else if (tried) setValid(item, false);
         });
         clearResult();
+        // o aviso geral acompanha o que ainda falta (some quando tudo estiver certo)
+        if (tried && result.hidden) {
+          status.textContent = required
+            .filter(function (item) { return oneLine(item.input.name) === ""; })
+            .map(function (item) { return item.message; })
+            .join(" ");
+        }
       });
     });
   }

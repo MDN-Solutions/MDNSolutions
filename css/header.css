@@ -290,3 +290,17 @@
     display: none;
   }
 }
+
+/* Telas de 1024px: marca, links e botão não quebram em duas linhas (antes "Como funciona" e
+   "Solicitar orçamento" quebravam). Abaixo de 75em os links ficam um pouco mais juntos. */
+.header__brand-name,
+.header__nav-link,
+.header__cta {
+  white-space: nowrap;
+}
+
+@media (width >= 60em) and (width < 75em) {
+  .header__nav-link {
+    padding-inline: 0.6rem;
+  }
+}

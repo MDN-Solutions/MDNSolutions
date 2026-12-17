@@ -234,13 +234,35 @@
 }
 
 /* ---------- Header: porcentagem de leitura (só em telas largas) ---------- */
+/* Progresso de leitura: anel que enche + "35% lido" (bug 03: antes era só um número solto) */
 .header__pct {
   display: none;
+  align-items: center;
+  gap: 0.45rem;
   color: var(--c-pencil);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
-  font-weight: 620;
-  letter-spacing: 0.08em;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.header__pct-ring {
+  flex: none;
+  rotate: -90deg;
+}
+
+.header__pct-ring circle {
+  fill: none;
+  stroke: var(--c-line-strong);
+  stroke-width: 2.5;
+}
+
+.header__pct-ring .header__pct-fill {
+  stroke: var(--mdn-violet-soft);
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc((100 - var(--pct, 0)) * 1px); /* pathLength=100: 1px = 1% do anel */
+  stroke-linecap: round;
 }
 
 .header__pct[hidden] {
@@ -249,9 +271,11 @@
 
 @media (width >= 75em) {
   .header__pct {
-    display: inline-block;
-    min-width: 3.5ch;
-    text-align: right;
+    display: inline-flex;
+  }
+
+  .header__pct-text {
+    min-width: 7.5ch;
   }
 }
 

@@ -64,8 +64,9 @@
     ]
   }
   </script>
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/catalogo/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/catalogo/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/shared/tokens.css">
   <link rel="stylesheet" href="/catalogo/assets/css/catalogo.css">
   <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");</script>
   <link rel="stylesheet" href="/assets/premium/premium.css">
@@ -87,6 +88,8 @@
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></symbol>
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol>
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
     <symbol id="i-landing" viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
@@ -334,8 +337,8 @@
         <ul class="projects" role="list">
           <li><article class="project" aria-labelledby="p-monique">
             <div class="project__media">
-              <img src="/catalogo/assets/img/portfolio/monique-desktop-600.webp" srcset="/catalogo/assets/img/portfolio/monique-desktop-600.webp 600w, /catalogo/assets/img/portfolio/monique-desktop-1200.webp 1200w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Site do Studio Monique Marques no computador">
-              <div class="project__phone"><img src="/catalogo/assets/img/portfolio/monique-mobile.webp" width="340" height="736" loading="lazy" decoding="async" alt=""></div>
+              <img src="/assets/projects/monique-desktop-960.webp" srcset="/assets/projects/monique-desktop-720.webp 720w, /assets/projects/monique-desktop-960.webp 960w, /assets/projects/monique-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Studio Monique Marques no computador">
+              <div class="project__phone"><img src="/assets/projects/monique-mobile-390.webp" srcset="/assets/projects/monique-mobile-200.webp 200w, /assets/projects/monique-mobile-390.webp 390w, /assets/projects/monique-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
             </div>
             <div class="project__body">
               <p class="project__cat">Landing page de salão</p>
@@ -346,8 +349,8 @@
           </article></li>
           <li><article class="project" aria-labelledby="p-tiopet">
             <div class="project__media">
-              <img src="/catalogo/assets/img/portfolio/tiopet-desktop-600.webp" srcset="/catalogo/assets/img/portfolio/tiopet-desktop-600.webp 600w, /catalogo/assets/img/portfolio/tiopet-desktop-1200.webp 1200w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Site do Tio Pet no computador">
-              <div class="project__phone"><img src="/catalogo/assets/img/portfolio/tiopet-mobile.webp" width="340" height="736" loading="lazy" decoding="async" alt=""></div>
+              <img src="/assets/projects/tiopet-desktop-960.webp" srcset="/assets/projects/tiopet-desktop-720.webp 720w, /assets/projects/tiopet-desktop-960.webp 960w, /assets/projects/tiopet-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Tio Pet no computador">
+              <div class="project__phone"><img src="/assets/projects/tiopet-mobile-390.webp" srcset="/assets/projects/tiopet-mobile-200.webp 200w, /assets/projects/tiopet-mobile-390.webp 390w, /assets/projects/tiopet-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
             </div>
             <div class="project__body">
               <p class="project__cat">Site de pet shop</p>
@@ -358,8 +361,8 @@
           </article></li>
           <li><article class="project" aria-labelledby="p-trio">
             <div class="project__media">
-              <img src="/catalogo/assets/img/portfolio/trio-desktop-600.webp" srcset="/catalogo/assets/img/portfolio/trio-desktop-600.webp 600w, /catalogo/assets/img/portfolio/trio-desktop-1200.webp 1200w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Site do Trio Vilela no computador">
-              <div class="project__phone"><img src="/catalogo/assets/img/portfolio/trio-mobile.webp" width="340" height="736" loading="lazy" decoding="async" alt=""></div>
+              <img src="/assets/projects/trio-desktop-960.webp" srcset="/assets/projects/trio-desktop-720.webp 720w, /assets/projects/trio-desktop-960.webp 960w, /assets/projects/trio-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Trio Vilela no computador">
+              <div class="project__phone"><img src="/assets/projects/trio-mobile-390.webp" srcset="/assets/projects/trio-mobile-200.webp 200w, /assets/projects/trio-mobile-390.webp 390w, /assets/projects/trio-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
             </div>
             <div class="project__body">
               <p class="project__cat">Site de banda</p>
@@ -381,8 +384,8 @@
           </article></li>
           <li><article class="project" aria-labelledby="p-make">
             <div class="project__media">
-              <img src="/catalogo/assets/img/portfolio/makeexpress-desktop-600.webp" srcset="/catalogo/assets/img/portfolio/makeexpress-desktop-600.webp 600w, /catalogo/assets/img/portfolio/makeexpress-desktop-1200.webp 1200w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1200" height="750" loading="lazy" decoding="async" alt="Loja online da Make Express no computador">
-              <div class="project__phone"><img src="/catalogo/assets/img/portfolio/makeexpress-mobile.webp" width="340" height="736" loading="lazy" decoding="async" alt=""></div>
+              <img src="/assets/projects/makeexpress-desktop-960.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w, /assets/projects/makeexpress-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Loja online da Make Express no computador">
+              <div class="project__phone"><img src="/assets/projects/makeexpress-mobile-390.webp" srcset="/assets/projects/makeexpress-mobile-200.webp 200w, /assets/projects/makeexpress-mobile-390.webp 390w, /assets/projects/makeexpress-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
             </div>
             <div class="project__body">
               <p class="project__cat">Catálogo digital</p>
@@ -472,7 +475,7 @@
           <div class="field">
             <label for="f-nome">Nome <span aria-hidden="true">*</span></label>
             <input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="80" required aria-describedby="e-nome">
-            <p class="field__error" id="e-nome" hidden>Informe seu nome.</p>
+            <p class="field__error" id="e-nome" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>Informe seu nome.</p>
           </div>
           <div class="field">
             <label for="f-solucao">Solução desejada <span aria-hidden="true">*</span></label>
@@ -495,7 +498,7 @@
               <option>Domínio, DNS, hospedagem e publicação</option>
               <option>Outro</option>
             </select>
-            <p class="field__error" id="e-solucao" hidden>Escolha a solução desejada.</p>
+            <p class="field__error" id="e-solucao" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>Selecione uma solução.</p>
           </div>
           <div class="field">
             <label for="f-empresa">Empresa <span class="field__opt">(opcional)</span></label>
@@ -532,7 +535,7 @@
   <aside aria-label="Contato rápido">
     <a class="wa-float" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20conversar%20sobre%20uma%20solu%C3%A7%C3%A3o." target="_blank" rel="noopener">
       <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg>
-      WhatsApp<span class="sr-only"> da MDN (abre em nova aba)</span>
+      <span class="wa-float__label">WhatsApp</span><span class="sr-only"> da MDN (abre em nova aba)</span>
     </a>
   </aside>
 

@@ -2,35 +2,34 @@
    1. Fontes e tokens  2. Base  3. Layout  4. Componentes  5. Seções  6. Movimento e acessibilidade */
 
 /* 1. Fontes e tokens ------------------------------------------------------- */
-@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../fonts/manrope-latin-wght-normal.woff2") format("woff2"); }
-@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("../fonts/space-grotesk-latin-wght-normal.woff2") format("woff2"); }
+/* Fontes e cores vêm de /assets/shared/tokens.css (o mesmo sistema da página inicial). */
 
 :root {
   color-scheme: dark;
   /* Identidade MDN */
-  --black: #08080C;
-  --graphite: #12121A;
-  --graphite-2: #1A1A24;
-  --purple: #7B3FF2;
-  --purple-2: #A36BFF;
-  --white: #F5F5F7;
-  --gray: #9696A3;
+  --black: var(--mdn-ink);
+  --graphite: var(--mdn-graphite);
+  --graphite-2: var(--mdn-graphite-2);
+  --purple: var(--mdn-violet);
+  --purple-2: var(--mdn-violet-soft);
+  --white: var(--mdn-text);
+  --gray: var(--mdn-muted);
 
   /* Papéis */
   --bg: var(--black);
   --surface: var(--graphite);
   --surface-2: var(--graphite-2);
   --text: var(--white);
-  --muted: var(--gray);            /* 6,8:1 sobre o preto */
-  --accent: var(--purple-2);       /* 5,8:1 sobre o preto */
-  --action: var(--purple);         /* texto branco 5:1 */
-  --action-hover: #6A2FE0;        /* hover mais escuro: texto branco 6,2:1 (o tom claro anterior dava 4,1:1) */
-  --line: rgb(245 245 247 / 0.09);
-  --line-strong: rgb(245 245 247 / 0.28);
+  --muted: var(--gray);
+  --accent: var(--purple-2);
+  --action: var(--purple);
+  --action-hover: var(--mdn-violet-hover);
+  --line: var(--mdn-line);
+  --line-strong: rgb(244 243 248 / 0.28);
   --glow: rgb(123 63 242 / 0.32);
 
-  --font-display: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--mdn-font);
+  --font-body: var(--mdn-font);
 
   --t-hero: clamp(2rem, 1.15rem + 4.3vw, 4.5rem);   /* 32 → 72 */
   --t-h2: clamp(1.75rem, 1.45rem + 1.3vw, 2.75rem);  /* 28 → 44 */
@@ -164,15 +163,17 @@ a:hover { color: var(--white); }
   -webkit-mask-image: linear-gradient(to top, #000 5%, transparent 80%); mask-image: linear-gradient(to top, #000 5%, transparent 80%);
 }
 .hero__ring { position: absolute; left: 50%; top: 52%; width: min(980px, 170vw); aspect-ratio: 1; border: 1px solid rgb(163 107 255 / 0.3); border-radius: 50%; box-shadow: 0 0 70px rgb(123 63 242 / 0.18); transform: translate(-50%, -50%) rotateX(76deg); }
-.hero__orb { position: absolute; width: clamp(56px, 9vw, 150px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #E4D6FF 0%, #A36BFF 20%, #5B22D6 52%, #1A0B3F 80%, #0C0620 100%); box-shadow: inset -10px -14px 30px rgb(0 0 0 / 0.55), 0 20px 60px rgb(123 63 242 / 0.25); }
-.hero__orb--a { left: 6%; top: 14%; }
-.hero__orb--b { right: 8%; bottom: 18%; width: clamp(36px, 5vw, 84px); opacity: .85; }
-@media (max-width: 639.98px) { .hero__orb--a { left: -18px; top: 18px; } .hero__orb--b { right: -8px; bottom: 26px; } }
 
 .hero__inner { display: grid; justify-items: center; gap: var(--s5); }
 .hero__logo { width: 56px; height: 56px; border: 1px solid rgb(245 245 247 / 0.16); border-radius: 16px; box-shadow: 0 0 0 6px rgb(123 63 242 / 0.08), 0 16px 40px rgb(123 63 242 / 0.3); }
 @media (min-width: 1024px) { .hero__logo { width: 80px; height: 80px; border-radius: 22px; } .hero__inner { gap: var(--s6); } }
-.hero__title { font-size: var(--t-hero); font-weight: 700; line-height: 1.02; letter-spacing: -0.035em; text-transform: uppercase; }
+/* Abertura do catálogo: mantida como a original (caixa alta, Space Grotesk e esferas), por escolha do Marco. */
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("../fonts/space-grotesk-latin-wght-normal.woff2") format("woff2"); }
+.hero__title { font-family: "Space Grotesk", var(--mdn-font); font-size: var(--t-hero); font-weight: 700; line-height: 1.02; letter-spacing: -0.035em; text-transform: uppercase; }
+.hero__orb { position: absolute; width: clamp(56px, 9vw, 150px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #E4D6FF 0%, #A36BFF 20%, #5B22D6 52%, #1A0B3F 80%, #0C0620 100%); box-shadow: inset -10px -14px 30px rgb(0 0 0 / 0.55), 0 20px 60px rgb(123 63 242 / 0.25); }
+.hero__orb--a { left: 6%; top: 14%; }
+.hero__orb--b { right: 8%; bottom: 18%; width: clamp(36px, 5vw, 84px); opacity: .85; }
+@media (max-width: 639.98px) { .hero__orb--a { left: -18px; top: 18px; } .hero__orb--b { right: -8px; bottom: 26px; } }
 .hero__title span { display: block; }
 .hero__title span + span { color: var(--purple-2); }
 .hero__lead { max-width: 40rem; color: var(--muted); font-size: var(--t-lead); }
@@ -255,7 +256,15 @@ a:hover { color: var(--white); }
 .project__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #0C0C12; }
 .project__media > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .project__phone { position: absolute; right: 6%; bottom: -14%; width: 24%; border: 3px solid #1F1F2A; border-radius: 14px; box-shadow: 0 16px 30px rgb(0 0 0 / 0.7); }
-.project__phone img { width: 100%; aspect-ratio: 340 / 736; object-fit: cover; object-position: top; border-radius: 10px; }
+.project__phone img { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 10px; }
+/* Microinteração do portfólio: borda acende, a captura aproxima de leve e o celular sobe um pouco */
+.project { transition: border-color var(--mdn-dur-fast) ease, box-shadow var(--mdn-dur-base) var(--mdn-ease-out); }
+.project__media > img, .project__phone { transition: transform var(--mdn-dur-slow) var(--mdn-ease-out); }
+@media (hover: hover) {
+  .project:hover { border-color: rgb(var(--mdn-violet-rgb) / 0.45); box-shadow: 0 30px 60px -36px rgb(123 63 242 / 0.6); }
+  .project:hover .project__media > img { transform: scale(1.03); }
+  .project:hover .project__phone { transform: translateY(-6px); }
+}
 .project__body { display: grid; gap: var(--s2); align-content: start; justify-items: start; padding: var(--s5); }
 .project__cat { color: var(--accent); font-size: var(--t-caption); font-weight: 700; }
 .project__name { font-size: var(--t-h4); }
@@ -283,6 +292,12 @@ a:hover { color: var(--white); }
 .js .wa-float { opacity: 0; visibility: hidden; transform: translateY(12px); }
 .js .wa-float.is-shown { opacity: 1; visibility: visible; transform: none; }
 @media (min-width: 1024px) { .wa-float { display: none; } }
+/* No celular: só o ícone, num círculo de 52px, para não cobrir o texto; o nome continua para leitores de tela */
+@media (max-width: 639.98px) {
+  .wa-float { justify-content: center; width: 52px; padding: 0; }
+  .wa-float .icon { width: 24px; height: 24px; }
+  .wa-float__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 /* Rodapé */
 .site-footer { padding-block: var(--s12) calc(var(--s12) + 76px); border-top: 1px solid var(--line); }
@@ -306,9 +321,9 @@ a:hover { color: var(--white); }
   .hero__orb--a { animation: drift 14s ease-in-out infinite alternate; }
   .hero__orb--b { animation: drift 11s ease-in-out -4s infinite alternate-reverse; }
 }
-@keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes ring { to { transform: translate(-50%, -50%) rotateX(76deg) rotateZ(360deg); } }
 @keyframes drift { to { transform: translate3d(10px, -16px, 0); } }
+@keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 @media (forced-colors: active) {
@@ -332,8 +347,16 @@ a:hover { color: var(--white); }
 .field textarea { min-height: 7.5rem; resize: vertical; }
 .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: 1; }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
-.field [aria-invalid="true"] { border-color: #FF9B9B; }
-.field__error { color: #FFB8B8; font-size: var(--t-caption); font-weight: 600; }
+/* Erro (bug 01): borda mais grossa, anel, rótulo e ícone; corrigido: borda de sucesso e o sinal ✓ */
+.field input, .field select, .field textarea { transition: border-color var(--mdn-dur-fast) ease, box-shadow var(--mdn-dur-fast) ease; }
+.field [aria-invalid="true"] { border-color: var(--mdn-danger); border-width: 2px; box-shadow: 0 0 0 3px rgb(255 143 143 / 0.16); }
+.field [aria-invalid="true"]:focus-visible { border-color: var(--mdn-danger); outline-color: var(--mdn-danger); }
+.field[data-state="error"] label { color: var(--mdn-danger); }
+.field__error { display: flex; align-items: center; gap: var(--s2); color: var(--mdn-danger); font-size: var(--t-caption); font-weight: 600; }
+.field__error[hidden] { display: none; }
+.field__error .icon { flex: none; width: 1rem; height: 1rem; }
+.field[data-state="ok"] input, .field[data-state="ok"] select { border-color: var(--mdn-success); }
+.field[data-state="ok"] label::after { content: ""; display: inline-block; width: 0.95em; height: 0.95em; margin-left: 0.4em; vertical-align: -0.12em; background: var(--mdn-success); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
 .quote__submit { width: 100%; }
 .quote__result { display: grid; gap: var(--s3); padding: var(--s5); border: 1px solid rgb(163 107 255 / 0.45); border-radius: var(--r-md); background: rgb(123 63 242 / 0.1); }
 .quote__result-title { font-weight: 700; }

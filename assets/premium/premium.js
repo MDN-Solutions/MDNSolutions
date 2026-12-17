@@ -114,6 +114,17 @@
   if (window.SplitText) {
     gsap.registerPlugin(window.SplitText);
     const titulos = document.querySelectorAll(".hero__title, .section-title:not([data-reveal]), .section-head__title, .nfc__title, .flow__title, .quote__title, .contact__title:not(:has(.w))");
+    // Títulos que a rolagem pulou (de baixo da tela direto para cima dela, sem passar pela área visível)
+    // não geram aviso do IntersectionObserver: um único ouvinte de rolagem os põe no lugar e depois se desliga.
+    const pendentes = new Map();
+    let quadro = 0;
+    const conferirPulados = () => {
+      quadro = 0;
+      pendentes.forEach((concluir, titulo) => { if (titulo.getBoundingClientRect().bottom < 0) { concluir(); pendentes.delete(titulo); } });
+      if (!pendentes.size) window.removeEventListener("scroll", aoRolar);
+    };
+    const aoRolar = () => { if (!quadro) quadro = requestAnimationFrame(conferirPulados); };
+    window.addEventListener("scroll", aoRolar, { passive: true });
     titulos.forEach((titulo) => {
       if (titulo.closest("[data-enter]") || titulo.hasAttribute("data-enter")) return;
       let animacao = null;
@@ -132,10 +143,13 @@
       const observador = new IntersectionObserver((entradas) => {
         if (!entradas.some((e) => e.isIntersecting)) return;
         visto = true;
+        pendentes.delete(titulo);
         if (animacao) animacao.play();
         observador.disconnect();
       }, { rootMargin: "0px 0px -12% 0px" });
       observador.observe(titulo);
+      // pulado pela rolagem: ninguém o viu entrar, então fica no lugar sem animação
+      pendentes.set(titulo, () => { visto = true; if (animacao) animacao.progress(1); observador.disconnect(); });
     });
   }
 

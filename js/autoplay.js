@@ -47,11 +47,15 @@
       button.setAttribute("aria-pressed", String(running));
       label.textContent = running ? "Pausar rolagem" : "Rolagem automática";
       button.setAttribute("aria-label", running ? "Pausar a rolagem automática" : "Iniciar a rolagem automática");
+      button.title = running ? "Pausar a rolagem automática" : "Iniciar a rolagem automática";
     }
 
     function tick(now) {
       if (!running) return;
-      const dt = Math.min(64, now - last) / 1000; // limita saltos (aba lenta ou voltando)
+      // Limita só saltos grandes (aba que volta do fundo). Um teto baixo deixava a rolagem lenta em
+      // aparelhos que desenham poucos quadros por segundo: a velocidade tem de ser a mesma em qualquer um.
+      // (a aba escondida já para a rolagem em "visibilitychange", então 1 s basta como limite)
+      const dt = Math.min(1000, now - last) / 1000;
       last = now;
       position += speed() * dt;
       const limit = maxScroll();

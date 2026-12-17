@@ -1,0 +1,129 @@
+/* ==========================================================================
+   MDN Solutions — tokens do sistema visual (fonte única para a home e o catálogo)
+
+   Ideia da marca: "da planta ao produto". O fundo é tinta escura; as linhas finas de planta
+   (grade, réguas, cantos marcados) estruturam as seções; o violeta do monograma MDN é a cor de
+   ação; o papel claro aparece em uma seção por página, onde a MDN apresenta o que constrói.
+
+   Regras de uso:
+   - Violeta (--mdn-violet) só em ações de conversão (orçamento, WhatsApp) e em destaques pontuais.
+   - Violeta claro (--mdn-violet-soft) é a versão legível do violeta sobre o escuro (textos, ícones).
+   - Ações de navegação (ver projetos, conhecer serviços) usam branco ou contorno, nunca violeta.
+   - Animações só com transform e opacity; durações e curvas daqui.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(/assets/fonts/bricolage-grotesque-latin-ext.woff2) format("woff2-variations");
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(/assets/fonts/bricolage-grotesque-latin.woff2) format("woff2-variations");
+  unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Fallbacks com métricas ajustadas: o texto não "pula" quando a fonte chega */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local(Arial), local(ArialMT);
+  size-adjust: 104.75%;
+  ascent-override: 88.79%;
+  descent-override: 25.78%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Bricolage Fallback Android";
+  src: local(Roboto), local(Roboto-Regular);
+  size-adjust: 104.68%;
+  ascent-override: 88.84%;
+  descent-override: 25.79%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* ---- Cor ---- */
+  --mdn-ink: #07070b;          /* fundo */
+  --mdn-graphite: #101016;     /* superfícies */
+  --mdn-graphite-2: #17171f;   /* superfícies elevadas */
+  --mdn-paper: #efebe3;        /* a seção "papel" de cada página */
+  --mdn-paper-ink: #16151c;    /* texto sobre o papel (15:1) */
+  --mdn-text: #f4f3f8;         /* 18:1 sobre a tinta */
+  --mdn-muted: #a3a2b0;        /* 8,0:1 sobre a tinta; 7,1:1 sobre o grafite elevado */
+  --mdn-violet: #7b3ff2;       /* fundo de ações; texto branco 5,5:1 */
+  --mdn-violet-hover: #6a2fe0; /* texto branco 6,8:1 */
+  --mdn-violet-soft: #b39cff;  /* violeta legível sobre a tinta (8,7:1) */
+  --mdn-violet-rgb: 139 108 255; /* para brilhos: rgb(var(--mdn-violet-rgb) / .3) */
+  --mdn-success: #5fd39a;      /* 10,8:1 sobre a tinta */
+  --mdn-danger: #ff8f8f;       /* 9,2:1 sobre a tinta */
+  --mdn-line: rgb(244 243 248 / 0.09);
+  --mdn-line-strong: rgb(244 243 248 / 0.22);
+  --mdn-grid: rgb(244 243 248 / 0.05);  /* linhas da planta */
+
+  /* ---- Tipografia (uma família, pesos e tamanhos com intenção) ---- */
+  --mdn-font: "Bricolage Grotesque Variable", "Bricolage Fallback", "Bricolage Fallback Android",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mdn-fs-caption: 0.8125rem;                                  /* 13 */
+  --mdn-fs-small: 0.9375rem;                                    /* 15 */
+  --mdn-fs-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);      /* 16 → 17 */
+  --mdn-fs-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);   /* 18 → 21 */
+  --mdn-fs-h3: clamp(1.25rem, 1.16rem + 0.42vw, 1.5rem);        /* 20 → 24 */
+  --mdn-fs-h2: clamp(2rem, 1.55rem + 2.2vw, 3.375rem);          /* 32 → 54 */
+  --mdn-fs-hero: clamp(2.5rem, 1.7rem + 3.2vw, 4.75rem);        /* 40 → 76 */
+  --mdn-lh-body: 1.6;
+  --mdn-lh-tight: 1.04;
+  --mdn-track-tight: -0.035em;
+
+  /* ---- Espaço (base 4px) ---- */
+  --mdn-s1: 0.25rem; --mdn-s2: 0.5rem; --mdn-s3: 0.75rem; --mdn-s4: 1rem; --mdn-s5: 1.25rem;
+  --mdn-s6: 1.5rem; --mdn-s8: 2rem; --mdn-s10: 2.5rem; --mdn-s12: 3rem; --mdn-s16: 4rem;
+  --mdn-s20: 5rem; --mdn-s24: 6rem;
+  --mdn-section: clamp(4.5rem, 3.4rem + 5.5vw, 9rem);
+  --mdn-container: 75rem;
+  --mdn-gutter: clamp(1.25rem, 0.8rem + 2.4vw, 2.5rem);
+  --mdn-tap: 2.75rem;          /* 44px: alvo de toque mínimo */
+
+  /* ---- Bordas ---- */
+  --mdn-r-sm: 0.625rem;  /* 10 */
+  --mdn-r-md: 1rem;      /* 16 */
+  --mdn-r-lg: 1.5rem;    /* 24 */
+  --mdn-r-xl: 2rem;      /* 32 */
+  --mdn-r-pill: 999px;
+
+  /* ---- Sombras (luz vinda de cima, sem cinza genérico) ---- */
+  --mdn-shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+  --mdn-shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.75);
+  --mdn-shadow-3: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 40px 80px -32px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(244 243 248 / 0.06);
+  --mdn-glow: 0 0 0 1px rgb(var(--mdn-violet-rgb) / 0.35), 0 18px 50px -12px rgb(123 63 242 / 0.45);
+
+  /* ---- Movimento ---- */
+  --mdn-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --mdn-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --mdn-dur-fast: 160ms;   /* hover, foco */
+  --mdn-dur-base: 280ms;   /* abrir/fechar */
+  --mdn-dur-slow: 700ms;   /* entradas */
+  --mdn-stagger: 70ms;     /* intervalo entre itens de uma lista */
+  --mdn-rise: 18px;        /* deslocamento das entradas */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mdn-dur-fast: 0ms;
+    --mdn-dur-base: 0ms;
+    --mdn-dur-slow: 0ms;
+    --mdn-stagger: 0ms;
+    --mdn-rise: 0px;
+  }
+}

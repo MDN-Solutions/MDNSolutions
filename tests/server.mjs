@@ -4,8 +4,10 @@
 //  - rota inexistente → 404 com o conteúdo de /404.html;
 //  - cabeçalhos de vercel.json aplicados por expressão regular sobre "source" (emulação simplificada);
 //  - caminhos listados em .vercelignore e arquivos ocultos não são servidos.
-// Uso: node server.mjs  (porta 4173, ou PORT=xxxx)
+//  - com COMPRESS=1, comprime textos com brotli/gzip como a Vercel (para medir desempenho em condições parecidas).
+// Uso: node server.mjs  (porta 4173, ou PORT=xxxx; COMPRESS=1 para comprimir)
 import http from "node:http";
+import zlib from "node:zlib";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,7 +54,14 @@ http.createServer(async (req, res) => {
     res.end(req.method === "HEAD" ? undefined : body);
     return;
   }
-  const body = await readFile(file);
-  res.writeHead(200, { ...headers, "Content-Type": types[path.extname(file).toLowerCase()] || "application/octet-stream", "Content-Length": body.length });
+  let body = await readFile(file);
+  const type = types[path.extname(file).toLowerCase()] || "application/octet-stream";
+  if (process.env.COMPRESS && /^(text\/|application\/(json|xml)|image\/svg)/.test(type)) {
+    const aceita = String(req.headers["accept-encoding"] || "");
+    if (/\bbr\b/.test(aceita)) { body = zlib.brotliCompressSync(body); headers["Content-Encoding"] = "br"; }
+    else if (/\bgzip\b/.test(aceita)) { body = zlib.gzipSync(body); headers["Content-Encoding"] = "gzip"; }
+    headers["Vary"] = "Accept-Encoding";
+  }
+  res.writeHead(200, { ...headers, "Content-Type": type, "Content-Length": body.length });
   res.end(req.method === "HEAD" ? undefined : body);
 }).listen(port, "127.0.0.1", () => console.log(`MDN Solutions local: http://127.0.0.1:${port}/`));

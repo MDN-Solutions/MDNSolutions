@@ -42,7 +42,7 @@ caso("HTTP-004", { cat, descricao: "/catalogo sem barra final carrega o catálog
   r(`status ${res.status()}, falhas: ${m.falhas.length ? m.falhas.join(" | ") : "nenhuma"}, fundo do body ${estilo}`);
   expect(res.status()).toBe(200);
   expect(m.falhas).toEqual([]);
-  expect(estilo).toBe("rgb(8, 8, 12)");
+  expect(estilo).toBe("rgb(7, 7, 11)"); // --mdn-ink (tokens compartilhados)
 });
 
 caso("HTTP-006", { cat, descricao: "Rota inexistente responde 404 com página própria", proc: "GET /pagina-que-nao-existe", esperado: "Status 404 e título 'Página não encontrada | MDN Solutions'" }, async ({ page, r }) => {
@@ -94,7 +94,7 @@ const cabecalhos = [
   ["HTTP-019", "Cabeçalho Permissions-Policy bloqueia câmera, microfone e localização", "/", "permissions-policy", /camera=\(\).*microphone=\(\).*geolocation=\(\)/],
   ["HTTP-020", "Cabeçalho X-Frame-Options: SAMEORIGIN", "/", "x-frame-options", /^SAMEORIGIN$/],
   ["HTTP-021", "Fontes da página inicial com cache longo e imutável", "/assets/fonts/" + fs.readdirSync(new URL("../../assets/fonts/", import.meta.url)).find((f) => f.endsWith(".woff2")), "cache-control", /max-age=31536000.*immutable/],
-  ["HTTP-022", "Fontes do catálogo com cache longo e imutável", "/catalogo/assets/fonts/manrope-latin-wght-normal.woff2", "cache-control", /max-age=31536000.*immutable/],
+  ["HTTP-022", "Fonte compartilhada (home e catálogo) com cache longo e imutável", "/assets/fonts/bricolage-grotesque-latin.woff2", "cache-control", /max-age=31536000.*immutable/],
   ["HTTP-023", "Imagens do catálogo com cache de 7 dias", "/catalogo/assets/img/nfc/google.webp", "cache-control", /max-age=604800/]
 ];
 for (const [id, descricao, rota, nome, padrao] of cabecalhos) {

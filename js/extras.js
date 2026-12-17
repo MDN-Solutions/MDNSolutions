@@ -51,13 +51,15 @@
   /* ---------- 2. Porcentagem de leitura ---------- */
   const pct = document.querySelector("[data-read-pct]");
   if (pct) {
-    pct.parentElement.hidden = false;
+    const box = pct.closest(".header__pct");
+    box.hidden = false;
     let frame = 0;
     const update = () => {
       frame = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const value = max > 0 ? Math.round(Math.min(Math.max(window.scrollY / max, 0), 1) * 100) : 0;
       pct.textContent = String(value);
+      box.style.setProperty("--pct", String(value));
     };
     window.addEventListener(
       "scroll",

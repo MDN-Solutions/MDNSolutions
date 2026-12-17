@@ -8,13 +8,14 @@
   <meta name="theme-color" content="#08080C">
   <link rel="icon" href="/assets/img/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/img/favicon-64.png" sizes="64x64" type="image/png">
-  <style>
+  <link rel="stylesheet" href="/assets/shared/tokens.css" />
+    <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { display: grid; min-height: 100vh; min-height: 100dvh; margin: 0; place-items: center; padding: 1.5rem; background: radial-gradient(60% 50% at 50% 0%, rgb(123 63 242 / 0.28), transparent 70%), #08080C; color: #F5F5F7; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { display: grid; min-height: 100vh; min-height: 100dvh; margin: 0; place-items: center; padding: 1.5rem; background: radial-gradient(60% 50% at 50% 0%, rgb(123 63 242 / 0.28), transparent 70%), var(--mdn-ink); color: var(--mdn-text); font: 1rem/1.6 var(--mdn-font); }
     main { max-width: 32rem; text-align: center; }
     img { display: block; margin: 0 auto 1.5rem; }
-    h1 { margin: 0 0 0.75rem; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); line-height: 1.15; }
+    h1 { margin: 0 0 0.75rem; font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); font-weight: 700; line-height: 1.1; letter-spacing: var(--mdn-track-tight); }
     p { margin: 0 0 2rem; color: #9696A3; }
     nav { display: grid; gap: 0.75rem; }
     a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.5rem; border: 1px solid rgb(245 245 247 / 0.28); border-radius: 999px; color: #F5F5F7; font-weight: 600; text-decoration: none; }
