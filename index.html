@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-monograma="fibras">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -225,21 +225,6 @@
     <script src="/assets/vendor/SplitText.min.js" defer></script>
     <script src="/assets/vendor/lenis.min.js" defer></script>
     <script src="/assets/premium/premium.js" defer></script>
-    <!-- Fibras luminosas (assets/fibras/): nada delas entra no carregamento da página. Depois do load, com
-         o navegador ocioso, entra o módulo assets/fibras/index.js (que ainda confere a placa de vídeo antes de
-         baixar o motor). data-monograma no <html>: "fibras" (monograma feito de fibras) ou "3d" (hero 3D). -->
-    <script>
-      addEventListener("load", function () {
-        var entrar = function () {
-          var s = document.createElement("script");
-          s.type = "module";
-          s.src = "/assets/fibras/index.js";
-          document.head.appendChild(s);
-        };
-        if ("requestIdleCallback" in window) requestIdleCallback(entrar, { timeout: 2500 });
-        else setTimeout(entrar, 600);
-      });
-    </script>
   </head>
 
   <body>
