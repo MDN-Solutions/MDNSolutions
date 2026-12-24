@@ -106,10 +106,14 @@ as ideias fiquem guardadas: quem tem o link tem a ideia, e quem perde o link per
 - **O nome** só entra com a caixa marcada. Ao ler e ao escrever, `nomeDeLink()` recusa o que parece telefone, e-mail, endereço ou
   código. Assim um link não serve para pôr um recado de golpe dentro do site da MDN.
 - **Nenhum link é de confiança.** `ler()` só aceita valores que estão nas listas de `ideia.js`; o resto vira o padrão e a página
-  avisa. Links cortados, grandes demais ou de outra versão mostram "Este link não abriu a ideia" e a página segue normal.
-- **Quem abre** vê a faixa "Você recebeu uma ideia". Se já tinha uma ideia nesta aba, ela fica guardada e "Voltar à minha" a traz.
+  avisa. Links cortados, grandes demais ou de outra versão mostram "Este link não abriu a ideia", e o que já estava na tela continua.
+- **Quem abre** vê a faixa "Você recebeu uma ideia". Se já tinha uma ideia nesta aba, ela fica guardada com o logo dela
+  (`mdn-demo-minha`), e "Voltar à minha" a traz. A faixa continua até a pessoa escolher, mesmo que ela saia e volte pelo menu, e um
+  segundo link não toma o lugar da ideia guardada.
+- **"Voltar ao começo"** limpa as duas, a da tela e a guardada, e "Desfazer" devolve as duas.
 - **O endereço** guarda o link até a primeira mudança. Depois ele some do endereço e a faixa avisa que para mostrar o novo é
-  preciso gerar outro. Links antigos nunca mudam.
+  preciso gerar outro. Links antigos nunca mudam. O endereço e a tela não mostram ideias diferentes, nem com voltar e avançar do
+  navegador.
 - **O pedido continua:** com algo já marcado, o botão vira "Continuar o pedido" e o orçamento abre na etapa seguinte à última
   respondida. A mensagem do WhatsApp leva a linha "Para abrir igual", com um link sem o nome.
 
@@ -125,7 +129,8 @@ código, e imagens acima de 40 megapixels, que travariam a aba. Depois corta a m
 não tem mais os dados que a câmera grava (local, aparelho, data).
 
 Ele fica só na aba e não vai no link nem no orçamento, que diz "com o logo do negócio (mando na conversa)". Se o logo some no fundo
-escolhido, ganha uma placa clara ou escura. "Usar a cor dele" aplica a cor dominante ao exemplo.
+escolhido, ganha uma placa clara ou escura; a amostra do painel usa esse mesmo fundo. "Usar a cor dele" aplica a cor dominante ao
+exemplo.
 
 ## Apresentar, comparar e os 4 passos
 

@@ -13,13 +13,16 @@ Os números são do site inteiro depois da segunda. Tudo rodou numa máquina de 
 
 | | |
 | --- | --- |
-| Casos | 682 (eram 615 na primeira rodada e 485 antes dela) |
-| Aprovados | 643 |
+| Casos | 692 (eram 615 na primeira rodada e 485 antes dela) |
+| Aprovados | 653 |
 | Reprovados | 0 |
 | Pulados | 39: 26 de Firefox e WebKit pelo Playwright, que rodam no CI, e 13 que leem o site publicado |
 | Navegador | Chrome 159 |
 
-Nenhum caso antigo foi removido. Na primeira rodada, três mudaram porque o site mudou:
+Nenhum caso antigo foi removido. RED-017, de antes destas rodadas, mede a rolagem automática com o processador 20 vezes mais lento e depende
+de a máquina estar livre: sozinho passa sempre, e com outro igual ao lado reprova também na versão que está no ar.
+
+Na primeira rodada, três casos mudaram porque o site mudou:
 
 - **NAV-004:** "Como funciona" saiu do menu do topo; o caso agora testa o link do rodapé.
 - **COMP-040:** o menu do catálogo tem seis links, com Demonstrações.
@@ -34,9 +37,9 @@ ficaram mais exigentes: conferem também se algum texto passa da própria caixa.
 | Pedido | Onde está |
 | --- | --- |
 | Links compartilhados: montar, copiar, abrir em outra sessão, continuar o pedido | IDE-001, IDE-004 a IDE-009, IDE-016, COMP-103, COMP-113 e COMP-123 |
-| Configurações inválidas: link cortado, de outra versão, gigante, com código; cor e imagem que não servem | IDE-002, IDE-003, IDE-010, PER-003 e LOG-002 |
-| Retorno à página: recarregar, sair e voltar, abrir outro link, navegador sem armazenamento | IDE-011, IDE-012, IDE-013 e IDE-017 |
-| Limpeza das personalizações, com "Desfazer" | IDE-014 e LOG-003 |
+| Configurações inválidas: link cortado, de outra versão, gigante, com código ou com soluções que não existem; cor e imagem que não servem | IDE-002, IDE-003, IDE-010, IDE-022, IDE-025, PER-003 e LOG-002 |
+| Retorno à página: recarregar, sair e voltar pelo menu, voltar e avançar do navegador, abrir outro link, internet lenta, navegador sem armazenamento | IDE-011 a IDE-013, IDE-017, IDE-019, IDE-021, IDE-023, IDE-024 e EST-003 |
+| Limpeza das personalizações, com "Desfazer" | IDE-014, IDE-018, IDE-020 e LOG-003 |
 | Nada pessoal no link nem na rede | IDE-003, IDE-007, IDE-009 e LOG-001 |
 | Contraste em qualquer cor | PER-001 (24.576 combinações, todas com 4,5:1 ou mais) e PER-002 (cores lidas na tela) |
 | Computador e celular | EST-010 a EST-015 (de 320 a 1920 px), PER-005 a PER-007 e as versões de 390 px dos fluxos |
@@ -44,9 +47,9 @@ ficaram mais exigentes: conferem também se algum texto passa da própria caixa.
 
 O QR Code é feito aqui, sem biblioteca. Fora da suíte, 172 códigos (versões 1 a 20) foram lidos por outro programa: todos certos.
 
-### O que reprovou no GitHub no primeiro envio
+### O que reprovou no GitHub
 
-O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem mudar nada, 2.
+O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem mudar nada, 2. O `e229d2b` passou aqui e teve 2.
 
 | Caso | Causa | O que foi feito |
 | --- | --- | --- |
@@ -54,11 +57,24 @@ O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem m
 | DEMO-015 | Do teste: contava como envio as imagens que chegam com a rolagem | Caso corrigido (`e762b4f`) |
 | COMP-029 | Do teste: lia a tela 0,12 s antes de ela abrir | Caso corrigido (`e762b4f`) |
 | Nota do Lighthouse no celular | Oscilação da máquina do GitHub: 65 numa volta e 93 na outra, com o mesmo código | Nada a mudar |
+| COMP-124, logo no WebKit | Do teste, muito provavelmente: ele barra endereços de fora, e no WebKit do Playwright a imagem `blob:` da própria página também passa por essa barreira (não dá para repetir aqui, porque esse navegador não está instalado). Procurando a causa em outro WebKit, apareceu um defeito de verdade: **no Safari o logo escolhido ficava com largura zero e não aparecia** | Teste e defeito corrigidos; COMP-104, COMP-114, COMP-124 e LOG-004 medem o logo na tela |
+| REA-003 | Do teste: contava as quatro miniaturas dos projetos, que o navegador decide quando baixar | Conta só as capturas grandes |
+
+Depois disso, o tamanho de cada elemento foi comparado entre Chrome, Firefox e WebKit em 82 estados da página (todas as composições,
+fundos, letras, cantos, marcas, exemplos e janelas, em 1440 e 390 px): nenhum some em um navegador e aparece no outro.
+
+### Os testes também foram testados
+
+Numa cópia do site, 60 comportamentos da segunda rodada foram quebrados de propósito, um por vez (o contraste desligado, o nome indo no
+link sem perguntar, "Desfazer" que não desfaz, SVG aceito como logo), para ver se algum teste acusava. Três passaram batido e um só foi
+acusado por um caso de outro assunto; os quatro ganharam caso ou reforço (IDE-015, IDE-018, IDE-025 e EST-040), e agora os 60 são
+acusados. Foi procurando por que um deles passava que apareceram os defeitos de perder a própria ideia, na lista mais abaixo.
 
 ## Outros navegadores
 
 Os quatro endereços e os fluxos inteiros das duas rodadas (nome, composição, pedido, reserva, painel e orçamento; depois cor própria,
-letra, cantos, link, apresentação, 4 passos, comparação, ideia recebida e link inválido) foram percorridos à parte em:
+letra, cantos, link, apresentação, 4 passos, comparação, ideia recebida, link inválido e a volta para a própria ideia) foram percorridos
+à parte em:
 
 | Motor | Telas | Resultado |
 | --- | --- | --- |
@@ -87,9 +103,12 @@ Mediana de três rodadas, mesma máquina, mesma hora. "No ar" é o commit `28c07
 | Dúvidas, agora | celular | 100 | 100 | 100 | 100 | 1.540 ms | 0 | 334 KB |
 | Dúvidas, agora | computador | 100 | 100 | 100 | 100 | 371 ms | 0 | 323 KB |
 
-"Transferido" é sem compressão, como o servidor de teste entrega. Compactada, a abertura de Demonstrações passou de 287 para 305 KB, em
+"Transferido" é sem compressão, como o servidor de teste entrega. Compactada, a abertura de Demonstrações passou de 287 para 306 KB, em
 36 pedidos (eram 35). Compartilhar, apresentar, logo, QR Code, comparação e os 4 passos somam 20 KB e só descem no uso (a comparação,
 quando a seção se aproxima).
+
+Depois das últimas correções, Demonstrações foi medida de novo: 97 no celular (LCP de 2.107 ms) e 100 no computador (777 ms), com 100 nas
+outras três notas.
 
 Quem chega por um link compartilhado vê a faixa sem a página pular: CLS de até 0,017 no celular, com rede e processador lentos (até 0,1 é
 considerado bom).
@@ -152,6 +171,15 @@ Na segunda rodada:
 | A cedilha de nomes como "Praça" encostava na frase de baixo | O nome abre espaço (PER-007) |
 | Em 320 px, "Restaurante" passava da caixa no orçamento | Desenho e letra menores (ORC-017) |
 | O controle da comparação tinha 16 px de altura | 44 px (PAG-046) |
+| No Safari, o logo escolhido não aparecia no exemplo | A largura vem do topo, não do conteúdo (LOG-004 e COMP-124) |
+| Um logo escuro sumia na amostra do painel, que também é escuro | A amostra usa o fundo do exemplo (LOG-004) |
+| Quem tinha uma ideia, recebia outra, voltava ao começo e tocava em "Desfazer" perdia a própria | "Desfazer" devolve as duas, com o logo (IDE-018) |
+| Um segundo link tomava o lugar da ideia guardada, e o logo posto numa recebida passava para a da pessoa | Cada ideia tem o seu logo; só o que a pessoa mudou é guardado (IDE-019) |
+| Depois de receber uma ideia, sair e voltar pelo menu escondia o botão "Voltar à minha" | A faixa fica até a pessoa escolher (IDE-021) |
+| Com um link quebrado, o único botão da faixa apagava o que já estava montado | Ele só fecha o aviso (IDE-022) |
+| Voltando no navegador entre dois links, a tela mostrava uma ideia e o endereço outra | Os dois andam juntos (IDE-024) |
+| Com o cursor no nome, o campo continuava com o nome antigo quando chegava uma ideia | O campo acompanha (IDE-018) |
+| Tocar na aba que já estava aberta apagava o horário marcado | Só volta ao alto da tela (EST-003) |
 
 ## Telas
 
