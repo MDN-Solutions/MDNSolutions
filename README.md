@@ -8,12 +8,17 @@ use `node tests/server.mjs` e abra `http://127.0.0.1:4173/`.
 index.html                 Conteúdo da página (seções marcadas com <!-- ===== NOME ===== -->)
 404.html                   Página de endereço não encontrado (a Vercel usa este arquivo sozinha)
 catalogo/                  Catálogo de soluções (página própria, com CSS, JS, fontes e imagens em catalogo/assets/)
+demonstracoes/             Exemplos de site, catálogo, agenda e painel com o nome e a cor da pessoa (docs/demonstracoes.md)
+duvidas/                   Perguntas e respostas (o texto está no HTML)
 robots.txt                 Libera a indexação e aponta para o sitemap
-sitemap.xml                Páginas do site para o Google (página inicial e catálogo)
+sitemap.xml                Páginas do site para o Google (as quatro)
 og-image.png               Imagem que aparece ao compartilhar o link (1200×630)
 vercel.json                Cabeçalhos: segurança em todas as rotas e cache de fontes e imagens
-.vercelignore              Deixa tests/, docs/ e .github/ fora do site publicado
+.vercelignore              Deixa tests/, docs/, tools/ e .github/ fora do site publicado
 tests/                     Testes automatizados (Playwright, axe-core, html-validate, Lighthouse); ver "Testes e QA"
+tools/                     Scripts que regravam o que é gerado: hero 3D, objetos das demonstrações, exemplo e dúvidas
+docs/demonstracoes.md      Demonstrações, orçamento em etapas, comparador e dúvidas: como funcionam e como acrescentar
+docs/eventos.md            Eventos anotados no navegador e como ligar uma ferramenta de estatísticas
 docs/qa/                   Relatório da auditoria, casos de teste e resultados
 .github/workflows/qa.yml   Roda os testes no GitHub a cada pull request (não publica nada)
 css/
@@ -21,8 +26,8 @@ css/
   components.css           Botões, logo e molduras de dispositivo (navegador e celular)
   header.css               Header fixo e menu mobile
   footer.css               Rodapé
-  sections/                Um arquivo por seção: hero, projects, services, flow (MDN Flow), process, about, contact,
-                           clients (faixa de logos de clientes)
+  sections/                Um arquivo por seção: hero, projects, services, flow (MDN Flow), prova (nome do visitante),
+                           process, about, contact, clients (faixa de logos de clientes)
   motion.css               Movimento extra (entradas escalonadas, micro-interações, barra de progresso)
   scenes/                  Cenas de rolagem (scrollytelling): core + hero, projects, services, process,
                            flow, about, closing e lite (movimentos extras do celular)
@@ -35,8 +40,9 @@ js/motion/gestures.js      Encaixe nos projetos, arrastar o trilho, trackpad e s
 js/motion/process-art.js   Desenhos de "Como funciona": a animação de cada etapa
 js/motion/process-drawings.js  Os três desenhos (fora do HTML: só são baixados quando a seção chega perto)
 js/extras.js               Numerais que contam e % de leitura
-assets/premium/            Movimento e funções das duas páginas: rolagem suave, rolagem automática, visor de projetos,
-                           montador de pedido, simulações (ver "Funções do site")
+assets/premium/            Movimento e funções das páginas: rolagem suave, rolagem automática, visor de projetos,
+                           pedido, orçamento em etapas, simulações (ver "Funções do site")
+assets/shared/             Cores e medidas comuns (tokens.css), montagem de tela, letras de monumento e eventos
 assets/vendor/             Bibliotecas de animação servidas pelo próprio site (licenças em LICENCAS.md)
 assets/mdn-solutions.vcf   Cartão de contato ("Salvar na agenda", nos rodapés)
 assets/                    Fontes, logo, ícones, capturas dos projetos (assets/projects/), imagem de reserva do hero
@@ -90,6 +96,19 @@ qualidade ~70): elas são a maior parte do peso da página.
   No catálogo, copie um `<article class="project" data-project>`.
 - **Autorização:** nomes, marcas e capturas de clientes precisam do OK deles. Isso vale em especial
   para o Studio Monique Marques (a captura mostra a própria cliente).
+
+## Páginas e menu
+
+| Página | Papel |
+| --- | --- |
+| `/` | Quem é a MDN e os projetos feitos |
+| `/catalogo/` | As soluções, uma a uma, com pedido, placa NFC e MDN Flow |
+| `/demonstracoes/` | Como ficaria para o negócio de quem visita, e o comparador de soluções |
+| `/duvidas/` | Perguntas antes de contratar (entra pelo rodapé) |
+
+- O menu do topo da página inicial, de Demonstrações e de Dúvidas é o mesmo: mudou num, mude nos outros. O do catálogo é próprio.
+- "Como funciona" saiu do topo para dar lugar a Demonstrações e ficou no rodapé.
+- A página atual é marcada no HTML com `aria-current="page"`; as seções, por `js/main.js`.
 
 ## Endereço do site, Google e compartilhamento
 
@@ -312,6 +331,8 @@ Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de 
 | --- | --- | --- |
 | Visor de projetos: o site do cliente ao vivo dentro da página, como computador ou celular | "Explorar aqui" e a captura, nas duas páginas | `visor.js` |
 | Pedido: marcar soluções e enviar um orçamento só pelo WhatsApp; no catálogo ele preenche o formulário | "Todas as soluções" e "Soluções" | `pedido.js` |
+| Orçamento em cinco etapas, com a mensagem se escrevendo ao lado; leva o que foi testado nas demonstrações | Links com `data-orcamento`, nas quatro páginas | `orcamento.js` |
+| "Veja com o nome do seu negócio": o que a pessoa escreve vira letreiro e segue com ela para as demonstrações | Página inicial | `prova.js` |
 | Simulação da placa NFC (o que abre no celular) | Catálogo, NFC | `nfc.js` |
 | Caixa de exemplo do MDN Flow (receitas, despesas e saldo) | Catálogo, MDN Flow | `caixa.js` |
 | Prévias das soluções | Catálogo, telas largas | `previas.js` |
@@ -319,8 +340,9 @@ Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de 
 
 - **Sugestões por tipo de negócio:** os botões (`data-negocio`) estão no HTML das duas páginas; o que cada um marca está em
   `NEGOCIOS`, no começo de `pedido.js`. São um ponto de partida: revise quando a oferta mudar.
-- **O que fica guardado:** só os códigos das soluções marcadas e do tipo de negócio, na própria aba (`sessionStorage`), para o
-  pedido passar da página inicial ao catálogo. Nenhum dado pessoal, nada sai do navegador, e sem nada marcado nada é guardado.
+- **O que fica guardado:** os códigos das soluções marcadas, do tipo de negócio e das respostas do orçamento, na própria aba
+  (`sessionStorage`), para o pedido passar de uma página a outra. Nas demonstrações, também as escolhas visuais e o nome do
+  negócio. Nada sai do navegador, e tudo some quando a aba fecha.
 - **Visor:** o site do cliente roda isolado (`sandbox`): não troca a página da MDN nem baixa arquivos.
 - **Trocou o telefone?** Além dos links `wa.me`, mude `NUMERO` em `pedido.js`, o cartão `.vcf` e o QR Code.
 
@@ -340,6 +362,9 @@ funções novas (a página ficou 10% mais longa no computador e 15% no celular).
 É a versão que essa máquina recebe (hero em HTML, porque o 3D é recusado sem aceleração de vídeo). O 3D precisa ser conferido
 em aparelho com placa de vídeo.
 
+O bloco "Veja com o nome do seu negócio", as páginas novas e o orçamento em etapas entraram depois dessa tabela. A comparação com a
+versão anterior, no mesmo método, está em `docs/qa/DEMONSTRACOES.md`.
+
 Três cuidados que valem para mudanças futuras:
 
 - Nada de `inherit` em filhos de elementos que a rolagem anima: o navegador recalcula todos os filhos a cada quadro.
@@ -358,8 +383,8 @@ Os testes ficam em `tests/`, com o próprio `package.json`: nada disso vai para 
 cd tests
 npm ci                                   # instala Playwright, axe-core, html-validate e Lighthouse
 npx playwright install chromium          # ou: CHROME_PATH=/usr/bin/google-chrome para usar um Chrome já instalado
-npm run validate:html                    # HTML válido (index.html, catalogo/index.html, 404.html)
-node server.mjs & npm run lighthouse     # Lighthouse celular e computador → docs/qa/lighthouse/resumo.json
+npm run validate:html                    # HTML válido (as quatro páginas e a 404)
+node server.mjs & npm run lighthouse     # Lighthouse das quatro páginas, celular e computador → docs/qa/lighthouse/resumo.json
 npx playwright test                      # suíte completa (sobe o servidor local sozinha)
 npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a partir dos resultados
 ```
@@ -372,15 +397,17 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
   os sites de clientes de verdade; só conferem o endereço e a mensagem gerados.
 - Casos de produção (prefixo "Produção" no nome) só leem o site publicado e rodam com
   `PROD_URL=https://www.mdnsolutions.com.br npx playwright test -g "Produção"`.
-- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-029 usam esses
+- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-029 e COMP-111 a COMP-122 usam esses
   navegadores e ficam BLOCKED quando eles não estão instalados. No CI, um motor que não abre faz o caso falhar.
+- Servidor local em outra porta: `PORT=4311 node server.mjs` e `BASE_URL=http://127.0.0.1:4311` nos testes. Evite a 4190, que o
+  Safari e o WebKit bloqueiam.
 - No GitHub, `.github/workflows/qa.yml` roda tudo isso em cada pull request e envia os resultados como
   artefato. O workflow não publica, não faz deploy e não muda a produção.
 
 ## Movimento (GSAP, Lenis e hero 3D)
 
-- `assets/premium/premium.css` e `premium.js` (nas duas páginas): rolagem suave (Lenis), cursor, botões
-  magnéticos, títulos por linha (SplitText) e a cortina entre página inicial e catálogo. Com "reduzir movimento"
+- `assets/premium/premium.css` e `premium.js` (em todas as páginas): rolagem suave (Lenis), cursor, botões
+  magnéticos, títulos por linha (SplitText) e a cortina entre uma página e outra. Com "reduzir movimento"
   nada disso roda. Na página inicial o Lenis roda dentro do laço de `js/motion/core.js` e só com mouse.
 - `assets/vendor/`: GSAP (com SplitText, DrawSVG e Flip) e Lenis copiados dos pacotes npm, sem CDN (licenças em LICENCAS.md).
   DrawSVG e Flip são baixados só por quem usa.
