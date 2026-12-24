@@ -101,9 +101,10 @@ export function montar(ctx) {
     h("button", { class: "ex-botao ex-botao--mini", type: "button", "aria-label": `${fluxo[x.estado][1]}: pedido ${x.numero}, ${x.quem}`, onclick: () => avancar(x) }, fluxo[x.estado][1]));
 
   /* ---------- agenda ---------- */
-  const linhaHorario = (x) => h("li", { class: "ex-linha", "data-novo": x.meu },
+  const quando = (iso) => { const d = new Date(), [semana, data] = porExtenso(iso).split(", "); d.setDate(d.getDate() + 1); return iso === chaveDoDia(d) ? "amanhã" : `${semana} ${parseInt(data, 10)}`; };
+  const linhaHorario = (x, dia) => h("li", { class: "ex-linha", "data-novo": x.meu },
     h("strong", { class: "ex-linha__hora" }, x.hora),
-    h("span", { class: "ex-linha__texto" }, h("b", {}, x.nome), h("small", {}, x.servico, x.meu && ", marcado agora por você")),
+    h("span", { class: "ex-linha__texto" }, h("b", {}, x.nome), h("small", {}, x.servico, dia && `, ${dia}`, x.meu && ", marcado agora por você")),
     h("button", { class: "ex-marca-chegou", type: "button", "aria-pressed": String(!!x.de.chegou), "aria-label": `${x.nome} chegou`, onclick: (e) => { x.de.chegou = !x.de.chegou; e.currentTarget.setAttribute("aria-pressed", String(x.de.chegou)); } }, icone("certo", 16), "Chegou"));
 
   /* ---------- vistas ---------- */
@@ -117,7 +118,7 @@ export function montar(ctx) {
         h("div", { class: "ex-duas" },
           tem("pedidos") && h("section", {}, h("h4", { class: "ex-sub" }, "Para resolver"), novos.length ? h("ul", { class: "ex-cartoes" }, novos.slice(0, 3).map(cartao)) : h("p", { class: "ex-nota" }, "Nenhum pedido novo. Feche um no exemplo de catálogo para ver chegar.")),
           tem("caixa") && grafico()),
-        tem("agenda") && proximos.length > 0 && h("section", {}, h("h4", { class: "ex-sub" }, "Próximos horários"), h("ul", { class: "ex-linhas" }, proximos.map(linhaHorario))),
+        tem("agenda") && proximos.length > 0 && h("section", {}, h("h4", { class: "ex-sub" }, "Próximos horários"), h("ul", { class: "ex-linhas" }, proximos.map((x) => linhaHorario(x, x.iso !== hojeIso && quando(x.iso))))),
       ];
     },
     pedidos() {
@@ -128,7 +129,7 @@ export function montar(ctx) {
     },
     agenda() {
       const lista = atendimentos(), dias = [...new Set(lista.map((x) => x.iso))];
-      return [h("h3", { class: "ex-titulo" }, "Agenda"), ...(dias.length ? dias.map((iso) => h("section", {}, h("h4", { class: "ex-sub" }, iso === chaveDoDia(new Date()) ? "Hoje" : capital(porExtenso(iso))), h("ul", { class: "ex-linhas" }, lista.filter((x) => x.iso === iso).map(linhaHorario)))) : [h("p", { class: "ex-nota" }, "Nenhum horário marcado.")])];
+      return [h("h3", { class: "ex-titulo" }, "Agenda"), ...(dias.length ? dias.map((iso) => h("section", {}, h("h4", { class: "ex-sub" }, iso === chaveDoDia(new Date()) ? "Hoje" : capital(porExtenso(iso))), h("ul", { class: "ex-linhas" }, lista.filter((x) => x.iso === iso).map((x) => linhaHorario(x))))) : [h("p", { class: "ex-nota" }, "Nenhum horário marcado.")])];
     },
     clientes() {
       let termo = "";

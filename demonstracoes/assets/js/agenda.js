@@ -96,7 +96,7 @@ export function montar(ctx) {
       !mudando && h("label", { class: "ex-campo" }, h("span", {}, "Seu nome"), h("input", { class: "ex-entrada", name: "nome", maxlength: "30", autocomplete: "off", placeholder: "Pode inventar", value: nome, "aria-describedby": "ex-erro-agenda", oninput: (e) => { negocio.rascunho.quem = e.target.value; } })),
       !mudando && h("p", { class: "ex-form__erro", id: "ex-erro-agenda", hidden: true }, "Escreva um nome para o horário. Pode ser inventado."),
       !mudando && !sem.has("observacao") && h("label", { class: "ex-campo" }, h("span", {}, "Observação"), h("input", { class: "ex-entrada", name: "obs", maxlength: "80", autocomplete: "off", placeholder: "Opcional", value: obs ? obs.value : "" })),
-      !mudando && !sem.has("lembrete") && h("label", { class: "ex-marcar" }, h("input", { type: "checkbox", name: "lembrete", checked: true }), h("span", {}, "Lembrar um dia antes")),
+      !mudando && !sem.has("lembrete") && dia !== dias[0] && h("label", { class: "ex-marcar" }, h("input", { type: "checkbox", name: "lembrete", checked: true }), h("span", {}, "Lembrar um dia antes")),
       h("button", { class: "ex-botao", type: "submit" }, mudando ? "Confirmar novo horário" : "Confirmar horário"),
       mudando && h("button", { class: "ex-link", type: "button", onclick: () => { mudando = null; hora = null; mostrar(true); } }, "Manter o horário de antes"));
   }
@@ -136,7 +136,7 @@ export function montar(ctx) {
       h("h3", { class: "ex-titulo" }, aviso || "Horário marcado"),
       h("div", { class: "ex-bilhete__papel" },
         h("p", { class: "ex-bilhete__dia" }, h("small", {}, SEMANA_INTEIRA[d.getDay()]), h("strong", {}, String(d.getDate())), h("small", {}, MES[d.getMonth()])),
-        h("dl", {}, [["Horário", `${atual.hora}, ${duracao(atual.dura)}`], ["Serviço", atual.servico], ["Nome", atual.nome], [a.quem[0], atual.quem], ["Observação", atual.obs], ["Lembrete", atual.lembrete && "Um dia antes"]].filter(([, v]) => v).map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v))))),
+        h("dl", {}, [["Horário", `${atual.hora}, ${duracao(atual.dura)}`], ["Serviço", atual.servico], ["Nome", atual.nome], [a.quem[0], atual.quem], ["Observação", atual.obs], ["Lembrete", atual.lembrete && atual.iso !== dias[0] && "Um dia antes"]].filter(([, v]) => v).map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v))))),
       h("div", { class: "ex-bilhete__acoes" },
         h("button", { class: "ex-botao", type: "button", onclick: () => ctx.abrir("painel") }, "Ver no painel"),
         h("button", { class: "ex-botao ex-botao--claro", type: "button", onclick: remarcar }, "Remarcar"),

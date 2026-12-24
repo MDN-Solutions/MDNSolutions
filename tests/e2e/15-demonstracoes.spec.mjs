@@ -277,6 +277,29 @@ caso("DEMO-026", { cat, descricao: "Se a bancada não carregar, somem os control
   await expect(page.locator(".ex-letreiro")).toBeVisible(); r(`controles à vista: ${mortos}; saídas: ${links.join(", ")}`); expect(mortos).toBe(0); expect(links).toHaveLength(2); expect(links[1]).toBe("wa.me");
 });
 
+caso("DEMO-027", { cat, descricao: "Agenda: para hoje não existe lembrete de um dia antes", pre: "Relógio do navegador numa quarta-feira, às 15h30.", proc: "Escolher um horário de hoje e depois de amanhã; marcar para amanhã com lembrete; remarcar para hoje", esperado: "A opção só aparece para outro dia, e o comprovante de hoje sai sem lembrete" }, async ({ page, r }) => {
+  await page.clock.install({ time: new Date(2027, 0, 13, 15, 30) }); await bancada(page, DESKTOP, { exemplo: "agenda" });
+  const dia = (n) => page.locator(".ex-dia input").nth(n).evaluate((e) => e.click()), hora = () => page.locator(".ex-hora input:not(:disabled)").first().evaluate((e) => e.click()), opcao = page.locator(".ex-resumo [name=lembrete]"), papel = () => page.locator(".ex-bilhete dl").innerText();
+  await dia(0); await hora(); const hoje = await opcao.count(); await dia(1); await hora(); const amanha = await opcao.count();
+  await page.fill(".ex-resumo [name=nome]", "Marina"); await page.click(".ex-resumo [type=submit]"); const um = await papel();
+  await page.click(".ex-bilhete >> text=Remarcar"); await dia(0); await hora(); await page.click(".ex-resumo [type=submit]"); await expect(page.locator(".ex-bilhete .ex-titulo")).toHaveText("Horário trocado"); const dois = await papel();
+  r(`opção para hoje: ${hoje}; para amanhã: ${amanha}; comprovante de amanhã com lembrete: ${um.includes("Um dia antes")}; de hoje: ${dois.includes("Um dia antes")}`);
+  expect([hoje, amanha]).toEqual([0, 1]); expect(um).toContain("Um dia antes"); expect(dois).not.toContain("Um dia antes");
+});
+
+caso("DEMO-028", { cat, descricao: "Painel: em Próximos horários, o que não é de hoje diz o dia", pre: "Relógio do navegador numa quarta-feira e num sábado, às 15h30.", proc: "Abrir o painel nas duas datas e ler as linhas de Próximos horários e da Agenda", esperado: "Hoje sem rótulo; 'amanhã' ou 'terça 19' nos outros; na Agenda, que já separa por dia, nenhum rótulo" }, async ({ browser, r }) => {
+  const saida = {};
+  for (const [nome, quando, rotulo] of [["quarta", new Date(2027, 0, 13, 15, 30), "amanhã"], ["sábado", new Date(2027, 0, 16, 15, 30), "terça 19"]]) {
+    const ctx = await browser.newContext({ locale: "pt-BR" }), page = await ctx.newPage(); await page.clock.install({ time: quando }); await bancada(page, DESKTOP, { exemplo: "painel" });
+    const ler = () => page.$$eval(".ex-linha", (l) => l.map((x) => [parseInt(x.querySelector(".ex-linha__hora").textContent, 10), x.querySelector("small").textContent]));
+    const linhas = await ler(); await page.click(".ex-lateral [data-vista=agenda]"); const agenda = await ler(); await ctx.close();
+    const volta = linhas.findIndex(([h], i) => i && h < linhas[i - 1][0]); // onde a hora recua, começou outro dia
+    saida[nome] = linhas.map(([h, t]) => `${h}h ${t}`).join(" | ");
+    expect(volta, nome).toBeGreaterThan(0); linhas.forEach(([, t], i) => expect(t.endsWith(`, ${rotulo}`), `${nome}: ${t}`).toBe(i >= volta)); expect(agenda.filter(([, t]) => t.includes(rotulo))).toEqual([]);
+  }
+  r(JSON.stringify(saida));
+});
+
 // ---------- Comparador ----------
 
 caso("CMP-001", { cat, descricao: "Comparador: escolher, tirar e estado vazio", proc: "Em 1440 px, tirar duas soluções, depois todas, e marcar uma de novo", esperado: "Colunas acompanham os botões; sem nenhuma, um aviso no lugar da tabela" }, async ({ page, r }) => {
