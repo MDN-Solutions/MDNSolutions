@@ -4,6 +4,7 @@
  */
 import { comporLetreiro } from "/assets/shared/letreiro.js";
 import { h, objeto } from "./util.js";
+import { LETRAS, letraDe } from "./visual.js";
 
 export const PARTES = [["servicos", "Serviços"], ["galeria", "Galeria"], ["perguntas", "Perguntas"], ["contato", "Contato"]];
 export const ROTEIRO = [["nome", "Escreva o nome do negócio"], ["layout", "Troque a composição"], ["capa", "Use o botão da capa"]];
@@ -70,7 +71,7 @@ export function montar(ctx) {
   // o nome ocupa a largura toda no celular e divide a cena com o objeto no computador
   const compor = () => {
     const w = el.clientWidth, larga = w >= 720, margem = larga ? 56 : 20, util = w - 2 * margem;
-    if (w) comporLetreiro(letreiro, ctx.nome(), util * (larga && estado.capa !== "lisa" ? 0.62 : 0.97), larga ? 330 : 160);
+    if (w) comporLetreiro(letreiro, ctx.nome(), util * (larga && estado.capa !== "lisa" ? 0.62 : 0.97), larga ? 330 : 160, LETRAS[letraDe(estado)]);
   };
 
   return {

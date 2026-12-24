@@ -5,57 +5,53 @@
  *      PARTES   [[id, nome]]  o que dá para ligar e desligar
  *      ROTEIRO  [[id, texto]] três coisas para tentar
  *      montar(ctx) → { el, atualizar(), compor?() }
- *  - Cor, fundo, composição e capa são só atributos e variáveis no elemento .ex: mudar não redesenha nada.
+ *  - Cor, fundo, letra, cantos, composição e capa são só atributos e variáveis no elemento .ex (visual.js): mudar não
+ *    redesenha nada, e o contraste é conferido e corrigido na hora.
  *  - Os quatro exemplos são UM negócio: o pedido e o horário feitos neles aparecem no painel (ctx.negocio).
  *  - As escolhas ficam em sessionStorage ("mdn-demo") e somem com a aba. O que acontece dentro do exemplo (pedidos,
  *    horários, clientes) fica só na memória da página. Nada é enviado.
+ *  - Um link "#ideia=…" (ideia.js) traz as escolhas de outra pessoa. Elas entram sem apagar as que já estavam nesta aba.
+ *  - Compartilhar, apresentar, passo a passo, logo e comparação com projetos reais são arquivos à parte, baixados no uso.
  */
 import { CORES, RAMOS } from "./dados.js";
-import { h, icone } from "./util.js";
+import { PADRAO, escrever, ler, validar, validarCor } from "./ideia.js";
+import { DA_COMPOSICAO, LETRAS, cantosDe, corDe, hexDaCor, leitura, letraDe, nomeDaCor, vestir as vestirEl } from "./visual.js";
+import { copiar, h, icone, responder } from "./util.js";
 import * as site from "./site.js";
 
-const CHAVE = "mdn-demo";
-const PADRAO = { exemplo: "site", ramo: "salao", nome: "", cor: "", tema: "claro", layout: "letreiro", capa: "objeto", marca: "nome", aparelho: "", fora: [] };
+const CHAVE = "mdn-demo", MINHA = "mdn-demo-minha";
 const EXEMPLOS = { site: "Site", catalogo: "Catálogo", agenda: "Agenda", painel: "Painel" };
-const LAYOUTS = { letreiro: "Letreiro", vitrine: "Vitrine", cartaz: "Cartaz" };
 const CAPAS = { objeto: "com objeto na capa", trama: "com trama na capa", lisa: "sem imagem na capa" };
+const FUNDOS = { claro: "claro", tom: "colorido", escuro: "escuro" };
 const juntar = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`);
 
 const raiz = document.querySelector("[data-bancada]");
 const $ = (s, em = raiz) => em.querySelector(s), $$ = (s, em = raiz) => [...em.querySelectorAll(s)];
 const tela = $("#tela"), rolo = $("[data-rolo]"), aviso = $("[data-aviso]"), campoNome = $("#nome-negocio"), ajustes = $(".painel--ajustes");
+const corLivre = $("[data-cor-livre]"), corCodigo = $("[data-cor-codigo]"), corErro = $("#cor-erro");
 const estreita = window.matchMedia("(width < 40em)");
 
 /* ---------- Escolhas ---------- */
 const estado = { ...PADRAO };
+const extra = { pedido: null }; // o que veio marcado num link, até o orçamento buscar
+let logo = null;
 const registrar = (nome, dados) => { if (window.MDNEventos) window.MDNEventos.registrar(nome, dados); };
+const sessao = {
+  ler(chave) { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } },
+  por(chave, valor) { try { if (valor === null) sessionStorage.removeItem(chave); else sessionStorage.setItem(chave, JSON.stringify(valor)); return true; } catch (e) { return false; } }, // sem armazenamento: vale só para esta visita
+};
 
-(function ler() {
-  try {
-    const pedido = JSON.parse(sessionStorage.getItem("mdn-pedido") || "null"); // já disse o ramo em outra página
-    if (pedido && RAMOS[pedido.negocio]) estado.ramo = pedido.negocio;
-    const salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null") || {};
-    if (typeof salvo.nome === "string") estado.nome = salvo.nome.slice(0, 26);
-    if (RAMOS[salvo.ramo]) estado.ramo = salvo.ramo;
-    if (CORES[salvo.cor]) estado.cor = salvo.cor;
-    if (EXEMPLOS[salvo.exemplo]) estado.exemplo = salvo.exemplo;
-    if (LAYOUTS[salvo.layout]) estado.layout = salvo.layout;
-    if (CAPAS[salvo.capa]) estado.capa = salvo.capa;
-    if (salvo.tema === "escuro") estado.tema = "escuro";
-    if (salvo.marca === "simbolo") estado.marca = "simbolo";
-    if (salvo.aparelho === "computador" || salvo.aparelho === "celular") estado.aparelho = salvo.aparelho;
-    if (Array.isArray(salvo.fora)) estado.fora = salvo.fora.filter((x) => /^[a-z]+\.[a-z]+$/.test(x));
-  } catch (e) { /* sem armazenamento: as escolhas valem só para esta visita */ }
-  const pedido = location.hash.slice(1); // /demonstracoes/#agenda abre direto nesse exemplo
-  if (EXEMPLOS[pedido]) estado.exemplo = pedido;
-})();
-
-const mudou = () => Object.keys(PADRAO).some((k) => k !== "exemplo" && k !== "aparelho" && String(estado[k]) !== String(PADRAO[k]));
-function guardar(extra) {
-  try { sessionStorage.setItem(CHAVE, JSON.stringify({ ...estado, resumo: resumo(), ...extra })); } catch (e) { /* idem */ }
+const salvo = sessao.ler(CHAVE) || {};
+{
+  const antes = sessao.ler("mdn-pedido"); // já disse o ramo em outra página
+  Object.assign(estado, validar({ ramo: antes && antes.negocio, ...salvo }));
+  extra.pedido = salvo.pedido || null;
+  if (Object.keys(EXEMPLOS).includes(location.hash.slice(1))) estado.exemplo = location.hash.slice(1); // /demonstracoes/#agenda abre direto nesse exemplo
 }
 
-const corAtual = () => estado.cor || RAMOS[estado.ramo].cor;
+const mudou = () => Object.keys(PADRAO).some((k) => k !== "exemplo" && k !== "aparelho" && String(estado[k]) !== String(PADRAO[k]));
+const guardar = (mais) => sessao.por(CHAVE, { ...estado, pedido: extra.pedido, resumo: resumo(), link: escrever(estado), ...mais });
+
 const nomeAtual = () => estado.nome.trim() || RAMOS[estado.ramo].nome;
 // nomes curtos: em 320 px as quatro abas precisam caber numa linha
 const nomeExemplo = (id) => (id === "catalogo" ? ({ comida: "Cardápio", saude: "Serviços", servicos: "Serviços" }[estado.ramo] || "Catálogo") : EXEMPLOS[id]);
@@ -63,13 +59,24 @@ const fora = (exemplo) => new Set(estado.fora.filter((x) => x.startsWith(`${exem
 
 // o que vai para o orçamento: uma linha por escolha
 function resumo() {
-  const m = modulos[estado.exemplo], linhas = [`Exemplo: ${nomeExemplo(estado.exemplo).toLowerCase()} (${RAMOS[estado.ramo].rotulo.toLowerCase()})`];
+  const m = modulos[estado.exemplo], linhas = [`Exemplo: ${nomeExemplo(estado.exemplo).toLowerCase()} (${RAMOS[estado.ramo].rotulo.toLowerCase()})`], pronta = CORES[corDe(estado)];
   if (estado.nome.trim()) linhas.push(`Nome do negócio: ${estado.nome.trim()}`);
-  linhas.push(`Cor: ${CORES[corAtual()].nome.toLowerCase()}, com fundo ${estado.tema}`);
+  linhas.push(`Cor: ${pronta ? pronta.nome.toLowerCase() : hexDaCor(estado)}, com fundo ${FUNDOS[estado.tema]}`);
   if (estado.marca === "simbolo") linhas.push("Marca: símbolo e nome");
-  if (estado.exemplo === "site") linhas.push(`Composição: ${LAYOUTS[estado.layout].toLowerCase()}, ${CAPAS[estado.capa]}`);
+  if (estado.marca === "logo" && logo) linhas.push("Marca: com o logo do negócio (mando na conversa)");
+  if (estado.exemplo === "site") linhas.push(`Composição: ${estado.layout}, ${CAPAS[estado.capa]}`);
+  const estilo = [estado.letra && `letra ${LETRAS[estado.letra].nome.toLowerCase()}`, estado.cantos && `cantos ${estado.cantos}`].filter(Boolean);
+  if (estilo.length) linhas.push(`Estilo: ${juntar(estilo)}`);
   if (m) { const sem = fora(estado.exemplo), com = partes(estado.exemplo).filter(([id]) => !sem.has(id)).map(([, nome]) => nome.toLowerCase()); if (com.length) linhas.push(`Partes: ${juntar(com)}`); }
   return linhas;
+}
+
+// o que já foi marcado para o orçamento (só ids): segue no link e muda o convite do botão
+function pedidoAtual() {
+  const folha = sessao.ler("mdn-pedido") || {}, etapas = sessao.ler("mdn-orcamento") || {}, veio = extra.pedido || {};
+  const p = { prazo: etapas.prazo || veio.prazo || "" };
+  for (const [campo, de] of [["itens", folha], ["quero", etapas], ["hoje", etapas]]) p[campo] = [...new Set([...(de[campo] || []), ...(veio[campo] || [])])];
+  return p.itens.length || p.quero.length || p.hoje.length || p.prazo ? p : null;
 }
 
 /* ---------- O negócio de mentira que os quatro exemplos dividem: um por ramo, só na memória ---------- */
@@ -93,15 +100,19 @@ const ctx = {
 };
 const partes = (id) => modulos[id].PARTES.filter(([, , quando]) => !quando || quando(ctx.ramo));
 
-const carregar = (id) => (modulos[id] ? Promise.resolve(modulos[id]) : import(`./${id}.js`).then((m) => (modulos[id] = m)));
+// o navegador pode guardar a falha de um import e não pedir o arquivo de novo: "Tentar de novo" usa outro endereço
+const falhas = {};
+const baixar = (arquivo) => import(`./${arquivo}.js${falhas[arquivo] ? `?t=${falhas[arquivo]}` : ""}`).catch((erro) => { falhas[arquivo] = (falhas[arquivo] || 0) + 1; throw erro; });
+const carregar = (id) => (modulos[id] ? Promise.resolve(modulos[id]) : baixar(id).then((m) => (modulos[id] = m)));
 
 async function abrir(id, focar) {
-  const minha = ++vez, antes = estado.exemplo;
+  const minha = ++vez, antes = estado.exemplo, botao = $(`#aba-${id}`);
   let modulo;
+  const demora = window.setTimeout(() => { botao.setAttribute("aria-busy", "true"); tela.setAttribute("aria-busy", "true"); }, 180); // só aparece se demorar
   try { modulo = await carregar(id); } catch (erro) {
     avisar("Este exemplo não carregou. Confira a internet e tente de novo.", ["Tentar de novo", () => abrir(id, focar)]);
     return;
-  }
+  } finally { window.clearTimeout(demora); botao.removeAttribute("aria-busy"); tela.removeAttribute("aria-busy"); }
   if (minha !== vez) return; // a pessoa já escolheu outro
   estado.exemplo = id;
   montar(modulo);
@@ -124,19 +135,21 @@ function montar(modulo) {
   delete tela.dataset.trocando; // com escolhas guardadas, o HTML esconde o exemplo inicial até este estar montado
 }
 
-// cor, fundo, composição e capa: só CSS
+// cor, fundo, letra, cantos, composição e capa: só CSS
 function vestir() {
-  const c = CORES[corAtual()], el = atual.el;
-  Object.assign(el.dataset, { tema: estado.tema, layout: estado.layout, capa: estado.capa, marca: estado.marca });
-  el.style.cssText = `--simbolo: url(/assets/img/objetos/${estado.ramo}-mini.webp); --cor: ${c.cor}; --sobre-cor: ${c.sobre}; --cor-texto: ${estado.tema === "escuro" ? c.noEscuro : c.noClaro}`;
-  raiz.style.setProperty("--cor", c.cor);
-  raiz.style.setProperty("--cor-no-escuro", c.noEscuro);
+  const p = vestirEl(atual.el, estado, logo);
+  raiz.style.setProperty("--cor", p.cor);
+  raiz.style.setProperty("--cor-no-escuro", p.noEscuro);
+  desenharLeitura();
+  document.dispatchEvent(new CustomEvent("mdn:demo")); // quem espelha o exemplo (comparação) se refaz
 }
+
+function compor() { if (atual && atual.compor) atual.compor(); }
 
 function escreverNome() {
   const nome = nomeAtual();
   $$("[data-nome]", rolo).forEach((el) => { el.textContent = nome; });
-  if (atual && atual.compor) atual.compor();
+  compor();
   // endereço de mentira: ".exemplo" não existe na internet
   $("[data-endereco]").textContent = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "") || "seunegocio";
 }
@@ -149,7 +162,8 @@ function avisar(texto, acao) {
   if (!texto) return;
   aviso.append(h("span", {}, texto));
   if (acao) aviso.append(h("button", { type: "button", onclick: () => { avisar(""); acao[1](); } }, acao[0]));
-  sumir = window.setTimeout(() => { if (!aviso.contains(document.activeElement)) avisar(""); }, 9000);
+  const sair = () => { if (aviso.contains(document.activeElement)) sumir = window.setTimeout(sair, 3000); else avisar(""); }; // com o foco nele, espera
+  sumir = window.setTimeout(sair, 9000);
 }
 
 /* ---------- Controles ---------- */
@@ -167,14 +181,26 @@ function pintarAbas() {
 }
 
 function pintarControles() {
-  campoNome.value = estado.nome;
-  const marcar = (nome, valor) => { const alvo = $(`input[name="${nome}"][value="${valor}"]`); if (alvo) alvo.checked = true; };
-  marcar("ramo", estado.ramo); marcar("cor", corAtual()); marcar("tema", estado.tema); marcar("layout", estado.layout); marcar("capa", estado.capa); marcar("marca", estado.marca);
-  $("[data-valor='cor']").textContent = CORES[corAtual()].nome;
+  if (document.activeElement !== campoNome) campoNome.value = estado.nome;
+  const marcar = (nome, valor) => $$(`input[name="${nome}"]`, raiz).forEach((r) => { if (!r.closest("[data-rolo]")) r.checked = r.value === valor; });
+  marcar("ramo", estado.ramo); marcar("cor", corDe(estado)); marcar("tema", estado.tema); marcar("layout", estado.layout); marcar("capa", estado.capa);
+  marcar("letra", letraDe(estado)); marcar("cantos", cantosDe(estado)); marcar("marca", estado.marca);
+  pintarCor();
+  pintarLogo();
   tela.dataset.aparelho = aparelho();
   $$("button[data-aparelho]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.aparelho === aparelho())));
   $("[data-restaurar]").disabled = !mudou();
+  pintarConvite();
 }
+
+// com algo já marcado no orçamento, o botão convida a continuar em vez de começar
+function pintarConvite() {
+  const continua = !!pedidoAtual();
+  $$('[data-orcamento][data-origem="demonstracao"]').forEach((a) => { a.textContent = continua ? "Continuar o pedido" : "Levar para o orçamento"; a.toggleAttribute("data-retomar", continua); });
+}
+
+// no celular os ramos rolam para o lado: o escolhido fica à vista
+function centrarRamo() { const r = $(".ramos"), o = $('input[name="ramo"]:checked').parentElement; r.scrollLeft = o.offsetLeft - r.offsetLeft - (r.clientWidth - o.offsetWidth) / 2; }
 
 const aparelho = () => estado.aparelho || (estreita.matches ? "celular" : "computador");
 
@@ -202,21 +228,163 @@ function mostrarFerramenta(qual) {
   ajustes.dataset.ferramenta = qual;
   $$("button[data-ferramenta]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ferramenta === qual)));
 }
+function abrirGaveta(qual) {
+  ajustes.dataset.aberta = qual;
+  $$("button[data-abre]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.abre === qual)));
+}
+
+// a nota ao lado do nome diz em que pé está o que a pessoa fez
+function anotar(salvou) {
+  const nota = $("[data-guardado]"), cheio = estado.nome.length >= campoNome.maxLength;
+  nota.textContent = cheio ? `Limite de ${campoNome.maxLength} letras` : !mudou() ? "Só neste aparelho" : salvou ? "Salvo nesta aba" : "Vale até recarregar";
+  nota.toggleAttribute("data-ok", salvou && mudou() && !cheio);
+}
 
 // depois de cada escolha: controles, armazenamento e (se houver) medição, sem levar nenhum texto digitado
 function depois(campo) {
+  limparEndereco();
   pintarControles();
-  guardar();
-  if (campo) registrar("change_demo_customization", { campo, exemplo: estado.exemplo });
+  anotar(guardar());
+  registrar("change_demo_customization", { campo, exemplo: estado.exemplo });
 }
+
+/* ---------- Cor da pessoa, com o contraste conferido ---------- */
+function porCor(valor, digitando) {
+  const cor = validarCor(valor);
+  if (!cor) return false;
+  estado.cor = cor === RAMOS[estado.ramo].cor ? "" : cor;
+  vestir();
+  pintarCor(digitando);
+  return true;
+}
+function pintarCor(digitando) {
+  const hex = hexDaCor(estado), propria = !CORES[corDe(estado)];
+  $("[data-valor='cor']").textContent = nomeDaCor(estado);
+  corLivre.value = hex;
+  corLivre.parentElement.toggleAttribute("data-ativa", propria);
+  if (!digitando) corCodigo.value = hex.toUpperCase();
+  erroDeCor("");
+  $$('input[name="cor"]').forEach((r) => { r.checked = r.value === corDe(estado); });
+}
+function erroDeCor(texto) { corErro.textContent = texto; if (texto) corCodigo.setAttribute("aria-invalid", "true"); else corCodigo.removeAttribute("aria-invalid"); }
+
+const umaCasa = (n) => (Math.floor(n * 10) / 10).toFixed(1).replace(".", ",");
+function desenharLeitura() {
+  const { pares, ajustes: mudancas } = leitura(estado);
+  $("[data-leitura]").replaceChildren(...pares.map((p) => h("li", {}, h("b", { style: `background: ${p.fundo}; color: ${p.frente}` }, h("i", { "aria-hidden": "true" }, "Aa"), ` ${umaCasa(p.razao)}`), ` ${p.nome}`)));
+  const nota = $("[data-leitura-nota]"), texto = mudancas.length ? mudancas.join(" ") : "Tudo legível com esta cor.";
+  if (nota.textContent !== texto) nota.textContent = texto; // o leitor de tela só fala quando muda
+}
+
+/* ---------- Logo: lido e guardado só aqui (logo.js) ---------- */
+function pintarLogo(erro = "") {
+  const area = $("[data-logo]");
+  area.hidden = estado.marca !== "logo";
+  $("[data-logo-pronto]").hidden = !logo;
+  $("[data-logo-rotulo]").textContent = logo ? "Trocar imagem" : "Escolher imagem";
+  $("[data-logo-erro]").textContent = erro;
+  if (!logo) return;
+  $("[data-logo-amostra]").style.cssText = `background-image: url("${logo.url}"); aspect-ratio: ${logo.prop}; background-color: ${atual && atual.el.style.getPropertyValue("--placa") || "transparent"}`;
+  $("[data-logo-cor]").hidden = !logo.cor;
+}
+async function porLogo(arquivo) {
+  if (!arquivo) return;
+  const area = $("[data-logo]"), rotulo = $("[data-logo-rotulo]");
+  area.setAttribute("aria-busy", "true"); rotulo.textContent = "Lendo a imagem";
+  try {
+    logo = await (await baixar("logo")).preparar(arquivo);
+    estado.marca = "logo";
+    vestir(); depois("logo");
+  } catch (erro) { pintarLogo(erro.amigavel ? erro.message : "Não deu para abrir esta imagem. Tente outra, em PNG ou JPG."); }
+  area.removeAttribute("aria-busy");
+}
+async function tirarLogo() { (await baixar("logo")).esquecer(); logo = null; }
+
+/* ---------- Voltar ao começo, com volta ---------- */
+const foto = () => ({ estado: { ...estado }, logo, pedido: extra.pedido });
+async function por({ estado: novo, logo: imagem = null, pedido = null }) {
+  Object.assign(estado, PADRAO, { fora: [] }, novo);
+  logo = imagem; extra.pedido = pedido;
+  montar(await carregar(estado.exemplo));
+  pintarAbas(); desenharPartes(); desenharRoteiro(); escreverNome(); fonteDosTitulos(); pintarControles(); centrarRamo(); guardar();
+}
+async function restaurar(texto = "Tudo de volta ao começo.") {
+  const antes = foto(), { exemplo, aparelho: qual } = estado;
+  if (logo) await tirarLogo();
+  sessao.por(MINHA, null);
+  await por({ estado: { exemplo, aparelho: qual } });
+  depois("restaurar");
+  avisar(texto, ["Desfazer", async () => { await por(antes); if (antes.logo) (await baixar("logo")).lembrar(antes.logo); $("[data-restaurar]").focus({ preventScroll: true }); }]);
+  $("button", aviso).focus({ preventScroll: true }); // o botão que a pessoa apertou se desliga; o foco vai para o "Desfazer"
+}
+
+/* ---------- Ideia que veio por link ---------- */
+const chegada = $("[data-chegada]"), convite = $("[data-convite]");
+const noEndereco = () => /^#ideia=/.test(location.hash);
+// o endereço continua com o link enquanto ele é igual ao que está na tela (dá para abrir em outro navegador ou guardar). Na
+// primeira mudança ele sai, e a faixa avisa que para mostrar o novo é preciso outro link
+function limparEndereco() {
+  if (!noEndereco()) return;
+  history.replaceState(history.state, "", location.pathname + location.search);
+  if (chegada.hidden || !atual) return;
+  $("#chegada-titulo").textContent = "Esta versão agora é sua";
+  $("[data-chegada-texto]").textContent = "O link que você recebeu continua como era. Para mostrar o que mudou, gere outro em Compartilhar.";
+}
+
+function receber() {
+  if (!noEndereco()) return false;
+  const lido = ler(location.hash), jaAberto = history.state && history.state.ideia && sessao.ler(CHAVE); // recarregou ou voltou: vale o que está na aba
+  if (lido.erro) { limparEndereco(); pintarChegada(lido); return false; }
+  if (!jaAberto) {
+    if (mudou()) sessao.por(MINHA, { estado: { ...estado }, pedido: extra.pedido }); // a que já estava nesta aba não se perde
+    Object.assign(estado, lido.ideia, { aparelho: estado.aparelho });
+    logo = null;
+    extra.pedido = lido.pedido;
+    try { history.replaceState({ ...history.state, ideia: true }, ""); } catch (e) { /* o link seria lido de novo ao recarregar; nada se perde */ }
+    registrar("open_shared_demo", { exemplo: estado.exemplo, ramo: estado.ramo, pedido: !!lido.pedido });
+  }
+  pintarChegada(lido);
+  return true;
+}
+
+async function pintarChegada({ erro, trocados = [] }) {
+  const partesDoTexto = [];
+  let n = 0;
+  if (!erro && extra.pedido) { // só conta o que existe: o link pode ter sido mexido
+    try { const { conferir } = await import("/assets/premium/pedido.js"); extra.pedido = conferir(extra.pedido); } catch (e) { /* o orçamento confere de novo */ }
+    n = extra.pedido ? extra.pedido.itens.length : 0;
+    pintarConvite();
+  }
+  chegada.hidden = false; convite.hidden = true;
+  $("#chegada-titulo").textContent = erro ? "Este link não abriu a ideia" : "Você recebeu uma ideia";
+  if (erro) partesDoTexto.push("Ele pode ter sido cortado na hora de copiar. Peça de novo a quem mandou, ou monte a sua aqui.");
+  else {
+    partesDoTexto.push(`${nomeExemplo(estado.exemplo)} de ${RAMOS[estado.ramo].rotulo.toLowerCase()}, ${CORES[corDe(estado)] ? nomeDaCor(estado).toLowerCase() : `cor ${hexDaCor(estado).toUpperCase()}`}, com fundo ${FUNDOS[estado.tema]}${n ? ` e ${n} ${n === 1 ? "solução já marcada" : "soluções já marcadas"} para o orçamento` : ""}.`);
+    if (!estado.nome) partesDoTexto.push("Falta só o nome: escreva o do negócio para ver no exemplo.");
+    if (trocados.length) partesDoTexto.push("Uma parte do link não deu para ler e ficou no padrão.");
+  }
+  $("[data-chegada-texto]").textContent = partesDoTexto.join(" ");
+  $("[data-orcamento]", chegada).hidden = !!erro;
+  $("[data-minha]").textContent = !erro && sessao.ler(MINHA) ? "Voltar à minha" : "Montar a minha";
+}
+function fecharChegada() { chegada.hidden = true; convite.hidden = false; }
+
+/* ---------- Ligação dos controles ---------- */
+const PROPRIOS = { letra: (v) => (v === DA_COMPOSICAO[estado.layout].letra ? "" : v), cantos: (v) => (v === DA_COMPOSICAO[estado.layout].cantos ? "" : v) }; // igual ao da composição: segue ela
 
 function ligar() {
   raiz.addEventListener("change", (e) => {
     const { name, value } = e.target;
+    if (e.target.closest("[data-rolo]")) return; // campo de dentro do exemplo
     if (name === "ramo") { estado.ramo = value; montar(modulos[estado.exemplo]); pintarAbas(); desenharPartes(); escreverNome(); }
-    else if (name === "cor") { estado.cor = value === RAMOS[estado.ramo].cor ? "" : value; vestir(); }
-    else if (name === "tema" || name === "layout" || name === "capa" || name === "marca") { estado[name] = value; vestir(); if (name === "layout") ctx.feito("layout"); if (atual.compor) atual.compor(); }
-    else return;
+    else if (name === "cor") porCor(value);
+    else if (["tema", "layout", "capa", "marca", "letra", "cantos"].includes(name)) {
+      estado[name] = PROPRIOS[name] ? PROPRIOS[name](value) : value;
+      vestir();
+      if (name === "layout") ctx.feito("layout");
+      compor();
+      if (name === "letra" || name === "layout") fonteDosTitulos();
+    } else return;
     depois(name);
   });
 
@@ -224,10 +392,32 @@ function ligar() {
   campoNome.addEventListener("input", () => {
     estado.nome = campoNome.value;
     escreverNome();
+    anotar(guardar());
+    limparEndereco();
     window.clearTimeout(pausa);
     pausa = window.setTimeout(() => { if (estado.nome.trim()) feitos.add("site.nome"); desenharRoteiro(); depois("nome"); }, 500);
   });
 
+  /* cor própria */
+  corLivre.addEventListener("input", () => porCor(corLivre.value));
+  corLivre.addEventListener("change", () => depois("cor"));
+  corCodigo.addEventListener("input", () => { erroDeCor(""); if (corCodigo.value.replace("#", "").trim().length > 3) porCor(corCodigo.value, true); }); // três letras podem ser o começo de seis
+  corCodigo.addEventListener("change", () => { if (porCor(corCodigo.value)) depois("cor"); else erroDeCor("Este código não é uma cor. Use 6 números ou letras de A a F, como #1467C8."); });
+
+  /* logo */
+  const escolher = $(".logotipo__escolher"), arquivo = $("[data-logo-arquivo]");
+  arquivo.addEventListener("change", () => { porLogo(arquivo.files[0]); arquivo.value = ""; });
+  ["dragenter", "dragover"].forEach((t) => escolher.addEventListener(t, (e) => { e.preventDefault(); escolher.dataset.soltar = ""; }));
+  ["dragleave", "drop"].forEach((t) => escolher.addEventListener(t, (e) => { e.preventDefault(); delete escolher.dataset.soltar; if (t === "drop") porLogo(e.dataTransfer.files[0]); }));
+  $("[data-logo-tirar]").addEventListener("click", async () => {
+    const antes = logo;
+    await tirarLogo(); vestir(); depois("logo");
+    avisar("Logo retirado.", ["Desfazer", () => { logo = antes; estado.marca = "logo"; baixar("logo").then((m) => m.lembrar(antes)); vestir(); depois("logo"); }]);
+    arquivo.focus();
+  });
+  $("[data-logo-cor]").addEventListener("click", (e) => { porCor(logo.cor); depois("cor"); responder(e.currentTarget, "Cor aplicada"); });
+
+  /* abas dos exemplos */
   $(".abas").addEventListener("click", (e) => { const b = e.target.closest("[data-exemplo]"); if (b) abrir(b.dataset.exemplo); });
   $(".abas").addEventListener("keydown", (e) => {
     const abas = $$(".aba"), i = abas.indexOf(document.activeElement);
@@ -248,79 +438,107 @@ function ligar() {
     if (!b || b.dataset.aparelho === aparelho()) return;
     estado.aparelho = b.dataset.aparelho;
     trocarAparelho();
-    depois("aparelho");
+    pintarControles(); guardar();
+    registrar("change_demo_customization", { campo: "aparelho", exemplo: estado.exemplo });
   });
   estreita.addEventListener("change", () => { if (!estado.aparelho) trocarAparelho(); });
 
-  $(".ferramentas").addEventListener("click", (e) => { const b = e.target.closest("[data-ferramenta]"); if (b) mostrarFerramenta(b.dataset.ferramenta); });
+  $(".ferramentas").addEventListener("click", (e) => { const b = e.target.closest("[data-ferramenta]"); if (b) { mostrarFerramenta(b.dataset.ferramenta); b.scrollIntoView({ block: "nearest", inline: "center" }); } });
+  $(".gavetas").addEventListener("click", (e) => { const b = e.target.closest("[data-abre]"); if (b) abrirGaveta(b.dataset.abre); });
 
-  $("[data-restaurar]").addEventListener("click", () => {
-    const { exemplo, aparelho: qual } = estado;
-    Object.assign(estado, PADRAO, { exemplo, aparelho: qual, fora: [] });
-    montar(modulos[exemplo]); pintarAbas(); desenharPartes(); escreverNome(); depois("restaurar");
-    avisar("Tudo de volta ao começo.");
+  $("[data-restaurar]").addEventListener("click", () => restaurar());
+  $("[data-copiar]").addEventListener("click", async (e) => { const b = e.currentTarget, ok = await copiar(resumo().join("\n")); responder(b, ok ? "Resumo copiado" : "Não deu para copiar", ok); });
+
+  $("[data-minha]").addEventListener("click", async () => {
+    const minha = sessao.ler(MINHA);
+    fecharChegada(); limparEndereco(); sessao.por(MINHA, null);
+    if (!minha) { extra.pedido = null; if (mudou()) restaurar(); else { guardar(); campoNome.focus({ preventScroll: true }); } return; }
+    const volta = validar(minha.estado);
+    await por({ estado: volta, pedido: minha.pedido, logo: volta.marca === "logo" ? await baixar("logo").then((m) => m.recuperar(), () => null) : null });
+    avisar("A sua ideia voltou.");
     campoNome.focus({ preventScroll: true });
   });
 
-  $("[data-copiar]").addEventListener("click", async (e) => {
-    const texto = resumo().join("\n"), b = e.currentTarget;
-    let ok = false;
-    try { await navigator.clipboard.writeText(texto); ok = true; } catch (falha) {
-      const area = h("textarea", { class: "visually-hidden", readonly: true }, texto);
-      raiz.append(area); area.select();
-      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
-      area.remove(); b.focus();
-    }
-    b.textContent = ok ? "Resumo copiado" : "Não deu para copiar";
-    window.setTimeout(() => { b.textContent = "Copiar resumo"; }, 2600);
-  });
-
   // leva as escolhas: o orçamento (assets/premium/orcamento.js) lê daqui; sem ele, o link já sai com o resumo
-  $(".saida [data-orcamento]").addEventListener("click", (e) => {
+  $$('[data-orcamento][data-origem="demonstracao"]').forEach((a) => a.addEventListener("click", () => {
     guardar({ levar: true });
-    const link = e.currentTarget;
-    link.dataset.orcamento = { site: estado.layout === "cartaz" ? "landing" : "site", catalogo: "catalogo", agenda: "agenda", painel: "painel" }[estado.exemplo];
-    link.href = link.href.split("?")[0] + "?text=" + encodeURIComponent(["Olá! Testei as demonstrações no site da MDN Solutions e quero um orçamento.", "", ...resumo().map((l) => `- ${l}`)].join("\n"));
+    a.dataset.orcamento = pedidoAtual() ? "" : estado.exemplo === "site" && estado.layout === "cartaz" ? "landing" : estado.exemplo; // com o pedido em andamento, vale o que a pessoa já marcou
+    a.href = a.href.split("?")[0] + "?text=" + encodeURIComponent(["Olá! Testei as demonstrações no site da MDN Solutions e quero um orçamento.", "", ...resumo().map((l) => `- ${l}`), "", `Para abrir igual: ${location.origin}/demonstracoes/${escrever(estado)}`].join("\n"));
+  }));
+  document.addEventListener("mdn:orcamento", (e) => { // o orçamento buscou o que veio no link: a partir daqui o pedido é dele
+    if (e.detail === "aberto" && extra.pedido) { extra.pedido = null; guardar(); }
+    if (e.detail === "fechado") pintarConvite();
   });
 
-  window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (EXEMPLOS[id]) abrir(id); });
+  window.addEventListener("hashchange", () => {
+    const id = location.hash.slice(1);
+    if (Object.keys(EXEMPLOS).includes(id)) abrir(id);
+    else if (noEndereco() && !(history.state && history.state.ideia) && receber()) { por({ estado: { ...estado }, pedido: extra.pedido }); chegada.scrollIntoView({ block: "center" }); } // outro link colado na mesma aba
+  });
 
   // "Testar um catálogo" no comparador; a landing page é o site com uma composição e menos partes
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-abrir]");
     if (!a) return;
-    if (a.dataset.preset === "landing") { estado.layout = "cartaz"; estado.fora = [...new Set([...estado.fora, "site.galeria", "site.perguntas"])]; }
+    if (a.dataset.preset === "landing") { estado.layout = "cartaz"; estado.fora = [...new Set([...estado.fora, "site.galeria", "site.perguntas"])]; limparEndereco(); }
     abrir(a.dataset.abrir).then(() => pintarControles());
   });
+
+  /* o que só desce quando alguém usa */
+  [["compartilhar", "partilha"], ["apresentar", "apresentar"], ["guia", "guia"]].forEach(([gancho, arquivo]) => $$(`[data-${gancho}]`).forEach((b) => b.addEventListener("click", () => usar(arquivo, b))));
+  const real = document.querySelector("[data-real]");
+  if (real && "IntersectionObserver" in window) {
+    const vigia = new IntersectionObserver((r) => { if (r.some((x) => x.isIntersecting)) { vigia.disconnect(); baixar("real").then((m) => m.iniciar(api, real)).catch(() => {}); } }, { rootMargin: "700px 0px" });
+    vigia.observe(real);
+  }
 
   if ("ResizeObserver" in window) new ResizeObserver(medir).observe(rolo.parentElement);
   else window.addEventListener("resize", medir);
 }
+
+async function usar(arquivo, botao) {
+  if (botao.getAttribute("aria-busy")) return;
+  botao.setAttribute("aria-busy", "true");
+  try { await (await baixar(arquivo)).abrir(api, botao); }
+  catch (erro) { avisar("Esta parte não carregou. Confira a internet e tente de novo.", ["Tentar de novo", () => usar(arquivo, botao)]); }
+  botao.removeAttribute("aria-busy");
+}
+
+// a letra escolhida pode ainda estar baixando: o letreiro mede de novo quando ela chega
+function fonteDosTitulos() { if (document.fonts) document.fonts.load(LETRAS[letraDe(estado)].fonte).then(compor, () => {}); }
 
 function trocarAparelho() {
   tela.dataset.trocando = "";
   window.setTimeout(() => { pintarControles(); medir(); rolo.scrollTop = 0; delete tela.dataset.trocando; }, 160);
 }
 
-// "Computador" monta o exemplo com 1200 px de largura e reduz para caber no palco; "Celular" usa a largura que houver
+// "Computador" monta o exemplo com 1200 px de largura e reduz para caber no palco; "Celular" usa a largura que houver.
+// Na apresentação (tela dentro de um <dialog>) o desenho é o mesmo, só que maior
 let medida = "";
 function medir() {
-  const vista = rolo.parentElement, w = vista.clientWidth, alt = vista.clientHeight;
+  const vista = rolo.parentElement, w = vista.clientWidth, alt = vista.clientHeight, grande = !!tela.closest("dialog"), computador = aparelho() === "computador";
   if (!w || !alt) return;
-  const base = aparelho() === "computador" ? Math.max(1200, w) : w, escala = w / base, nova = [w, alt, base].join();
+  const base = computador ? (grande ? 1280 : Math.max(1200, w)) : grande && w > 390 ? 390 : w, escala = w / base, nova = [w, alt, base].join();
   if (nova === medida) return;
   medida = nova;
   rolo.style.cssText = escala === 1 ? "" : `--rolo-w: ${base}px; --rolo-h: ${(alt / escala).toFixed(1)}px; --escala: ${escala.toFixed(5)}`;
-  if (atual && atual.compor) atual.compor();
+  compor();
 }
 
+const api = { raiz, estado, extra, ctx, modulos, tela, rolo, fora, resumo, nomeAtual, nomeExemplo, pedidoAtual, carregar, baixar, abrir, avisar, registrar, medir, mostrarFerramenta, abrirGaveta, usar, logo: () => logo };
+
 /* ---------- Começo ---------- */
+const recebida = receber();
+if (estado.marca === "logo") { try { logo = await (await baixar("logo")).recuperar(); } catch (e) { logo = null; } }
 pintarControles();
 medir();
 ligar();
 await abrir(estado.exemplo);
 if (!atual) { estado.exemplo = "site"; await abrir("site"); } // o módulo salvo não veio: volta ao que já está aqui
+if (recebida) guardar(); // o que veio no link passa a ser o desta aba
 escreverNome();
 pintarControles();
+centrarRamo();
+fonteDosTitulos();
 raiz.dataset.pronta = "";
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (atual && atual.compor) atual.compor(); }); // o letreiro mede com a fonte certa
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(compor); // o letreiro mede com a fonte certa

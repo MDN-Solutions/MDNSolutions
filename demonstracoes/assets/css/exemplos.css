@@ -1,7 +1,8 @@
 /* ==========================================================================
    O que aparece DENTRO da tela da bancada. Tudo começa com .ex e nada daqui vaza para a página.
 
-   - Cor, fundo, composição e capa chegam por variáveis e data-attributes no elemento .ex (bancada.js → vestir()).
+   - Cor, fundo, letra, cantos, composição, capa e marca chegam por variáveis e data-attributes no elemento .ex (visual.js →
+     vestir()). Os números dos fundos também estão lá, para a conta de contraste: mudou aqui, mude nos dois.
    - A tela é um container: as regras de computador usam @container, então "Celular" num monitor largo mostra o
      mesmo que um celular de verdade.
    - Medidas em px de propósito: o exemplo é uma tela dentro da tela, reduzida por transform.
@@ -65,6 +66,13 @@
   color-scheme: dark;
 }
 
+/* colorido: a página toma um tom da cor e as caixas ficam quase brancas */
+.ex[data-tema="tom"] {
+  --fundo: color-mix(in oklab, var(--cor) 17%, #fff);
+  --fundo-2: color-mix(in oklab, var(--cor) 5%, #fff);
+  --suave: #474552;
+}
+
 .ex[data-layout="vitrine"] {
   --fonte-titulo: "Gilda Display", Georgia, "Liberation Serif", serif;
   --peso-titulo: 400;
@@ -78,6 +86,29 @@
   --aperto: -0.05em;
   --raio: 0px;
 }
+
+/* letra e cantos que a pessoa escolheu valem por cima dos da composição */
+.ex[data-letra="moderna"] {
+  --fonte-titulo: var(--mdn-font);
+  --peso-titulo: 700;
+  --aperto: -0.035em;
+}
+
+.ex[data-letra="classica"] {
+  --fonte-titulo: "Gilda Display", Georgia, "Liberation Serif", serif;
+  --peso-titulo: 400;
+  --aperto: -0.022em;
+}
+
+.ex[data-letra="geometrica"] {
+  --fonte-titulo: "Space Grotesk", var(--mdn-font);
+  --peso-titulo: 700;
+  --aperto: -0.05em;
+}
+
+.ex[data-cantos="retos"] { --raio: 0px; }
+.ex[data-cantos="suaves"] { --raio: 14px; }
+.ex[data-cantos="redondos"] { --raio: 26px; }
 
 :where(.ex) :where(button, input, select, textarea) {
   font: inherit;
@@ -103,11 +134,23 @@
   min-height: 48px;
   padding: 8px var(--lados, 22px);
   border-radius: var(--raio);
-  background: var(--cor);
+  background: var(--acao, var(--cor));
   color: var(--sobre-cor);
   font-weight: 600;
   text-align: center;
   transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+/* a troca de cor, fundo e cantos passa de uma para a outra em vez de piscar */
+@media (prefers-reduced-motion: no-preference) {
+  .ex,
+  .ex :is(.ex-topo, .ex-capa, .ex-capa__cena, .ex-lateral) {
+    transition: background-color 0.2s ease;
+  }
+
+  .ex .ex-botao {
+    transition: filter 0.16s ease, transform 0.16s ease, background-color 0.2s ease, border-radius 0.2s ease;
+  }
 }
 
 .ex-botao:hover {
@@ -243,6 +286,36 @@
   background-blend-mode: color-dodge; /* o cinza do objeto clareia a própria cor: continua legível no tamanho do ícone */
 }
 
+/* o logo da pessoa no lugar do nome, que continua no texto para leitores de tela */
+.ex[data-marca="logo"] .ex-marca {
+  display: flex;
+  align-items: center;
+  font-size: 0;
+}
+
+.ex[data-marca="logo"] .ex-marca::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  height: 42px;
+  max-width: min(100%, 230px);
+  aspect-ratio: var(--logo-prop, 1);
+  border-radius: min(var(--raio), var(--logo-canto, 0px));
+  background: var(--logo) left center / contain no-repeat;
+}
+
+.ex[data-placa] .ex-marca::before {
+  padding: 6px 9px;
+  border-radius: min(var(--raio), 10px);
+  background-color: var(--placa);
+  background-origin: content-box;
+}
+
+/* cor muito perto do fundo: o botão ganha um contorno para continuar parecendo botão */
+.ex[data-contorno] :is(.ex-botao, .ex-inicial, .ex-foto--nome) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tinta) 46%, transparent);
+}
+
 .ex-nav {
   display: none;
 }
@@ -339,6 +412,24 @@
   display: none;
 }
 
+.ex .ex-letreiro {
+  font-family: var(--fonte-titulo);
+}
+
+.ex[data-letra="classica"] .ex-letreiro {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.ex[data-letra="geometrica"] .ex-letreiro {
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.ex .ex-letreiro[data-cauda] {
+  padding-bottom: 0.15em; /* "PRAÇA": a cedilha não encosta na frase de baixo */
+}
+
 .ex-letreiro {
   --corpo: 88.9px; /* medida de "SEU SALÃO", o exemplo que já vem no HTML; bancada.js recalcula para cada nome */
 
@@ -376,6 +467,21 @@
   justify-self: end;
   width: 200px;
   margin: 8px -18px -16px 0;
+}
+
+/* no celular, frase e objeto dividem a largura: os dois acompanham a tela para um nunca cobrir o outro */
+@container tela (width < 720px) {
+  .ex[data-layout="letreiro"] .ex-capa__frase {
+    font-size: clamp(24px, 7.2cqw, 28px);
+  }
+
+  .ex[data-letra="geometrica"][data-layout="letreiro"] .ex-capa__frase {
+    font-size: clamp(23px, 6.7cqw, 26px); /* letra mais larga */
+  }
+
+  .ex[data-layout="letreiro"] .ex-capa .ex-objeto {
+    width: clamp(146px, 100cqw - 192px, 200px);
+  }
 }
 
 .ex[data-layout="letreiro"][data-capa="trama"] .ex-capa .ex-objeto {
@@ -427,6 +533,7 @@
   overflow-wrap: anywhere;
   font-family: var(--fonte-titulo);
   font-size: 42px;
+  font-weight: var(--peso-titulo);
   line-height: 1;
   letter-spacing: -0.03em;
 }
@@ -440,7 +547,7 @@
 /* ---- Cartaz: a cor toma a tela e a frase vira o título ---- */
 
 .ex[data-layout="cartaz"] {
-  --chapa: var(--cor);
+  --chapa: var(--acao, var(--cor));
   --sobre-chapa: var(--sobre-cor);
 }
 
@@ -583,7 +690,7 @@
   display: grid;
   place-items: center;
   padding: 12px;
-  background: var(--cor);
+  background: var(--acao, var(--cor));
   color: var(--sobre-cor);
 }
 
@@ -779,7 +886,7 @@
 
 .ex :is(.ex-opcoes, .ex-escolha, .ex-dia, .ex-hora) input:checked + span {
   border-color: var(--cor);
-  background: var(--cor);
+  background: var(--acao, var(--cor));
   color: var(--sobre-cor);
 }
 
@@ -922,7 +1029,7 @@
 }
 
 .ex-qtd__por {
-  background: var(--cor);
+  background: var(--acao, var(--cor));
   color: var(--sobre-cor);
 }
 
@@ -1185,7 +1292,7 @@
   display: grid;
   height: 176px;
   align-content: center;
-  background: var(--cor);
+  background: var(--acao, var(--cor));
   color: var(--sobre-cor);
   text-align: center;
 }
@@ -1279,7 +1386,7 @@
   min-width: 18px;
   padding-inline: 5px;
   border-radius: 9px;
-  background: var(--cor);
+  background: var(--acao, var(--cor));
   color: var(--sobre-cor);
   font-size: 12px;
   font-weight: 700;
@@ -1446,7 +1553,7 @@
 }
 
 .ex-marca-chegou[aria-pressed="true"] {
-  background: var(--cor);
+  background: var(--acao, var(--cor));
   border-color: transparent;
   color: var(--sobre-cor);
 }
