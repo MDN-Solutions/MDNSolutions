@@ -11,12 +11,19 @@ const CELULAR = { width: 390, height: 844 };
 
 // 1. Motores de navegador (Chromium, Firefox e WebKit/Safari)
 const motores = [["Chromium", chromium, "COMP-0"], ["Firefox", firefox, "COMP-1"], ["WebKit (Safari)", webkit, "COMP-2"]];
+// O proxy morto é a segunda barreira contra tráfego externo (a primeira são as rotas de cada contexto). Se o motor não abrir
+// com ele, abre sem. A causa de uma falha vai para o log: antes o caso era pulado em silêncio.
 async function lancar(tipo) {
   const exe = tipo === chromium && process.env.CHROME_PATH ? process.env.CHROME_PATH : tipo.executablePath();
   if (!fs.existsSync(exe)) return { erro: `executável ausente (${exe})` };
-  const semRede = process.env.PROD_URL ? {} : { proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localhost" } };
-  try { return await tipo.launch({ timeout: 20000, ...semRede, ...(tipo === chromium && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) }); }
-  catch (e) { return { erro: e.message.split("\n")[0].slice(0, 160) }; }
+  const base = { timeout: 30000, ...(tipo === chromium && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) };
+  const tentativas = process.env.PROD_URL ? [base] : [{ ...base, proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localhost" } }, base];
+  let erro = "";
+  for (const opcoes of tentativas) {
+    try { return await tipo.launch(opcoes); }
+    catch (e) { erro = e.message; console.log(`[${tipo.name()}] não abriu ${opcoes.proxy ? "com" : "sem"} o proxy: ${erro.slice(0, 1500)}`); }
+  }
+  return { erro: erro.split("\n")[0].slice(0, 160) };
 }
 const fluxos = [
   ["1", "página inicial carrega sem erros", async (page) => {
@@ -101,7 +108,9 @@ const fluxos = [
 for (const [motor, tipo, prefixo] of motores) for (const [num, nome, fluxo] of fluxos) {
   caso(`${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"), { cat, descricao: `${motor}: ${nome}`, pre: `${motor} instalado pelo Playwright (no CI: npx playwright install --with-deps).`, proc: `Abrir o navegador ${motor} e executar o fluxo: ${nome}`, esperado: "Fluxo concluído sem erros" }, async ({ r }) => {
     const b = await lancar(tipo);
-    test.skip(!!b.erro, `${motor} não está instalado neste ambiente (download dos navegadores bloqueado pela rede da auditoria); roda no CI`);
+    // no CI os três motores são instalados: se um não abre, o caso falha, para a cobertura não sumir sem ninguém ver
+    if (process.env.CI) expect(b.erro, `${motor} precisa abrir no CI`).toBeUndefined();
+    test.skip(!!b.erro, `${motor} não abriu neste ambiente (${b.erro}); roda no CI`);
     try {
       const ctx = await b.newContext({ locale: "pt-BR" });
       await ctx.route((u) => !["127.0.0.1", "localhost"].includes(u.hostname), (route) => route.abort());
