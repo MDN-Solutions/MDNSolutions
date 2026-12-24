@@ -50,8 +50,9 @@ O QR Code é feito aqui, sem biblioteca. Fora da suíte, 172 códigos (versões 
 
 ### O que reprovou no GitHub
 
-O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem mudar nada, 2. O `e229d2b` passou aqui e teve 2, e o
-`3dda3aa`, 1 (COMP-124 de novo, agora só na conferência final).
+O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem mudar nada, 2. Os seguintes também passaram aqui: o
+`e229d2b` teve 2 lá, o `3dda3aa` teve 1 (COMP-124 de novo, só na conferência final) e o `7075b13` teve 1 (COMP-123, com COMP-124 já
+aprovado).
 
 | Caso | Causa | O que foi feito |
 | --- | --- | --- |
@@ -59,7 +60,8 @@ O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem m
 | DEMO-015 | Do teste: contava como envio as imagens que chegam com a rolagem | Caso corrigido (`e762b4f`) |
 | COMP-029 | Do teste: lia a tela 0,12 s antes de ela abrir | Caso corrigido (`e762b4f`) |
 | Nota do Lighthouse no celular | Oscilação da máquina do GitHub: 65 numa volta e 93 na outra, com o mesmo código | Nada a mudar |
-| COMP-124, logo no WebKit | Do teste, muito provavelmente: ele barra endereços de fora, e no WebKit do Playwright a imagem `blob:` da própria página também passa por essa barreira (não dá para repetir aqui, porque esse navegador não está instalado). Procurando a causa em outro WebKit, apareceu um defeito de verdade: **no Safari o logo escolhido ficava com largura zero e não aparecia** | Teste e defeito corrigidos; COMP-104, COMP-114, COMP-124 e LOG-004 medem o logo na tela |
+| COMP-124, logo no WebKit | Do teste, muito provavelmente: ele barra endereços de fora, e no WebKit do Playwright a imagem `blob:` da própria página também passa por essa barreira (não dá para repetir aqui, porque esse navegador não está instalado). Procurando a causa em outro WebKit, apareceu um defeito de verdade: **no Safari o logo escolhido ficava com largura zero e não aparecia** | Teste e defeito corrigidos; COMP-104, COMP-114, COMP-124 e LOG-004 medem o logo na tela, e o fluxo espera cada coisa acontecer em vez de um tempo fixo |
+| COMP-123, cor do botão no WebKit | Do teste: lia a cor 0,7 s depois da troca, no meio da transição. Medido em outro WebKit: 0,3 s com a máquina livre e 0,8 s com ela ocupada | Espera a transição terminar |
 | REA-003 | Do teste: contava as quatro miniaturas dos projetos, que o navegador decide quando baixar | Conta só as capturas grandes |
 
 Depois disso, o tamanho de cada elemento foi comparado entre Chrome, Firefox e WebKit em 82 estados da página (todas as composições,

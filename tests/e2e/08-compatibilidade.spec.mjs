@@ -125,7 +125,9 @@ const fluxosNovos = [
   }],
   ["3", "a ideia vai por link, abre igual em outra sessão e o pedido continua", async (page) => {
     const erros = [], ouvir = (p) => { p.on("pageerror", (e) => erros.push(e.message)); p.on("console", (m) => m.type() === "error" && erros.push(m.text())); }; ouvir(page);
-    const tocar = (p, s) => p.locator(s).evaluate((e) => e.click()), ver = (p) => p.evaluate(() => { const e = document.querySelector("[data-rolo] > .ex"), b = getComputedStyle(e.querySelector(".ex-botao")); return JSON.stringify([{ ...e.dataset }, e.style.getPropertyValue("--cor"), b.backgroundColor, b.color]); });
+    // a cor do botão muda numa transição de 0,2 s, que numa máquina ocupada passa de 1 s: espera ela terminar, e não um tempo fixo
+    const assentar = (p) => p.waitForFunction(() => { const b = document.querySelector("[data-rolo] > .ex .ex-botao"); return !!getComputedStyle(b).backgroundColor && !b.getAnimations().length; }, null, { timeout: 10000 });
+    const tocar = (p, s) => p.locator(s).evaluate((e) => e.click()), ver = async (p) => { await assentar(p); return p.evaluate(() => { const e = document.querySelector("[data-rolo] > .ex"), b = getComputedStyle(e.querySelector(".ex-botao")); return JSON.stringify([{ ...e.dataset }, e.style.getPropertyValue("--cor"), b.backgroundColor, b.color]); }); };
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(BASE + "/demonstracoes/"); await page.waitForSelector("[data-bancada][data-pronta]");
     await page.fill("#nome-negocio", "Ateliê da Nita"); for (const s of ["ramo][value=loja", "layout][value=vitrine", "tema][value=tom", "letra][value=geometrica", "cantos][value=redondos"]) await tocar(page, `input[name=${s}]`);
     await page.fill("[data-cor-codigo]", "#0a8f6a"); await page.press("[data-cor-codigo]", "Enter"); await page.waitForTimeout(700); const meu = await ver(page);
@@ -135,7 +137,7 @@ const fluxosNovos = [
     try {
       await p.goto(link); await p.waitForSelector("[data-bancada][data-pronta]"); await p.waitForTimeout(700); const dele = await ver(p), nome = await p.inputValue("#nome-negocio");
       await p.locator(".chegada [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); await p.locator(".orc__passos button").last().click(); const texto = await p.inputValue(".orc__papel"), sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      return { real: `${link.split("#")[1]}; igual ${dele === meu}; nome "${nome}"; QR ${codigo}; mensagem ${JSON.stringify(texto)}; sobra ${sobra}px; erros: ${erros.join(" | ") || "nenhum"}`, ok: dele === meu && nome === "Ateliê da Nita" && codigo === 1 && texto.includes("Hoje: só no Instagram ou WhatsApp") && texto.includes("Para abrir igual: ") && sobra <= 0 && !erros.length };
+      return { real: `${link.split("#")[1]}; igual ${dele === meu || `não: ${meu} e ${dele}`}; nome "${nome}"; QR ${codigo}; mensagem ${JSON.stringify(texto)}; sobra ${sobra}px; erros: ${erros.join(" | ") || "nenhum"}`, ok: dele === meu && nome === "Ateliê da Nita" && codigo === 1 && texto.includes("Hoje: só no Instagram ou WhatsApp") && texto.includes("Para abrir igual: ") && sobra <= 0 && !erros.length };
     } finally { await outro.close(); }
   }],
   ["4", "logo local, receber outra ideia e voltar à sua, apresentação e comparação com projeto real", async (page) => {
