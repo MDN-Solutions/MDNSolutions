@@ -11,19 +11,14 @@ const CELULAR = { width: 390, height: 844 };
 
 // 1. Motores de navegador (Chromium, Firefox e WebKit/Safari)
 const motores = [["Chromium", chromium, "COMP-0"], ["Firefox", firefox, "COMP-1"], ["WebKit (Safari)", webkit, "COMP-2"]];
-// O proxy morto é a segunda barreira contra tráfego externo (a primeira são as rotas de cada contexto). Se o motor não abrir
-// com ele, abre sem. A causa de uma falha vai para o log: antes o caso era pulado em silêncio.
+// As opções de abertura do playwright.config.mjs valem para qualquer motor aberto aqui. Os argumentos de lá são do Chrome, e o
+// WebKit se recusa a abrir com um argumento que não conhece: por isso os outros motores recebem uma lista vazia.
 async function lancar(tipo) {
   const exe = tipo === chromium && process.env.CHROME_PATH ? process.env.CHROME_PATH : tipo.executablePath();
   if (!fs.existsSync(exe)) return { erro: `executável ausente (${exe})` };
-  const base = { timeout: 30000, ...(tipo === chromium && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) };
-  const tentativas = process.env.PROD_URL ? [base] : [{ ...base, proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localhost" } }, base];
-  let erro = "";
-  for (const opcoes of tentativas) {
-    try { return await tipo.launch(opcoes); }
-    catch (e) { erro = e.message; console.log(`[${tipo.name()}] não abriu ${opcoes.proxy ? "com" : "sem"} o proxy: ${erro.slice(0, 1500)}`); }
-  }
-  return { erro: erro.split("\n")[0].slice(0, 160) };
+  const semRede = process.env.PROD_URL ? {} : { proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localhost" } };
+  try { return await tipo.launch({ timeout: 30000, ...semRede, ...(tipo !== chromium ? { args: [] } : process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) }); }
+  catch (e) { console.log(`[${tipo.name()}] não abriu: ${e.message.slice(0, 1500)}`); return { erro: e.message.split("\n")[0].slice(0, 160) }; }
 }
 const fluxos = [
   ["1", "página inicial carrega sem erros", async (page) => {
