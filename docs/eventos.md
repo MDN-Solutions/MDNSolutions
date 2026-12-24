@@ -10,7 +10,12 @@ pedido de rede. A lista abaixo é o contrato; ligar uma ferramenta é uma linha,
 | `view_catalog` | Abriu o catálogo | nenhuma |
 | `view_project` | Abriu o visor ou o site de um projeto | `projeto` (id do cartão) |
 | `open_demo` | Primeiro toque num exemplo, ou troca de exemplo | `exemplo`, `ramo` |
-| `change_demo_customization` | Mudou nome, ramo, cor, fundo, composição, capa, marca, partes, aparelho ou restaurou | `campo` (qual, nunca o valor), `exemplo` |
+| `change_demo_customization` | Mudou nome, ramo, cor, fundo, composição, capa, letra, cantos, marca, logo, partes, aparelho ou restaurou | `campo` (qual, nunca o valor), `exemplo` |
+| `share_demo` | Copiou o link, abriu o WhatsApp ou a lista do aparelho na janela de compartilhar | `canal` (`copiar`, `whatsapp` ou `aparelho`), `nome` e `pedido` (se foram no link: sim ou não) |
+| `open_shared_demo` | Abriu a página por um link de ideia | `exemplo`, `ramo`, `pedido` (sim ou não) |
+| `open_presentation` | Abriu a apresentação | `exemplo` |
+| `compare_real_project` | Mexeu na comparação com um projeto real (uma vez por projeto) | `projeto` (id do cartão) |
+| `start_demo_tour`, `end_demo_tour` | Abriu e fechou os 4 passos | `passo` (em qual parou), `completo` (sim ou não) |
 | `start_quote_assistant` | Abriu o orçamento em etapas | `origem` (`inicio`, `catalogo`, `demonstracao`, `comparador`, `fechamento` ou `duvidas`) |
 | `complete_quote_assistant` | Tocou em "Abrir no WhatsApp" na revisão | `solucoes` (quantas), `demonstracao` (sim ou não) |
 | `select_solution` | Marcou ou tirou uma solução | `solucao`, `incluida` |
@@ -18,13 +23,14 @@ pedido de rede. A lista abaixo é o contrato; ligar uma ferramenta é uma linha,
 | `click_whatsapp` | Clicou num link do WhatsApp | `origem` (id da seção, `header`, `footer` ou `orcamento-em-etapas`) |
 | `faq_open` | Abriu uma dúvida | `pergunta` (id) |
 
-`click_whatsapp` diz que o link foi clicado, não que a mensagem foi enviada: o site não tem como saber.
+`click_whatsapp` diz que o link foi clicado, não que a mensagem foi enviada: o site não tem como saber. O mesmo vale para
+`share_demo`.
 
 ## O que não entra
 
 Só passam os nomes e as propriedades da tabela, e só ids curtos, números e verdadeiro ou falso. O nome do negócio, o texto do
-orçamento, telefone, observações e tudo o que se digita são barrados antes de virar evento. O caso EVT-001 tenta passar esses
-textos e confere que nenhum entra.
+orçamento, telefone, observações e tudo o que se digita são barrados antes de virar evento, e o link compartilhado nunca é anotado.
+O caso EVT-001 tenta passar esses textos e confere que nenhum entra.
 
 ## Para ver acontecendo
 

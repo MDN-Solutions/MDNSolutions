@@ -132,6 +132,8 @@
     start_quote_assistant: ["origem"], complete_quote_assistant: ["solucoes", "demonstracao"],
     select_solution: ["solucao", "incluida"], compare_solutions: ["solucoes"],
     click_whatsapp: ["origem"], faq_open: ["pergunta"],
+    share_demo: ["canal", "nome", "pedido"], open_shared_demo: ["exemplo", "ramo", "pedido"], open_presentation: ["exemplo"],
+    compare_real_project: ["projeto"], start_demo_tour: [], end_demo_tour: ["passo", "completo"],
   };
   const ID = /^[a-z0-9][a-z0-9,-]{0,59}$/;
   const vale = (v) => typeof v === "boolean" || (Number.isInteger(v) && v >= 0 && v < 100) || (typeof v === "string" && ID.test(v));
