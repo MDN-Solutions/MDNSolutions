@@ -601,6 +601,12 @@ body[data-bandeja-a-vista] :is(.wa-float, .tour:not([data-aberto])) {
   opacity: 0;
 }
 
+/* com o menu do celular aberto, também: em telas pequenas eles cobriam os itens do menu */
+body:has(header [aria-controls][aria-expanded="true"]) :is(.wa-float, .tour) {
+  visibility: hidden;
+  opacity: 0;
+}
+
 /* ---------- Linha que já é um link (catálogo): o + fica ao lado ---------- */
 
 .mais--lado {

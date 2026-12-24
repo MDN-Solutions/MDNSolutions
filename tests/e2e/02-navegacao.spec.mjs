@@ -304,3 +304,20 @@ caso("NAV-035", { cat, descricao: "Celular: ida e volta entre página inicial e 
   r(`trajeto: / → /catalogo/ → ${new URL(page.url()).pathname}`);
   expect(new URL(page.url()).pathname).toBe("/");
 });
+
+caso("NAV-037", { cat, descricao: "Celular: com o menu aberto, os botões flutuantes saem da frente", proc: "Em 320×568 e deitado (740×360), nas duas páginas, rolar um pouco, abrir o menu e depois fechar", esperado: "Botão da rolagem e botão do WhatsApp escondidos com o menu aberto e de volta quando ele fecha" }, async ({ page, r }) => {
+  const visiveis = () => page.evaluate(() => [...document.querySelectorAll("button.autoplay, .wa-float")].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => e.className.split(" ")[0]));
+  const linhas = [];
+  for (const tela of [{ width: 320, height: 568 }, { width: 740, height: 360 }]) for (const rota of [HOME, CATALOGO]) {
+    await abrir(page, rota, tela);
+    await page.evaluate(() => window.scrollTo({ top: 900, behavior: "instant" })); await page.waitForTimeout(600);
+    const menu = page.locator("header button[aria-expanded]").first();
+    const antes = await visiveis();
+    const tocar = () => menu.evaluate((b) => b.click()); // o click() do Playwright rola a página antes de clicar no cabeçalho fixo
+    await tocar(); await page.waitForTimeout(500); const aberto = await visiveis();
+    await tocar(); await page.waitForTimeout(500); const fechado = await visiveis();
+    linhas.push(`${tela.width}px ${rota}: ${antes.join("+")} → [${aberto.join("+")}] → ${fechado.join("+")}`);
+    expect(antes, rota).toContain("autoplay"); expect(aberto, `${tela.width}px ${rota}`).toEqual([]); expect(fechado, rota).toEqual(antes);
+  }
+  r(linhas.join("; "));
+});

@@ -106,6 +106,16 @@ caso("VIS-007", { cat, descricao: "Visor: o site do cliente abre no tema claro, 
 
 // ---------- Pedido ----------
 
+caso("VIS-008", { cat, descricao: "Visor em celular de 320 px: tudo cabe e os ícones não encolhem", proc: "Em 320×568, abrir a Make Express no visor e medir os botões e os ícones", esperado: "Nada além das bordas; ícones de Computador e Celular do mesmo tamanho" }, async ({ page, r }) => {
+  await abrir(page, HOME, { width: 320, height: 568 }); await irPara(page, "#make-express");
+  const botao = page.locator("#make-express .button[data-visor]");
+  await botao.scrollIntoViewIfNeeded(); await page.waitForTimeout(1000); // espera a entrada: antes dela o botão ainda está invisível
+  await botao.click(); await expect(visor(page)).toBeVisible(); await page.waitForTimeout(900);
+  const m = await page.evaluate(() => ({ icones: [...document.querySelectorAll(".visor__modos svg")].map((s) => Math.round(s.getBoundingClientRect().width)), fora: [...document.querySelectorAll("dialog.visor :is(button, a, p, h2)")].filter((e) => e.checkVisibility()).map((e) => [e.className || e.textContent.trim(), Math.round(e.getBoundingClientRect().left), Math.round(e.getBoundingClientRect().right)]).filter(([, e, d]) => e < 0 || d > innerWidth) }));
+  r(JSON.stringify(m));
+  expect(m.fora).toEqual([]); expect(m.icones.length).toBe(2); expect(Math.min(...m.icones)).toBeGreaterThanOrEqual(16);
+});
+
 caso("PED-001", { cat, descricao: "Marcar soluções monta a mensagem do WhatsApp", proc: "Na página inicial, marcar Landing pages, WhatsApp e Instagram e Placas NFC, e abrir o pedido (interceptado)", esperado: `Nova aba em wa.me/${WA_NUMERO} com as três soluções, uma por linha` }, async ({ page, context, r }) => {
   await solucoes(page, HOME, DESKTOP);
   for (const id of ["landing", "whatsapp", "nfc"]) await marcar(page, id);

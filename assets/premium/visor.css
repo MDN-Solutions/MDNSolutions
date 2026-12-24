@@ -127,6 +127,10 @@
   transition: background-color 0.28s ease, color 0.28s ease;
 }
 
+.visor__modos svg {
+  flex: none;
+}
+
 .visor__modos button:hover {
   color: #fff;
 }
@@ -372,6 +376,7 @@
     flex: 1;
     justify-content: center;
     min-height: 2.5rem;
+    padding-inline: 0.5rem;
   }
 
   .visor__link {
