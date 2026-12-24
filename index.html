@@ -306,7 +306,7 @@
             <li><a class="header__nav-link" href="#projetos">Projetos</a></li>
             <li><a class="header__nav-link" href="#servicos">Serviços</a></li>
             <li><a class="header__nav-link" href="/catalogo/">Catálogo</a></li>
-            <li><a class="header__nav-link" href="#como-funciona">Como funciona</a></li>
+            <li><a class="header__nav-link" href="/demonstracoes/">Demonstrações</a></li>
             <li><a class="header__nav-link" href="#sobre">Sobre</a></li>
             <li><a class="header__nav-link" href="#contato">Contato</a></li>
           </ul>
@@ -347,7 +347,7 @@
             <li><a class="header__panel-link" href="#projetos">Projetos</a></li>
             <li><a class="header__panel-link" href="#servicos">Serviços</a></li>
             <li><a class="header__panel-link" href="/catalogo/">Catálogo</a></li>
-            <li><a class="header__panel-link" href="#como-funciona">Como funciona</a></li>
+            <li><a class="header__panel-link" href="/demonstracoes/">Demonstrações</a></li>
             <li><a class="header__panel-link" href="#sobre">Sobre</a></li>
             <li><a class="header__panel-link" href="#contato">Contato</a></li>
           </ul>
@@ -899,7 +899,30 @@
           <p class="solutions__more" data-reveal="up">
             <a href="/catalogo/#solucoes">Ver as soluções em detalhe no catálogo</a>
             <a href="/catalogo/#nfc">Simular o toque de uma placa NFC</a>
+            <a href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento." data-orcamento="" data-origem="inicio">Montar o orçamento em etapas</a>
           </p>
+        </div>
+      </section>
+
+      <!-- ==================== DEMONSTRAÇÕES ==================== -->
+      <!-- Lá em cima o monumento é "MDN"; aqui é o nome do visitante. O que ele escreve vai para /demonstracoes/ pela
+           sessão do navegador, nunca pelo endereço. Ligado por assets/premium/prova.js; sem JavaScript fica o convite.
+           A folha de estilo vem aqui, e não no <head>, para não segurar a primeira pintura: este bloco só aparece depois. -->
+      <link rel="stylesheet" href="css/sections/prova.css" />
+      <section class="section prova" id="demonstracoes" data-parada="Demonstrações" aria-labelledby="demonstracoes-title" data-prova>
+        <div class="container">
+          <div class="prova__topo">
+            <h2 class="section-title" id="demonstracoes-title">Veja com o nome do seu negócio.</h2>
+            <div class="prova__lado">
+              <p class="lead">Um site, um catálogo, uma agenda e um painel de exemplo, com dados inventados, para testar antes de falar com a gente.</p>
+              <div class="prova__form">
+                <label class="visually-hidden" for="prova-nome" data-com-js>Nome do seu negócio</label>
+                <input class="prova__campo" id="prova-nome" type="text" maxlength="26" placeholder="Nome do seu negócio" autocomplete="off" spellcheck="false" enterkeyhint="go" data-com-js />
+                <a class="button button--primary button--lg" href="/demonstracoes/" data-prova-ir>Testar agora</a>
+              </div>
+            </div>
+          </div>
+          <div class="prova__palco" aria-hidden="true"><p class="letreiro"><span data-t="SEU NEGÓCIO">SEU NEGÓCIO</span></p></div>
         </div>
       </section>
 
@@ -1201,12 +1224,14 @@
 
         <nav aria-label="Rodapé">
           <h2 class="footer__column-title">Navegação</h2>
-          <ul class="footer__links">
+          <ul class="footer__links footer__links--duas">
             <li><a class="footer__link" href="#projetos">Projetos</a></li>
             <li><a class="footer__link" href="#servicos">Serviços</a></li>
             <li><a class="footer__link" href="/catalogo/">Catálogo</a></li>
+            <li><a class="footer__link" href="/demonstracoes/">Demonstrações</a></li>
             <li><a class="footer__link" href="#como-funciona">Como funciona</a></li>
             <li><a class="footer__link" href="#sobre">Sobre</a></li>
+            <li><a class="footer__link" href="/duvidas/">Dúvidas</a></li>
             <li><a class="footer__link" href="#contato">Contato</a></li>
           </ul>
         </nav>
