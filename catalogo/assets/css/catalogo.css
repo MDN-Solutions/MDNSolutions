@@ -70,7 +70,7 @@ a:hover { color: var(--white); }
 
 /* 3. Layout ---------------------------------------------------------------- */
 .container { width: min(100% - 2.5rem, var(--container)); margin-inline: auto; }
-@media (min-width: 640px) { .container { width: min(100% - 4rem, var(--container)); } }
+@media (min-width: 640px) { :root { --sides: 4rem; } .container { width: min(100% - 4rem, var(--container)); } }
 
 .section { padding-block: var(--s14); }
 @media (min-width: 1024px) { .section { padding-block: var(--s24); } }
@@ -128,7 +128,7 @@ a:hover { color: var(--white); }
 .is-open .menu-toggle__close { display: block; }
 
 .site-nav { display: none; }
-.is-open .site-nav { display: grid; gap: var(--s4); position: absolute; inset: 100% 0 auto 0; max-height: calc(100svh - var(--header-h)); overflow-y: auto; padding: var(--s2) 1.25rem var(--s6); border-bottom: 1px solid var(--line); background: var(--black); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.85); }
+.is-open .site-nav { display: grid; gap: var(--s4); position: absolute; inset: 100% 0 auto 0; max-height: calc(100svh - var(--header-h)); overflow-y: auto; padding: var(--s2) max(1.25rem, (100% - min(100% - var(--sides, 2.5rem), var(--container))) / 2) var(--s6); border-bottom: 1px solid var(--line); background: var(--black); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.85); }
 .site-nav__list { display: grid; padding: 0; list-style: none; }
 .site-nav__link { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); color: var(--text); font-size: 1.125rem; font-weight: 600; text-decoration: none; }
 .site-nav__link:hover, .site-nav__link[aria-current] { color: var(--accent); }
@@ -183,17 +183,41 @@ a:hover { color: var(--white); }
 /* Soluções: três áreas */
 .areas { display: grid; gap: var(--s12); }
 @media (min-width: 1024px) { .areas { gap: var(--s20); } }
-.area { display: grid; gap: var(--s6); }
-@media (min-width: 1024px) { .area { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s12); align-items: start; } .area > .area__head { position: sticky; top: calc(var(--header-h) + var(--s8)); } .area > .area__full { grid-column: 1 / -1; } }
+/* O título da frente fica preso ao lado da lista dela. A grade é só do par título + lista: um elemento preso anda até o
+   fim do pai, e com o MDN Flow na mesma grade o título passava por cima do cartão. */
+.area, .area__grid, .area__body { display: grid; gap: var(--s6); }
+@media (min-width: 1024px) {
+  .area { gap: var(--s12); }
+  .area__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s12); align-items: start; }
+  .area__head { position: sticky; top: calc(var(--header-h) + var(--s8)); }
+}
 .area__head { display: grid; gap: var(--s2); }
 .area__letter { color: var(--accent); font-family: var(--font-display); font-size: var(--t-small); font-weight: 600; }
 .area__title { font-size: var(--t-h3); }
 .area__desc { color: var(--muted); }
 
+/* Prévia do serviço em foco: desenho de planta ao lado da lista (assets/premium/previas.js; só em telas largas) */
+.previa { display: none; }
+@media (min-width: 1024px) {
+  .previa { position: relative; display: block; aspect-ratio: 240 / 150; margin-top: var(--s4); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: radial-gradient(80% 70% at 50% 115%, rgb(123 63 242 / 0.3), transparent 75%), linear-gradient(var(--mdn-grid) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem, linear-gradient(90deg, var(--mdn-grid) 1px, transparent 1px) 0 0 / 1.5rem 1.5rem, var(--surface); }
+  .previa svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--purple-2); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .previa .g { stroke: var(--white); stroke-width: 4.5; }
+  .previa .f { stroke-width: 1.2; opacity: 0.55; }
+  .previa .a { fill: var(--purple); stroke: none; }
+  .previa .w { stroke: var(--white); stroke-width: 1.8; }
+  .previa .luz { stroke: var(--white); stroke-width: 1.6; filter: drop-shadow(0 0 4px var(--purple-2)); }
+  .previa text { fill: var(--white); stroke: none; font: 600 12px var(--font-body); }
+  .svc-list > li.is-foco:not(.is-on) { background: linear-gradient(90deg, rgb(123 63 242 / 0.13), rgb(123 63 242 / 0.03)); }
+  .svc-list > li.is-foco .svc:hover { background: none; }
+  .svc-list > li.is-foco .svc__icon { background: rgb(123 63 242 / 0.34); color: var(--white); }
+}
+
 /* Linhas de serviço: a linha inteira é o botão de orçamento */
 .svc-list { display: grid; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.svc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s4); min-height: 72px; padding: var(--s4) var(--s1); border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
-.svc:hover { color: var(--text); background: rgb(123 63 242 / 0.07); }
+.svc-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-bottom: 1px solid var(--line); transition: background-color .2s; }
+.svc-list > li.is-on { background: rgb(123 63 242 / 0.1); }
+.svc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s4); min-height: 72px; padding: var(--s4) var(--s2); border-radius: var(--r-md); color: var(--text); text-decoration: none; transition: background-color .2s; }
+.svc:hover { color: var(--text); background: rgb(123 63 242 / 0.09); }
 .svc__icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: rgb(123 63 242 / 0.16); color: var(--accent); }
 .svc__icon .icon { width: 22px; height: 22px; }
 .svc__text { display: grid; gap: 2px; min-width: 0; }
@@ -219,7 +243,9 @@ a:hover { color: var(--white); }
 .flow__copy { display: grid; gap: var(--s4); justify-items: start; }
 .flow__title { font-size: var(--t-h3); }
 .flow__desc { color: var(--muted); }
-.flow__shots { display: grid; gap: var(--s4); min-width: 0; }
+.flow__shots, .flow__figura { display: grid; gap: var(--s4); min-width: 0; }
+.flow__shots [hidden], .flow__shots > [hidden] { display: none; }
+.flow__teste { justify-self: start; }
 .screen { overflow: hidden; border: 1px solid rgb(245 245 247 / 0.14); border-radius: var(--r-md); background: #000; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 50px -20px var(--glow); }
 .screen img { width: 100%; height: auto; }
 .caption { color: var(--muted); font-size: var(--t-caption); line-height: 1.5; }
@@ -248,11 +274,83 @@ a:hover { color: var(--white); }
 .buy .button { flex: 1 1 240px; max-width: 22rem; }
 .buy__note { flex-basis: 100%; color: var(--muted); font-size: var(--t-caption); }
 
+/* Simulação do toque: quadro, texto e botões (a placa e o celular são de assets/premium/nfc.css) */
+.toque {
+  display: grid;
+  margin-top: var(--s8);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--bg);
+}
+
+.toque__texto {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--s4);
+  padding: var(--s6) var(--s5) var(--s5);
+}
+
+.toque__titulo { font-size: var(--t-h3); }
+.toque__desc { max-width: 34rem; color: var(--muted); }
+
+.toque__modelos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.toque__modelos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 600 0.9375rem / 1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.toque__modelos button:hover { border-color: var(--white); }
+.toque__modelos button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #0b0a10; }
+.toque__modelos svg { width: 1.125rem; height: 1.125rem; }
+.toque__modelos svg:not(.icon) { fill: currentColor; }
+
+.toque__acao { min-height: 3rem; }
+.toque__estado { min-height: 3.2em; color: var(--muted); font-size: var(--t-small); }
+.toque__estado.is-dito { color: var(--accent); font-weight: 600; }
+
+.toque__palco {
+  position: relative;
+  height: 21rem;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 60% at 50% 110%, rgb(123 63 242 / 0.42), transparent 75%),
+    linear-gradient(var(--mdn-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, var(--mdn-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    #0a0910;
+  perspective: 900px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (width >= 48em) {
+  .toque { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .toque__texto { padding: var(--s8); }
+  .toque__palco { order: 2; height: 25rem; }
+}
+
 /* Projetos */
 .projects { display: grid; gap: var(--s5); padding: 0; list-style: none; }
 @media (min-width: 640px) { .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6); } }
-.project { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); }
+/* --p: canais RGB da cor do site do cliente (style no <article>) */
+.project { --p: var(--mdn-violet-rgb); position: relative; display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: radial-gradient(90% 60% at 50% 108%, rgb(var(--p) / 0.13), transparent 75%), var(--bg); }
 .project__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #0C0C12; }
 .project__media > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .project__phone { position: absolute; right: 6%; bottom: -14%; width: 24%; border: 3px solid #1F1F2A; border-radius: 14px; box-shadow: 0 16px 30px rgb(0 0 0 / 0.7); }
@@ -261,7 +359,7 @@ a:hover { color: var(--white); }
 .project { transition: border-color var(--mdn-dur-fast) ease, box-shadow var(--mdn-dur-base) var(--mdn-ease-out); }
 .project__media > img, .project__phone { transition: transform var(--mdn-dur-slow) var(--mdn-ease-out); }
 @media (hover: hover) {
-  .project:hover { border-color: rgb(var(--mdn-violet-rgb) / 0.45); box-shadow: 0 30px 60px -36px rgb(123 63 242 / 0.6); }
+  .project:hover { border-color: rgb(var(--p) / 0.55); box-shadow: 0 30px 60px -36px rgb(var(--p) / 0.7); }
   .project:hover .project__media > img { transform: scale(1.03); }
   .project:hover .project__phone { transform: translateY(-6px); }
 }
@@ -270,10 +368,16 @@ a:hover { color: var(--white); }
 .project__name { font-size: var(--t-h4); }
 .project__desc { color: var(--muted); font-size: var(--t-small); }
 .project__body .link-arrow, .project__body .tag { margin-top: var(--s1); }
+/* A captura inteira abre o site aqui dentro (assets/premium/visor.js); o botão com nome fica embaixo, no texto */
+.project__open { position: absolute; inset: 0; z-index: 2; border: 0; background: none; cursor: pointer; }
+.project__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); margin-top: var(--s2); }
+.project__actions .link-arrow { margin-top: 0; }
+/* cartão com um destino só: a área toda é o link */
+.project__all::after { content: ""; position: absolute; inset: 0; }
 
 /* Mock conceitual de cadastro (dados fictícios) */
-.mock { display: grid; gap: 8px; height: 100%; padding: 14px; font-size: 0.875rem; line-height: 1.25; color: var(--text); background: #0E0E15; }
-.mock__row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid rgb(245 245 247 / 0.14); border-radius: 6px; }
+.mock { display: grid; grid-template-rows: auto 1fr 1fr auto; gap: 8px; height: 100%; padding: 14px; font-size: 0.875rem; line-height: 1.25; color: var(--text); background: #0E0E15; }
+.mock__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid rgb(245 245 247 / 0.14); border-radius: 6px; }
 .mock__row span { color: var(--muted); }
 .mock__btn { padding: 7px; border-radius: 6px; background: var(--purple); font-weight: 700; text-align: center; }
 .mock__title { font-weight: 700; }
@@ -311,6 +415,12 @@ a:hover { color: var(--white); }
 .site-footer ul a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: var(--t-small); }
 .site-footer ul a:hover { color: var(--white); }
 .site-footer__about { color: var(--muted); font-size: var(--t-small); }
+.site-footer__qr { display: none; width: 8.5rem; color: var(--muted); font-size: var(--t-caption); line-height: 1.45; }
+.site-footer__qr img { width: 100%; margin-bottom: var(--s3); padding: var(--s3); border-radius: var(--r-md); background: var(--white); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr auto; }
+  .site-footer__qr { display: block; }
+}
 .site-footer__bottom { margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-caption); }
 
 /* 6. Movimento e acessibilidade -------------------------------------------- */
@@ -342,6 +452,9 @@ a:hover { color: var(--white); }
 .field { display: grid; gap: var(--s2); align-content: start; }
 .field label { font-size: var(--t-small); font-weight: 600; }
 .field__opt { color: var(--muted); font-weight: 500; }
+.field__rotulo { font-size: var(--t-small); font-weight: 600; }
+.field__mudar { width: fit-content; min-height: 28px; font-size: var(--t-caption); font-weight: 600; }
+.field--pedido .chips li { border-color: rgb(163 107 255 / 0.45); background: rgb(123 63 242 / 0.16); }
 .field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: var(--s3) var(--s4); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--black); color: var(--text); font: inherit; font-size: 1rem; line-height: 1.4; }
 .field select { appearance: none; padding-right: 2.75rem; background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C9A9FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 0.875rem center / 1.1rem no-repeat; }
 .field textarea { min-height: 7.5rem; resize: vertical; }

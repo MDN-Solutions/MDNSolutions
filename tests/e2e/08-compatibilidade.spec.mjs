@@ -11,12 +11,14 @@ const CELULAR = { width: 390, height: 844 };
 
 // 1. Motores de navegador (Chromium, Firefox e WebKit/Safari)
 const motores = [["Chromium", chromium, "COMP-0"], ["Firefox", firefox, "COMP-1"], ["WebKit (Safari)", webkit, "COMP-2"]];
+// As opções de abertura do playwright.config.mjs valem para qualquer motor aberto aqui. Os argumentos de lá são do Chrome, e o
+// WebKit se recusa a abrir com um argumento que não conhece: por isso os outros motores recebem uma lista vazia.
 async function lancar(tipo) {
   const exe = tipo === chromium && process.env.CHROME_PATH ? process.env.CHROME_PATH : tipo.executablePath();
   if (!fs.existsSync(exe)) return { erro: `executável ausente (${exe})` };
   const semRede = process.env.PROD_URL ? {} : { proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localhost" } };
-  try { return await tipo.launch({ timeout: 20000, ...semRede, ...(tipo === chromium && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) }); }
-  catch (e) { return { erro: e.message.split("\n")[0].slice(0, 160) }; }
+  try { return await tipo.launch({ timeout: 30000, ...semRede, ...(tipo !== chromium ? { args: [] } : process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) }); }
+  catch (e) { console.log(`[${tipo.name()}] não abriu: ${e.message.slice(0, 1500)}`); return { erro: e.message.split("\n")[0].slice(0, 160) }; }
 }
 const fluxos = [
   ["1", "página inicial carrega sem erros", async (page) => {
@@ -57,12 +59,53 @@ const fluxos = [
     await page.click("button.autoplay"); await page.waitForTimeout(1500);
     const depois = await page.evaluate(() => scrollY);
     return { real: `scrollY após 3,5 s sem tocar: ${parado}; 1,5 s após tocar: ${depois}`, ok: parado === 0 && depois > 100 };
+  }],
+  ["7", "visor de projetos e pedido de orçamento na página inicial", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.route(/^https:\/\/tio-pet\.vercel\.app\//, (rota) => rota.fulfill({ contentType: "text/html; charset=utf-8", body: "<!doctype html><html lang=pt-BR><title>Tio Pet</title><h1>Site do cliente</h1></html>" }));
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.goto(BASE + HOME);
+    await page.evaluate(() => { const c = window.MDNMotion?.core, el = document.querySelector("#tio-pet"); if (!(c && c.goToPanel(el, "jump"))) el.scrollIntoView(); });
+    await page.locator("#tio-pet .case__actions [data-visor]").click();
+    await page.frameLocator(".visor__site").locator("h1").waitFor({ timeout: 15000 });
+    const aberto = await page.evaluate(() => document.querySelector("dialog.visor").open);
+    await page.keyboard.press("Escape"); await page.waitForFunction(() => !document.querySelector("dialog.visor").open && !document.querySelector("iframe"), null, { timeout: 8000 });
+    await page.locator("#solucoes").scrollIntoViewIfNeeded(); await page.locator('[data-solucao="agenda"] button').click();
+    const w = lerWhatsApp(await page.locator(".bandeja__acoes a").getAttribute("href", { timeout: 10000 }));
+    return { real: `visor abriu ${aberto} e fechou com Esc; pedido: ${JSON.stringify(w.texto)}; erros: ${erros.join(" | ") || "nenhum"}`, ok: aberto && w.numero === WA_NUMERO && w.texto.includes("Agendamento") && !erros.length };
+  }],
+  ["8", "painel da rolagem automática passa de projeto e pausa", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.goto(BASE + HOME);
+    await page.click("button.autoplay");
+    const nomes = [];
+    for (const nome of ["Trio Vilela", "Tio Pet"]) {
+      await page.waitForFunction((n) => document.querySelector(".tour")?.hasAttribute("data-lendo") && document.querySelector(".tour__nome").textContent === n, nome, { timeout: 20000 });
+      nomes.push(nome); await page.click('.tour [data-passo="1"]');
+    }
+    await page.click("button.autoplay"); await page.waitForTimeout(400);
+    const y = await page.evaluate(() => scrollY); await page.waitForTimeout(1200);
+    const andou = Math.abs((await page.evaluate(() => scrollY)) - y), estado = await page.getAttribute("button.autoplay", "data-state");
+    return { real: `parou em ${nomes.join(" e ")}; depois de pausar andou ${Math.round(andou)}px (${estado}); erros: ${erros.join(" | ") || "nenhum"}`, ok: andou < 3 && estado === "paused" && !erros.length };
+  }],
+  ["9", "simulações do catálogo: placa NFC e caixa de exemplo", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.goto(BASE + CATALOGO);
+    await page.locator("[data-caixa]").scrollIntoViewIfNeeded(); await page.locator("[data-caixa]").click();
+    await page.locator('[data-total="saldo"]', { hasText: "30,00" }).waitFor({ timeout: 10000 }); // os totais contam até o valor
+    const saldo = await page.locator('[data-total="saldo"]').textContent();
+    await page.locator(".toque").scrollIntoViewIfNeeded(); await page.locator(".placa").waitFor({ timeout: 10000 });
+    await page.locator('.toque__modelos [data-modelo="instagram"]').click();
+    await page.locator(".toque__estado", { hasText: "Instagram" }).waitFor({ timeout: 15000 });
+    const tela = await page.locator(".tl--instagram").isVisible();
+    return { real: `saldo do caixa ${saldo}; placa: "${await page.locator(".toque__estado").textContent()}"; tela visível ${tela}; erros: ${erros.join(" | ") || "nenhum"}`, ok: tela && !erros.length };
   }]
 ];
 for (const [motor, tipo, prefixo] of motores) for (const [num, nome, fluxo] of fluxos) {
   caso(`${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"), { cat, descricao: `${motor}: ${nome}`, pre: `${motor} instalado pelo Playwright (no CI: npx playwright install --with-deps).`, proc: `Abrir o navegador ${motor} e executar o fluxo: ${nome}`, esperado: "Fluxo concluído sem erros" }, async ({ r }) => {
     const b = await lancar(tipo);
-    test.skip(!!b.erro, `${motor} não está instalado neste ambiente (download dos navegadores bloqueado pela rede da auditoria); roda no CI`);
+    // no CI os três motores são instalados: se um não abre, o caso falha, para a cobertura não sumir sem ninguém ver
+    if (process.env.CI) expect(b.erro, `${motor} precisa abrir no CI`).toBeUndefined();
+    test.skip(!!b.erro, `${motor} não abriu neste ambiente (${b.erro}); roda no CI`);
     try {
       const ctx = await b.newContext({ locale: "pt-BR" });
       await ctx.route((u) => !["127.0.0.1", "localhost"].includes(u.hostname), (route) => route.abort());

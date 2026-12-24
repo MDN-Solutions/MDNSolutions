@@ -16,7 +16,7 @@
 
 html[data-scenes="pin"] .projects {
   position: relative;
-  height: calc(100svh * 4.9); /* 0,5 sob o hero (data-lead) + 1 palco + 2,4 de trilho + 1 de cortina */
+  height: calc(100svh * 6.1); /* 0,5 sob o hero (data-lead) + 1 palco + 0,3 de descanso no primeiro + 3,3 de trilho + 1 de cortina */
   padding-top: 0;
 }
 
@@ -31,7 +31,7 @@ html[data-scenes="pin"] .projects__sheet {
   grid-template-columns: minmax(0, 1fr); /* overflow: clip não zera o mínimo: sem isto o trilho alarga a coluna */
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
-  padding-top: calc(var(--header-h) + 0.5rem);
+  padding-top: calc(var(--header-h) + clamp(0.5rem, 2.2svh, 1.5rem));
   padding-bottom: 5.25rem; /* espaço da navegação do trilho */
   overflow: clip;
   background:
@@ -53,6 +53,28 @@ html[data-scenes="pin"] .projects__top .section-title {
   margin-top: 0.75rem;
   max-width: none;
   font-size: clamp(1.5rem, 1rem + 3.4svh, 2.75rem);
+}
+
+/* Uma luz por projeto, na cor do site dele: a rolagem passa de uma para a outra só com opacity */
+.projects__glow,
+.projects__glow i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.projects__glow i {
+  opacity: 0;
+  background: radial-gradient(ellipse 52% 62% at 34% 60%, rgb(var(--p) / 0.2), transparent 72%);
+}
+
+.projects__glow i:nth-child(even) {
+  background: radial-gradient(ellipse 52% 62% at 66% 60%, rgb(var(--p) / 0.2), transparent 72%);
+}
+
+html[data-scenes="pin"] .projects[data-live="true"] .projects__glow i {
+  will-change: opacity;
 }
 
 /* ---------- Trilho ---------- */
@@ -157,6 +179,41 @@ html[data-scenes="pin"] .case__actions {
   margin-top: clamp(0.75rem, 2.2svh, 1.5rem);
 }
 
+/* As marcações entram quando o projeto para em destaque (.is-focus, js/motion/scenes.js) */
+html[data-scenes="pin"] .case__pin {
+  transition: scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--k) * 110ms + 120ms);
+}
+
+html[data-scenes="pin"] .case__legend li {
+  transition:
+    opacity 0.5s ease calc(var(--k) * 110ms + 200ms),
+    translate 0.6s var(--ease-out) calc(var(--k) * 110ms + 200ms);
+}
+
+html[data-scenes="pin"] .case:not(.is-focus) .case__pin {
+  scale: 0;
+  transition-delay: 0s;
+}
+
+html[data-scenes="pin"] .case:not(.is-focus) .case__legend li {
+  opacity: 0;
+  translate: 0 0.5rem;
+  transition-delay: 0s;
+}
+
+/* arrastar o trilho com o mouse (js/motion/gestures.js) */
+@media (hover: hover) and (pointer: fine) {
+  html[data-scenes="pin"] .rail {
+    cursor: grab;
+  }
+
+  html[data-scenes="pin"] .projects__stage.is-dragging,
+  html[data-scenes="pin"] .projects__stage.is-dragging * {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
 /* ---------- Navegação e progresso do trilho ---------- */
 
 html[data-scenes="pin"] .rail-nav {
@@ -170,8 +227,19 @@ html[data-scenes="pin"] .rail-nav {
 }
 
 /* o botão fixo da rolagem automática ocupa o canto inferior direito: a navegação encolhe dos dois lados para não ficar sob ele */
-html[data-scenes="pin"] body:has(> .autoplay) .rail-nav {
+html[data-scenes="pin"][data-tour] .rail-nav {
   width: min(100cqw - 2 * var(--gx) - 26rem, 75rem);
+}
+
+/* com a apresentação aberta, o painel dela já diz o projeto e volta e avança */
+html[data-scenes="pin"] .rail-nav {
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+html[data-scenes="pin"][data-tour="aberto"] .rail-nav {
+  visibility: hidden;
+  opacity: 0;
+  transition-delay: 0s, 0.3s;
 }
 
 .rail-nav__list {
@@ -225,6 +293,10 @@ html[data-scenes="pin"] body:has(> .autoplay) .rail-nav {
 /* ---------- Telas estreitas (< 75em): o texto ganha largura para não quebrar tanto ---------- */
 
 @media (width < 75em) {
+  .rail-nav__extra {
+    display: none;
+  }
+
   html[data-scenes="pin"] .case {
     grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
   }

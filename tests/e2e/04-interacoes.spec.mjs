@@ -167,11 +167,11 @@ caso("INT-017", { cat, descricao: "Página inicial: links do Instagram vão para
   expect(links.every((l) => l === "https://www.instagram.com/mdnsolutions/ _blank")).toBe(true);
 });
 
-caso("INT-018", { cat, descricao: "Página inicial: links dos projetos apontam para os sites publicados", proc: "Ler os links 'Ver site' dos casos", esperado: "Trio Vilela, Tio Pet e Studio Monique Marques com endereços oficiais e nova aba" }, async ({ page, r }) => {
+caso("INT-018", { cat, descricao: "Página inicial: links dos projetos apontam para os sites publicados", proc: "Ler os links 'Abrir o site' dos casos", esperado: "Trio Vilela, Tio Pet, Studio Monique Marques e Make Express com endereços oficiais e nova aba" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
   const links = await page.$$eval("#projetos a.case__link", (as) => as.map((a) => `${a.getAttribute("href")} ${a.target}`));
   r(links.join(" | "));
-  expect(links).toEqual(["https://trio-vilela.vercel.app/ _blank", "https://tio-pet.vercel.app/ _blank", "https://www.estudiomoniquemarques.com.br/ _blank"]);
+  expect(links).toEqual(["https://trio-vilela.vercel.app/ _blank", "https://tio-pet.vercel.app/ _blank", "https://www.estudiomoniquemarques.com.br/ _blank", "https://make-express.vercel.app/ _blank"]);
 });
 
 // 3. Formulário de orçamento do catálogo

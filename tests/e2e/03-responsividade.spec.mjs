@@ -16,21 +16,24 @@ for (const pg of PAGINAS) for (const vp of VIEWPORTS) {
 }
 
 // B. Nenhum conteúdo cortado nas laterais, da primeira à última tela (9 × 2)
+async function nadaCortado(page, pg, vp, r) {
+  await abrir(page, pg.path, vp);
+  const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+  const cortados = new Set();
+  let telas = 0;
+  for (let y = 0; y < altura; y += Math.round(vp.height * 0.9)) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(140);
+    // .flow--shot: a tela do MDN Flow sangra pela borda de propósito ("o palco corta o que sobra", css/scenes/flow.css)
+    for (const item of await conteudoCortado(page, { soNaTela: true, permitidos: [".flow--shot"] })) cortados.add(item);
+    telas++;
+  }
+  r(`${telas} telas verificadas (altura ${altura}px); cortados: ${[...cortados].slice(0, 6).join(" | ") || "nenhum"}`);
+  expect([...cortados]).toEqual([]);
+}
 for (const pg of PAGINAS) for (const vp of VIEWPORTS) {
   caso(proximo(), { cat, descricao: `${pg.nome} em ${vp.nome}: nenhum texto, imagem ou botão passa das bordas da tela`, proc: `Percorrer ${pg.path} de cima a baixo, uma tela por vez, procurando elementos com conteúdo além das bordas da tela (inclusive o que um overflow: hidden esconderia; exceto carrossel com rolagem própria, faixa animada de logos, trilho horizontal movido pela rolagem e a tela do MDN Flow, que sangra pela borda de propósito)`, esperado: "Nenhum elemento cortado em nenhuma posição da rolagem" }, async ({ page, r }) => {
-    await abrir(page, pg.path, vp);
-    const altura = await page.evaluate(() => document.documentElement.scrollHeight);
-    const cortados = new Set();
-    let telas = 0;
-    for (let y = 0; y < altura; y += Math.round(vp.height * 0.9)) {
-      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-      await page.waitForTimeout(140);
-      // .flow--shot: a tela do MDN Flow sangra pela borda de propósito ("o palco corta o que sobra", css/scenes/flow.css)
-      for (const item of await conteudoCortado(page, { soNaTela: true, permitidos: [".flow--shot"] })) cortados.add(item);
-      telas++;
-    }
-    r(`${telas} telas verificadas (altura ${altura}px); cortados: ${[...cortados].slice(0, 6).join(" | ") || "nenhum"}`);
-    expect([...cortados]).toEqual([]);
+    await nadaCortado(page, pg, vp, r);
   });
 }
 
@@ -116,5 +119,12 @@ for (const [id, pg, minimo] of [["RESP-061", PAGINAS[0], 12], ["RESP-062", PAGIN
     });
     r(`menor fonte ${res.menor}px; abaixo de 14px: ${res.pequenos.slice(0, 8).join(", ") || "nenhum"}`);
     expect(res.menor).toBeGreaterThanOrEqual(minimo);
+  });
+}
+
+// Celular de 320 px: aparelho pequeno ou com o zoom do sistema ligado
+for (const [id, pg] of [["RESP-063", PAGINAS[0]], ["RESP-064", PAGINAS[1]]]) {
+  caso(id, { cat, descricao: `${pg.nome} em 320×568: nenhum texto, imagem ou botão passa das bordas da tela`, proc: `Percorrer ${pg.path} de cima a baixo em 320×568, uma tela por vez, procurando conteúdo além das bordas`, esperado: "Nenhum elemento de conteúdo com mais de 1px fora da tela" }, async ({ page, r }) => {
+    await nadaCortado(page, pg, { width: 320, height: 568 }, r);
   });
 }

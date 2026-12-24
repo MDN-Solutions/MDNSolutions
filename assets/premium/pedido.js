@@ -1,0 +1,238 @@
+/*
+ * Pedido: a pessoa marca as soluções que quer e o texto do orçamento se monta sozinho (página inicial e catálogo).
+ *
+ *  - [data-solucao="id"]    item que pode entrar no pedido (aceita mais de um id, separados por espaço)
+ *  - [data-guia]            "Qual é o seu negócio?": marca uma sugestão de partida, que a pessoa ajusta
+ *  - [data-bandeja]         a folha do pedido, com o que foi marcado e o botão que leva ao WhatsApp
+ * O HTML já traz os dois, com a altura final: quando este arquivo chega, nada muda de lugar na página.
+ * A seleção vale para as duas páginas na mesma aba (sessionStorage) e guarda só os ids das soluções e do tipo de
+ * negócio: nenhum dado pessoal. Sem nada marcado, nada é guardado. Sem JavaScript ficam a lista e os links de antes.
+ * Quem precisa saber da seleção escuta "mdn:pedido" no document (o formulário do catálogo faz isso).
+ */
+const CHAVE = "mdn-pedido";
+const NUMERO = "5581998576040";
+const parado = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+export const SOLUCOES = {
+  landing: "Landing page", site: "Site profissional", catalogo: "Catálogo ou cardápio digital", dominio: "Domínio e publicação",
+  sistema: "Sistema personalizado", cadastro: "Plataforma de cadastro", painel: "Painel administrativo", agenda: "Agendamento", flow: "MDN Flow",
+  whatsapp: "Integração com WhatsApp", instagram: "Integração com Instagram", formulario: "Formulário de contato", links: "Links personalizados",
+  qr: "QR Code", nfc: "Placa NFC",
+};
+
+// Ponto de partida por tipo de negócio (os botões [data-negocio] estão no HTML). "projeto" é um trabalho real da MDN no
+// mesmo ramo (id do cartão), quando existe.
+export const NEGOCIOS = {
+  salao: { itens: ["landing", "agenda", "whatsapp", "instagram", "nfc"], projeto: "studio-monique-marques" },
+  loja: { itens: ["catalogo", "whatsapp", "instagram", "qr", "flow"], projeto: "make-express" },
+  comida: { itens: ["catalogo", "qr", "whatsapp", "instagram", "flow"] },
+  pet: { itens: ["site", "agenda", "whatsapp", "instagram", "flow"], projeto: "tio-pet" },
+  eventos: { itens: ["site", "links", "formulario", "whatsapp", "instagram"], projeto: "trio-vilela" },
+  saude: { itens: ["site", "agenda", "formulario", "cadastro"] },
+  servicos: { itens: ["landing", "formulario", "whatsapp", "instagram", "flow"] },
+};
+
+/* ---------- Seleção ---------- */
+const itens = new Set();
+let negocio = "";
+
+(function ler() {
+  try {
+    const salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
+    if (!salvo) return;
+    (salvo.itens || []).forEach((id) => { if (SOLUCOES[id]) itens.add(id); });
+    if (NEGOCIOS[salvo.negocio]) negocio = salvo.negocio;
+  } catch (e) { /* sem armazenamento: a seleção vale só para esta página */ }
+})();
+
+function guardar() {
+  try {
+    if (itens.size || negocio) sessionStorage.setItem(CHAVE, JSON.stringify({ itens: [...itens], negocio }));
+    else sessionStorage.removeItem(CHAVE);
+  } catch (e) { /* idem */ }
+}
+
+/* ---------- Itens da página ---------- */
+const alvos = [...document.querySelectorAll("[data-solucao]")].map((el) => ({
+  el, ids: el.dataset.solucao.split(" "), nome: el.dataset.nome || SOLUCOES[el.dataset.solucao.split(" ")[0]], botao: null,
+}));
+const marcado = (alvo) => alvo.ids.every((id) => itens.has(id));
+
+// o que entra na folha e na mensagem: os itens desta página, na ordem dela, e o que veio da outra página
+export function linhas() {
+  const cobertos = new Set();
+  const lista = alvos.filter(marcado).map((a) => { a.ids.forEach((id) => cobertos.add(id)); return { ids: a.ids, nome: a.nome }; });
+  itens.forEach((id) => { if (!cobertos.has(id)) lista.push({ ids: [id], nome: SOLUCOES[id] }); });
+  return lista;
+}
+export const nomeNegocio = () => { const b = negocio && document.querySelector(`[data-negocio="${negocio}"]`); return b ? b.textContent.trim() : ""; };
+
+export function mensagem() {
+  const partes = ["Olá! Vim pelo site da MDN Solutions e quero um orçamento.", ""];
+  if (negocio) partes.push(`Meu negócio: ${nomeNegocio().toLowerCase()}`);
+  partes.push("O que eu preciso:", ...linhas().map((l) => `- ${l.nome}`));
+  return partes.join("\n");
+}
+
+function mudar(ids, entrar, de) {
+  ids.forEach((id) => (entrar ? itens.add(id) : itens.delete(id)));
+  if (!itens.size) negocio = "";
+  atualizar(de);
+}
+
+/* ---------- Tela ---------- */
+const SINAL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="mais__v" d="M12 5v14"/><path class="mais__h" d="M5 12h14"/><path class="mais__ok" pathLength="1" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+const ZAP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>';
+
+function prepararItens() {
+  alvos.forEach((alvo) => {
+    const linha = alvo.el.matches("[data-solucao-ao-lado]"); // a linha já é um link: o botão entra ao lado dela
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = linha ? "mais mais--lado" : "pick";
+    if (linha) {
+      b.innerHTML = `<i class="mais__sinal" aria-hidden="true">${SINAL}</i><span class="mais__nome">Incluir ${alvo.nome} no pedido</span>`;
+      alvo.el.appendChild(b);
+    } else {
+      while (alvo.el.firstChild) b.appendChild(alvo.el.firstChild);
+      b.insertAdjacentHTML("beforeend", `<i class="mais__sinal" aria-hidden="true">${SINAL}</i>`);
+      alvo.el.appendChild(b);
+    }
+    b.addEventListener("click", () => mudar(alvo.ids, !marcado(alvo), alvo.el));
+    alvo.botao = b;
+  });
+}
+
+const guia = document.querySelector("[data-guia]");
+const bandeja = document.querySelector("[data-bandeja]");
+let ui = {};
+
+function prepararGuia() {
+  if (!guia) return;
+  ui.opcoes = [...guia.querySelectorAll("[data-negocio]")];
+  ui.dica = guia.querySelector(".guia__dica");
+  guia.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-negocio]");
+    if (!b) return;
+    const novo = b.dataset.negocio, antes = negocio;
+    if (antes) NEGOCIOS[antes].itens.forEach((id) => itens.delete(id)); // troca a sugestão, sem mexer no que a pessoa marcou à parte
+    if (novo === antes) { negocio = ""; atualizar(); return; }
+    negocio = novo;
+    NEGOCIOS[novo].itens.forEach((id) => itens.add(id));
+    atualizar(b);
+  });
+}
+
+function prepararBandeja() {
+  if (!bandeja) return;
+  const destino = bandeja.dataset.bandeja; // vazio: vai direto ao WhatsApp; "#id": leva ao formulário da página
+  bandeja.insertAdjacentHTML("beforeend", `<ul class="bandeja__lista" aria-label="Soluções no pedido"></ul>
+    <div class="bandeja__acoes"><button type="button" class="bandeja__limpar">Limpar</button>
+      ${destino ? `<a class="${bandeja.dataset.botao}" href="${destino}">Revisar pedido</a>` : `<a class="${bandeja.dataset.botao}" target="_blank" rel="noopener noreferrer">${ZAP}<span>Pedir orçamento</span><span class="visually-hidden sr-only"> pelo WhatsApp (abre em nova aba)</span></a>`}</div>
+    <p class="visually-hidden sr-only" role="status"></p>`);
+  const $ = (s) => bandeja.querySelector(s);
+  Object.assign(ui, { n: $(".bandeja__n"), lista: $(".bandeja__lista"), enviar: $(".bandeja__acoes a"), aviso: $("[role='status']"), destino });
+  $(".bandeja__limpar").addEventListener("click", () => {
+    itens.clear(); negocio = "";
+    atualizar();
+    if (alvos[0]) alvos[0].botao.focus({ preventScroll: true });
+  });
+  ui.lista.addEventListener("click", (e) => { const b = e.target.closest("[data-tirar]"); if (b) mudar(b.dataset.tirar.split(" "), false); });
+  // com a folha à vista, os botões flutuantes da página saem do caminho dela (CSS)
+  if ("IntersectionObserver" in window) new IntersectionObserver((r) => { ui.vista = r[r.length - 1].isIntersecting; vistaBandeja(); }).observe(bandeja);
+}
+const vistaBandeja = () => document.body.toggleAttribute("data-bandeja-a-vista", !!ui.vista && itens.size > 0);
+
+let flip = null; // GSAP Flip: baixado quando a primeira solução é marcada
+const carregarFlip = () => {
+  if (flip || parado.matches || !window.gsap) return flip || Promise.resolve(null);
+  flip = new Promise((ok) => {
+    const s = document.createElement("script");
+    s.src = "/assets/vendor/Flip.min.js";
+    s.onload = () => { window.gsap.registerPlugin(window.Flip); ok(window.Flip); };
+    s.onerror = () => ok(null);
+    document.head.appendChild(s);
+  });
+  return flip;
+};
+
+function desenharLista() {
+  const lista = linhas(), atuais = new Map([...ui.lista.children].map((li) => [li.dataset.ids, li]));
+  const novos = [];
+  lista.forEach((l) => {
+    const chave = l.ids.join(" ");
+    let li = atuais.get(chave);
+    if (!li) {
+      li = document.createElement("li");
+      li.className = "bandeja__item";
+      li.dataset.ids = chave;
+      li.innerHTML = `<span></span><button type="button" data-tirar="${chave}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+      li.firstChild.textContent = l.nome;
+      li.lastChild.setAttribute("aria-label", `Tirar ${l.nome} do pedido`);
+      novos.push(li);
+    }
+    atuais.delete(chave);
+    ui.lista.appendChild(li);
+  });
+  atuais.forEach((li) => li.remove());
+  return novos;
+}
+
+function atualizar(de) {
+  guardar();
+  const total = linhas().length;
+  alvos.forEach((a) => { const on = marcado(a); a.botao.setAttribute("aria-pressed", String(on)); a.el.classList.toggle("is-on", on); });
+  if (guia) {
+    const n = NEGOCIOS[negocio];
+    ui.opcoes.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.negocio === negocio)));
+    ui.dica.textContent = n ? "Marcamos um ponto de partida. Tire ou inclua o que quiser." : "";
+    const cartao = n && n.projeto && document.querySelector(`[data-project]#${n.projeto}, [data-project][data-id="${n.projeto}"]`);
+    if (cartao) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "guia__projeto";
+      b.textContent = `Ver um projeto do ramo: ${cartao.querySelector("h3").textContent.replace(/\s+/g, " ").trim()}`;
+      b.addEventListener("click", () => cartao.querySelector("[data-visor]").click()); // o mesmo caminho do botão do cartão
+      ui.dica.append(" ", b);
+    }
+  }
+  if (bandeja) {
+    const antes = new Map(alvos.filter((a) => a.el === de).map((a) => [a.ids.join(" "), a.el.querySelector("strong, .svc__name").getBoundingClientRect()]));
+    const novos = desenharLista();
+    bandeja.classList.toggle("is-on", total > 0);
+    ui.n.textContent = total || "";
+    ui.aviso.textContent = total ? `${total} ${total === 1 ? "solução" : "soluções"} no pedido` : "Pedido vazio";
+    if (!ui.destino) { if (total) ui.enviar.href = `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensagem())}`; else ui.enviar.removeAttribute("href"); }
+    vistaBandeja();
+    if (novos.length) voar(novos, antes);
+  }
+  document.dispatchEvent(new CustomEvent("mdn:pedido", { detail: { linhas: linhas(), negocio: nomeNegocio() } }));
+}
+
+// a etiqueta sai do nome que a pessoa tocou e pousa na folha
+async function voar(novos, antes) {
+  const Flip = await carregarFlip();
+  if (!Flip) return;
+  novos.forEach((li, i) => {
+    const de = antes.get(li.dataset.ids);
+    if (!li.isConnected) return;
+    if (!de) { window.gsap.from(li, { scale: 0.7, opacity: 0, duration: 0.45, delay: i * 0.05, ease: "back.out(1.7)", clearProps: "all" }); return; }
+    const sombra = document.createElement("span");
+    sombra.className = "bandeja__voo";
+    sombra.textContent = li.firstChild.textContent;
+    Object.assign(sombra.style, { left: `${de.left}px`, top: `${de.top}px` });
+    document.body.appendChild(sombra);
+    li.style.opacity = "0";
+    Flip.fit(sombra, li, { duration: 0.62, ease: "power3.inOut", scale: true, onComplete() { sombra.remove(); li.style.opacity = ""; window.gsap.fromTo(li, { scale: 1.08 }, { scale: 1, duration: 0.4, ease: "back.out(2.5)", clearProps: "transform" }); } });
+  });
+}
+
+let pronto = false;
+export function iniciar() {
+  if (pronto || !alvos.length) return;
+  pronto = true;
+  prepararItens();
+  prepararGuia();
+  prepararBandeja();
+  atualizar();
+}

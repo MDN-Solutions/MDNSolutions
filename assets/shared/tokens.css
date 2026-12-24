@@ -36,7 +36,7 @@
 /* Fallbacks com métricas ajustadas: o texto não "pula" quando a fonte chega */
 @font-face {
   font-family: "Bricolage Fallback";
-  src: local(Arial), local(ArialMT);
+  src: local(Arial), local(ArialMT), local("Liberation Sans"), local(LiberationSans); /* a Liberation (Linux) tem as medidas da Arial */
   size-adjust: 104.75%;
   ascent-override: 88.79%;
   descent-override: 25.78%;

@@ -22,6 +22,7 @@
 
   let cells = []; // [elemento, propriedade] que este arquivo escreveu, para limpar
   let layers = []; // <i> criados aqui
+  let flags = []; // [elemento, classe] ligadas por este arquivo
   let measures = [];
 
   // devolve um escritor que só toca no estilo quando o texto muda
@@ -38,6 +39,12 @@
     parent.insertBefore(el, first ? parent.firstChild : null);
     layers.push(el);
     return el;
+  }
+  // classe ligada e desligada só quando muda; some na limpeza
+  function flag(el, name) {
+    let last = false;
+    flags.push([el, name]);
+    return (on) => { if (on !== last) { last = on; el.classList.toggle(name, on); } };
   }
   const css = (el, name, fallback) => getComputedStyle(el).getPropertyValue(name).trim() || fallback;
   const violet = (el) => { const c = css(el, "--c-violet", "139 108 255"); return (a) => `rgb(${c} / ${n(a, 2)})`; };
@@ -77,7 +84,7 @@
         const num = layer(el, "case__num");
         num.textContent = String(i + 1).padStart(2, "0");
         const p = {
-          i, o: 0, land: 1, color: violet(media),
+          el, i, o: 0, land: 1, color: violet(media), focus: flag(el, "is-focus"),
           opacity: cell(el, "opacity"), transform: cell(el, "transform"),
           num: cell(num, "translate"),
           border: cell(media, "borderColor"), shadow: cell(media, "boxShadow"), media: cell(media, "transform"),
@@ -97,6 +104,14 @@
         };
         return p;
       });
+      // uma luz por projeto, na cor do site dele
+      const glow = layer(sheet, "projects__glow", "div", true);
+      const lights = panels.map((p) => {
+        const light = document.createElement("i");
+        light.style.setProperty("--p", p.el.style.getPropertyValue("--p"));
+        glow.appendChild(light);
+        return cell(light, "opacity");
+      });
       const names = $$(s.el, ".rail-nav__name").map((el) => cell(el, "opacity"));
       const line = cell($(s.el, ".rail-nav__line i"), "scale");
       let stepPx = 0;
@@ -110,7 +125,7 @@
         sheetOpacity(n(1 - x * 0.55, 3));
         slide(`${n(-st * stepPx, 2)}px 0`);
         for (const p of panels) {
-          const o = p.i - st, oa = clamp(Math.abs(o));
+          const o = clamp(p.i - st, -1.6, 1.6), oa = clamp(Math.abs(o)); // longe da tela o painel fica parado: nada a escrever
           p.o = o;
           if (p.i === 0) p.land = ease(clamp(core.landing + q / 0.07));
           p.opacity(n(1 - oa * 0.7, 3));
@@ -121,9 +136,11 @@
           p.media(`translate3d(${n(o * 7, 3)}cqw, 0, 0)`);
           p.body(`${n(o * -3, 3)}cqw 0`);
           p.tilted();
+          p.focus(oa < 0.3 && p.land > 0.98);
+          lights[p.i](n(1 - oa, 3));
         }
         names.forEach((w, i) => w(n(0.6 + clamp(1 - Math.abs(st - i)) * 0.4, 3)));
-        line(`${n(st / 2)} 1`);
+        line(`${n(st / Math.max(1, panels.length - 1))} 1`);
       };
     },
 
@@ -164,7 +181,7 @@
     services(s, mode) {
       if (mode !== "pin") return null;
       const sheet = $(s.el, ".services__sheet");
-      const radius = cell(sheet, "borderRadius"), shadow = cell(sheet, "boxShadow"), lay = cell(sheet, "transform"), scale = cell(sheet, "scale");
+      const radius = cell(sheet, "borderRadius"), shadow = cell(sheet, "boxShadow"), lay = cell(sheet, "transform");
       const light = sheetLight(s.el);
       const items = $$(s.el, ".service").map((el) => service(el, 0.75));
       const deck = $(s.el, ".deck");
@@ -176,12 +193,12 @@
         tags: $$(el, ".deck__tag").map((tag) => ({ opacity: cell(tag, "opacity"), translate: cell(tag, "translate") })),
       }));
       tilted();
-      return ({ e, x, st }) => {
-        const top = n((1 - e) * 2.25, 2), foot = n(x * 2.25, 2);
-        radius(`${top}rem ${top}rem ${foot}rem ${foot}rem`);
+      // na saída nada muda: a seção seguinte continua o mesmo papel, sem emenda
+      return ({ e, st }) => {
+        const top = n((1 - e) * 2.25, 2);
+        radius(`${top}rem ${top}rem 0 0`);
         shadow(`0 -2.5rem 6rem -2rem rgb(0 0 0 / ${n(0.6 * (1 - e), 2)})`);
         lay(`rotateX(${n((1 - e) * 14, 3)}deg)`);
-        scale(n(1 - x * 0.06));
         light(e);
         items.forEach((write, i) => write(1 - clamp(Math.abs(i - st))));
         sheets.forEach((l, i) => {
@@ -221,6 +238,8 @@
       const track = $(s.el, ".process-track");
       let size = 0;
       measures.push(() => { size = pin ? track.clientWidth : track.clientHeight; });
+      // s.onStep (js/motion/process-art.js): a linha chegou à etapa, ou voltou antes dela
+      s.lit = [false, false, false];
       const steps = $$(s.el, ".process__step").map((el) => {
         const number = $(el, ".process__number"), title = $(el, ".process__title"), text = $(el, ".process__text");
         return {
@@ -238,6 +257,7 @@
         marker(pin ? `calc(${n(line * size, 1)}px - 50%) -50%` : `-50% calc(${n(line * (size - 16), 1)}px - 50%)`);
         steps.forEach((p, i) => {
           const o = clamp((line - i / 3 + 0.02) * 9);
+          if (o > 0.4 !== s.lit[i]) { s.lit[i] = !s.lit[i]; if (s.onStep) s.onStep(i, s.lit[i]); }
           p.node(n(o, 3));
           p.numberO(n(0.3 + o * 0.7, 3));
           p.numberS(n(0.88 + o * 0.12));
@@ -432,6 +452,7 @@
     shines.splice(0).flat().forEach((el) => { el.style.removeProperty("--gx"); el.style.removeProperty("--gy"); });
     cells.splice(0).forEach(([el, prop]) => { el.style[prop] = ""; });
     layers.splice(0).forEach((el) => el.remove());
+    flags.splice(0).forEach(([el, name]) => el.classList.remove(name));
     measures = [];
     core.list.forEach((s) => { s.update = null; s.panels = null; });
   }

@@ -269,9 +269,12 @@
   margin-top: auto;
 }
 
-/* ---------- Link para o catálogo ---------- */
+/* ---------- Links para o catálogo ---------- */
 
 .solutions__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
   margin-top: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
 }
 

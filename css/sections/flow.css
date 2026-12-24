@@ -63,6 +63,25 @@
   transition: translate var(--dur) var(--ease-out);
 }
 
+.product__try {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: var(--tap);
+  margin-top: 0.5rem;
+  color: var(--c-white);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--c-violet) / 0.7);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+.product__try:hover {
+  text-decoration-color: currentColor;
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .product__cta:hover .icon {
     translate: 2px -2px;

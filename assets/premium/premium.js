@@ -6,13 +6,48 @@
  *     rolagem automática (window.MDNLenis).
  *  2. Âncoras suaves que atualizam o endereço; o link "Pular para o conteúdo" continua nativo.
  *  3. Cortina na ida e volta entre a página inicial e o catálogo (a volta é CSS: classe curtain-in no <head>).
- *  4. Cursor que segue o mouse e botões magnéticos (só mouse).
+ *  4. Cursor que segue o mouse e botões magnéticos (só mouse). O rótulo vem do HTML: data-cursor="Explorar" no que abre algo.
  *  5. Títulos revelados linha a linha ao entrar na tela.
  * O hero 3D da página inicial fica em js/motion/hero.js.
- * Com "reduzir movimento" nada disso roda e o site fica como antes.
+ * Com "reduzir movimento" nada disso roda e o site fica como antes (só a conferência da chegada por âncora continua).
  */
 (function () {
   "use strict";
+
+  // Chegada por um endereço com âncora (/#contato): se uma fonte ou imagem muda a altura de algo com a página já a caminho,
+  // o navegador para no lugar antigo. No fim do caminho confere e acerta, desde que a pessoa ainda não tenha mexido.
+  (function conferirChegada() {
+    const visita = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    let alvo = null;
+    try { alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) { /* endereço malformado */ }
+    // os projetos do trilho têm posição própria (js/motion/core.js); recarregar e voltar mantêm a rolagem que a pessoa deixou
+    if (!alvo || alvo.hasAttribute("data-rail-panel") || (visita && visita.type !== "navigate")) return;
+    const gestos = ["wheel", "touchstart", "keydown", "pointerdown"];
+    let espera = 0, quadro = 0;
+    // só com a página parada de verdade (quatro quadros no mesmo lugar): acertar no meio do caminho somaria os dois movimentos
+    const parou = (y, n) => { quadro = window.requestAnimationFrame(() => { if (window.scrollY !== y) adiar(); else if (n) parou(y, n - 1); else conferir(); }); };
+    const adiar = () => {
+      window.clearTimeout(espera);
+      window.cancelAnimationFrame(quadro);
+      espera = window.setTimeout(() => parou(window.scrollY, 4), 220);
+    };
+    const largar = () => {
+      window.clearTimeout(espera);
+      window.cancelAnimationFrame(quadro);
+      window.removeEventListener("scroll", adiar);
+      window.removeEventListener("load", adiar);
+      gestos.forEach((g) => window.removeEventListener(g, largar, true));
+    };
+    function conferir() {
+      largar();
+      const antes = window.scrollY;
+      alvo.scrollIntoView({ behavior: "instant", block: "start" });
+      if (Math.abs(window.scrollY - antes) < 3) window.scrollTo({ top: antes, behavior: "instant" });
+    }
+    gestos.forEach((g) => window.addEventListener(g, largar, { passive: true, capture: true }));
+    window.addEventListener("scroll", adiar, { passive: true });
+    window.addEventListener("load", adiar);
+  })();
 
   const root = document.documentElement;
   const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -26,7 +61,11 @@
   const nucleo = window.MDNMotion && window.MDNMotion.core;
   let lenis = null;
   if (window.Lenis && (!nucleo || mouse)) {
-    lenis = new window.Lenis({ autoRaf: !nucleo, lerp: 0.12, wheelMultiplier: 1 });
+    lenis = new window.Lenis({
+      autoRaf: !nucleo, lerp: 0.12, wheelMultiplier: 1,
+      // caixa de texto cheia e tudo o que tem rolagem própria: a roda rola o que está embaixo do ponteiro, não a página
+      prevent: (no) => no.matches("textarea") ? no.scrollHeight > no.clientHeight + 1 : no.matches("[data-rolagem-propria], dialog")
+    });
     window.MDNLenis = lenis;
     if (nucleo) {
       let andando = false;
@@ -35,7 +74,10 @@
         lenis.raf(agora);
         andando = lenis.isScrolling === "smooth";
         return andando;
-      }, () => { lenis.destroy(); lenis = null; window.MDNLenis = null; });
+      }, () => { lenis.destroy(); lenis = null; window.MDNLenis = null; }, (topo) => {
+        lenis.scrollTo(topo, { duration: Math.min(1.8, 0.85 + Math.abs(topo - window.scrollY) / window.innerHeight * 0.22), force: true });
+        nucleo.request();
+      });
       lenis.on("virtual-scroll", nucleo.request);
     }
   }
@@ -50,11 +92,19 @@
     if (!alvo) return;
     event.preventDefault();
     // o destino é o mesmo da âncora nativa (respeita scroll-padding, scroll-margin e as cenas presas)
-    const antes = window.scrollY;
-    if (id) alvo.scrollIntoView({ behavior: "instant", block: "start" });
-    const topo = id ? window.scrollY : 0;
-    window.scrollTo({ top: antes, behavior: "instant" });
-    lenis.scrollTo(topo, { duration: 1.15, force: true });
+    const medir = () => {
+      const antes = window.scrollY;
+      if (id) alvo.scrollIntoView({ behavior: "instant", block: "start" });
+      const topo = id ? window.scrollY : 0;
+      window.scrollTo({ top: antes, behavior: "instant" });
+      return topo;
+    };
+    const topo = medir();
+    lenis.scrollTo(topo, {
+      duration: 1.15, force: true,
+      // se algo mudou de altura no caminho (imagem, aviso), termina no lugar certo
+      onComplete: () => { const agora = medir(); if (Math.abs(agora - topo) > 4 && Math.abs(window.scrollY - topo) < 4) lenis.scrollTo(agora, { duration: 0.45, force: true }); }
+    });
     if (nucleo) nucleo.request();
     if (location.hash !== "#" + id) history.pushState(null, "", id ? "#" + id : location.pathname);
   });
@@ -91,20 +141,35 @@
     const rotulo = cursor.firstChild;
     const irX = gsap.quickTo(cursor, "x", { duration: 0.45, ease: "power3" });
     const irY = gsap.quickTo(cursor, "y", { duration: 0.45, ease: "power3" });
-    const verProjeto = ".case__link, .case__media, .project a[target='_blank'], .project__media";
-    window.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      cursor.classList.add("is-on");
-      irX(e.clientX); irY(e.clientY);
-      const sobre = e.target.closest ? e.target : null;
-      const ver = sobre && sobre.closest(verProjeto);
+    let x = -1, y = -1, visto = 0, depois = 0;
+    // rótulo só onde o clique abre alguma coisa (data-cursor); nos outros links e botões, só o anel maior
+    const avaliar = (alvo) => {
+      const sobre = alvo && alvo.closest ? alvo : null;
+      const ver = sobre && sobre.closest("[data-cursor]");
       cursor.classList.toggle("is-view", !!ver);
       cursor.classList.toggle("is-link", !ver && !!(sobre && sobre.closest("a, button, select, summary, label")));
-      if (ver) rotulo.textContent = "Abrir";
+      if (ver) rotulo.textContent = ver.getAttribute("data-cursor");
+    };
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (x < 0) gsap.set(cursor, { x: e.clientX, y: e.clientY }); // a primeira vez nasce no ponteiro, sem atravessar a tela
+      x = e.clientX; y = e.clientY;
+      cursor.classList.add("is-on");
+      irX(x); irY(y);
+      avaliar(e.target);
     }, { passive: true });
+    // a página anda embaixo do mouse parado: sem conferir de novo, o rótulo ficava preso em cima de outro conteúdo.
+    // Durante a rolagem só confere se há rótulo para tirar (perguntar o que está sob o ponteiro obriga a medir a página).
+    const reavaliar = () => { visto = performance.now(); if (x >= 0) avaliar(document.elementFromPoint(x, y)); };
+    window.addEventListener("scroll", () => {
+      window.clearTimeout(depois);
+      depois = window.setTimeout(reavaliar, 140);
+      if (cursor.classList.contains("is-view") && performance.now() - visto > 140) reavaliar();
+    }, { passive: true });
+    document.addEventListener("mdn:modal", () => window.setTimeout(reavaliar, 60));
     document.addEventListener("pointerdown", () => cursor.classList.add("is-down"));
     document.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
-    document.documentElement.addEventListener("pointerleave", () => cursor.classList.remove("is-on"));
+    document.documentElement.addEventListener("pointerleave", () => { x = -1; cursor.classList.remove("is-on"); });
 
     document.querySelectorAll(".button--primary, .button--secondary, .button--ghost, .header__cta, .site-nav__cta").forEach((botao) => {
       if (botao.closest(".header__panel, .site-nav")) { if (!botao.matches(".header__cta, .site-nav__cta")) return; }

@@ -35,6 +35,11 @@
   opacity: 1;
 }
 
+/* sem JavaScript ninguém marca a rolagem: o fundo fica sempre, para o menu não sumir sobre as seções claras */
+@media (scripting: none) {
+  .header::before { opacity: 1; }
+}
+
 .header__bar {
   display: flex;
   align-items: center;

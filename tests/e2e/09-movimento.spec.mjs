@@ -7,12 +7,17 @@ const DESKTOP = { width: 1440, height: 900 };
 const semRede = { proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localhost" } };
 const comWebGL = async () => chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}), ...(process.env.PROD_URL ? {} : semRede), args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
-caso("MOT-001", { cat, descricao: "Bibliotecas de animação servidas pelo próprio site", proc: "Abrir as duas páginas e listar de onde vêm GSAP, SplitText, Lenis e o script de movimento", esperado: "Todos do próprio domínio, com status 200, e nenhuma CDN externa" }, async ({ page, externas, r }) => {
+caso("MOT-001", { cat, descricao: "Bibliotecas de animação servidas pelo próprio site", proc: "Abrir as duas páginas, passar por elas até o fim e listar de onde vêm GSAP, SplitText, DrawSVG, Lenis e os módulos de movimento", esperado: "Todos do próprio domínio, com status 200, e nenhuma CDN externa" }, async ({ page, externas, r }) => {
   const vistos = [];
-  page.on("response", (res) => { if (/gsap|SplitText|lenis|premium/.test(res.url())) vistos.push(`${new URL(res.url()).pathname} ${res.status()}`); });
-  for (const rota of [HOME, CATALOGO]) await abrir(page, rota, DESKTOP);
+  page.on("response", (res) => { if (/assets\/(vendor|premium)|js\/motion/.test(res.url())) vistos.push(`${new URL(res.url()).pathname} ${res.status()}`); });
+  for (const rota of [HOME, CATALOGO]) {
+    await abrir(page, rota, DESKTOP);
+    const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < altura; y += 700) { await page.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y); await page.waitForTimeout(60); }
+    await page.waitForLoadState("networkidle");
+  }
   r(`${[...new Set(vistos)].join(", ")}; externas: ${externas.length}`);
-  expect(new Set(vistos.map((v) => v.split(" ")[0])).size).toBe(5);
+  for (const lib of ["gsap", "SplitText", "DrawSVGPlugin", "lenis"]) expect(vistos.some((v) => v.startsWith(`/assets/vendor/${lib}.min.js`)), lib).toBe(true);
   expect(vistos.every((v) => v.endsWith(" 200"))).toBe(true);
   expect(externas).toEqual([]);
 });
@@ -35,16 +40,18 @@ caso("MOT-003", { cat, descricao: "Com 'reduzir movimento' o site volta ao compo
   for (const x of res) expect([x.lenis, x.cursor, x.linhas, x.cortina, x.faixa, x.hero3d]).toEqual([false, false, 0, "none", "none", false]);
 });
 
-caso("MOT-004", { cat, descricao: "Cursor segue o mouse, cresce em links e mostra 'Abrir' nos projetos", proc: "Mover o mouse sobre texto, sobre um link do menu e sobre o link de um projeto do catálogo", esperado: "Cursor visível; classe is-link no menu; is-view com rótulo 'Abrir' no projeto" }, async ({ page, r }) => {
+caso("MOT-004", { cat, descricao: "Cursor segue o mouse, cresce em links e mostra 'Explorar' na captura dos projetos", proc: "Mover o mouse sobre texto, sobre um link do menu e sobre a captura de um projeto do catálogo", esperado: "Cursor visível; classe is-link no menu; is-view com rótulo 'Explorar' na captura, que abre o visor no clique" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP);
   await page.mouse.move(700, 500); await page.waitForTimeout(200);
   const ligado = await page.evaluate(() => document.querySelector(".cursor")?.classList.contains("is-on"));
   await page.locator("#menu-principal .site-nav__link").first().hover(); await page.waitForTimeout(200);
   const link = await page.evaluate(() => document.querySelector(".cursor").className);
-  await page.locator(".project a[target='_blank']").first().scrollIntoViewIfNeeded(); await page.locator(".project a[target='_blank']").first().hover(); await page.waitForTimeout(200);
+  await page.locator(".project__open").first().scrollIntoViewIfNeeded(); await page.locator(".project__open").first().hover(); await page.waitForTimeout(300);
   const ver = await page.evaluate(() => [document.querySelector(".cursor").className, document.querySelector(".cursor__label").textContent]);
   r(`visível ${ligado}; sobre o menu: ${link}; sobre o projeto: ${ver.join(" / ")}`);
-  expect(ligado).toBe(true); expect(link).toContain("is-link"); expect(ver[0]).toContain("is-view"); expect(ver[1]).toBe("Abrir");
+  expect(ligado).toBe(true); expect(link).toContain("is-link"); expect(ver[0]).toContain("is-view"); expect(ver[1]).toBe("Explorar");
+  await page.locator(".project__open").first().click();
+  await expect(page.locator("dialog.visor")).toBeVisible();
 });
 
 caso("MOT-005", { cat, descricao: "Em telas de toque não há cursor nem botões magnéticos", pre: "Contexto com toque (isMobile, hasTouch), 390×844.", proc: "Abrir as duas páginas em modo celular com toque", esperado: "Nenhum .cursor e nenhum [data-magnetic]" }, async ({ browser, r }) => {

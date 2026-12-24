@@ -61,11 +61,11 @@ async function projetos(page) {
   return { home, cat };
 }
 
-caso("CONT-007", { cat: catC, descricao: "Projetos: endereços iguais na página inicial e no catálogo", proc: "Comparar os links de Trio Vilela, Tio Pet e Studio Monique Marques nas duas páginas", esperado: "Mesmo endereço para cada projeto nas duas páginas" }, async ({ page, r }) => {
+caso("CONT-007", { cat: catC, descricao: "Projetos: endereços iguais na página inicial e no catálogo", proc: "Comparar os links de Trio Vilela, Tio Pet, Studio Monique Marques e Make Express nas duas páginas", esperado: "Mesmo endereço para cada projeto nas duas páginas" }, async ({ page, r }) => {
   const { home, cat } = await projetos(page);
   const pares = home.map((h) => ({ nome: h.nome, home: h.url, catalogo: cat.find((c) => c.nome === h.nome)?.url }));
   r(pares.map((p) => `${p.nome}: ${p.home} | ${p.catalogo}`).join(" ; "));
-  expect(pares.length).toBe(3);
+  expect(pares.length).toBe(4);
   expect(pares.every((p) => p.home === p.catalogo)).toBe(true);
 });
 

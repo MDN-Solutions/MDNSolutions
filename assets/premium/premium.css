@@ -1,8 +1,12 @@
 /*
  * Camada de movimento "premium" da MDN Solutions, usada pela página inicial e pelo catálogo.
  * Cursor que segue o mouse, botões magnéticos, títulos revelados por linha, cortina entre páginas,
- * e faixa de serviços. Tudo some com "reduzir movimento" (veja o fim do arquivo).
+ * rolagem automática e faixa de serviços. Tudo some com "reduzir movimento".
+ * No fim, o estilo do pedido de orçamento: também vale para as duas páginas e precisa chegar com elas.
  */
+
+/* Partes que só existem com JavaScript (a classe é posta no <head>, antes da primeira pintura) */
+html:not(.com-funcoes) [data-com-js] { display: none !important; }
 
 /* Rolagem suave (Lenis): a suavização é do script, não do CSS */
 html.lenis, html.lenis body { height: auto; }
@@ -74,6 +78,154 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
 /* ---------- Títulos revelados por linha (GSAP SplitText) ---------- */
 .split-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
+/* ---------- Rolagem automática (assets/premium/apresentacao.js; sem JS ela não existe) ----------
+   Botão fixo no canto e, com a apresentação aberta, o painel com a parte atual, voltar, avançar e velocidade.
+   Pílulas escuras: contraste alto sobre qualquer fundo e alvos de toque de 44px. */
+.tour {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  font: 600 0.875rem / 1 var(--mdn-font);
+  pointer-events: none;
+}
+.tour button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tour :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.autoplay, .tour__painel {
+  border: 1px solid rgb(139 108 255 / 0.55) !important;
+  border-radius: 999px;
+  background: rgb(14 11 32 / 0.92) !important;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+}
+.autoplay {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem 0 0.9rem;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: auto;
+  transition: border-color 0.2s, background-color 0.3s, box-shadow 0.3s;
+}
+.autoplay:hover { border-color: rgb(139 108 255 / 0.95) !important; }
+/* andando: violeta cheio com o ícone de pausa; na pausa de leitura o botão se preenche */
+.autoplay[data-state="playing"] {
+  border-color: transparent !important;
+  background: var(--mdn-violet) !important;
+  box-shadow: 0 0 0 4px rgb(123 63 242 / 0.22), 0 6px 24px rgb(0 0 0 / 0.35);
+}
+.autoplay[data-state="playing"]:hover { background: var(--mdn-violet-hover) !important; }
+.autoplay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #4a1fa8;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.tour[data-lendo] .autoplay::before { animation: mdn-leitura var(--leitura, 2s) linear both; }
+@keyframes mdn-leitura { to { transform: none; } }
+.autoplay__icon { flex: none; }
+.autoplay[data-state="playing"] .autoplay__play,
+.autoplay[data-state="paused"] .autoplay__pause { display: none; }
+
+.tour__painel {
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 0.25rem;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(1.5rem) scale(0.94);
+  transform-origin: 100% 50%;
+  transition: opacity 0.25s ease, transform 0.5s var(--mdn-ease-out), visibility 0s 0.25s;
+}
+.tour[data-aberto] .tour__painel {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.tour__passo, .tour__vel {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+.tour__vel { width: 3rem; color: var(--mdn-violet-soft) !important; font-variant-numeric: tabular-nums !important; }
+:is(.tour__passo, .tour__vel):hover { background: rgb(255 255 255 / 0.1); }
+.tour__passo:disabled { opacity: 0.35; cursor: default; background: none; }
+.tour__onde {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: clamp(13rem, 20vw, 16.5rem);
+  margin: 0;
+  padding: 0.5rem 0.25rem 0.625rem;
+  overflow: hidden;
+}
+.tour__nome {
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tour__n {
+  flex: none;
+  color: var(--mdn-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.tour__fio {
+  position: absolute;
+  inset: auto 0.25rem 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mdn-violet), var(--mdn-violet-soft));
+  transform-origin: 0 50%;
+  scale: 0 1;
+  transition: scale 0.8s var(--mdn-ease-out);
+}
+
+/* catálogo em tela pequena: o canto direito é do WhatsApp */
+@media (width < 64em) {
+  .tour--esquerda { right: auto; left: max(1rem, env(safe-area-inset-left)); flex-direction: row-reverse; }
+  .tour--esquerda .tour__painel { transform-origin: 0 50%; }
+  .tour--esquerda:not([data-aberto]) .tour__painel { transform: translateX(-1.5rem) scale(0.94); }
+}
+
+/* No celular e em telas baixas o botão é só o ícone (44px): não cobre o texto. O rótulo continua nele para leitores de tela. */
+@media (width < 48em), (width < 75em) and (min-width: 60em), (max-height: 46em) {
+  .autoplay { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; }
+  .autoplay__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (width < 48em) {
+  .tour__onde { width: min(9.5rem, 100vw - 14.5rem); }
+  .tour__n { display: none; }
+}
+
 /* ---------- Faixa infinita de serviços ---------- */
 .ticker {
   overflow: hidden;
@@ -110,4 +262,452 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
   .ticker__track { animation: none; flex-wrap: wrap; width: auto; }
   .ticker__list--copia { display: none; }
   [data-magnetic] { translate: none; }
+}
+
+/* ==========================================================================
+   Pedido de orçamento montado pela pessoa (assets/premium/pedido.js)
+   O estilo vem com a página, antes do módulo, para a guia, a coluna do "+" e a folha já ocuparem o lugar delas: nada
+   empurra o conteúdo quando o JavaScript assume.
+   ========================================================================== */
+
+:root {
+  --pd-text: var(--mdn-text);
+  --pd-muted: var(--mdn-muted);
+  --pd-line: var(--mdn-line-strong);
+  --pd-card: #1b1b25;
+  --pd-accent: #a98bff;
+  --pd-fill: var(--mdn-violet);
+  --pd-tint: rgb(123 63 242 / 0.16);
+}
+
+[data-tone="paper"] {
+  --pd-text: #1a1921;
+  --pd-muted: #5a5864;
+  --pd-line: #bdb6a6;
+  --pd-card: #fffdf8;
+  --pd-accent: #5c3af0;
+  --pd-fill: #6a2fe0;
+  --pd-tint: rgb(92 58 240 / 0.09);
+}
+
+/* ---------- Qual é o seu negócio? ---------- */
+
+.guia {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+  color: var(--pd-text);
+}
+
+.guia__pergunta {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+.guia__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guia__opcao {
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--pd-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--pd-text);
+  font: 560 0.9375rem / 1.2 var(--mdn-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.guia__opcao:hover {
+  border-color: var(--pd-text);
+}
+
+.guia__opcao[aria-pressed="true"] {
+  border-color: var(--pd-text);
+  background: var(--pd-text);
+  color: var(--mdn-ink);
+}
+
+[data-tone="paper"] .guia__opcao[aria-pressed="true"] {
+  color: #fff;
+}
+
+.guia__dica {
+  min-height: 2rem;
+  margin: 0;
+  color: var(--pd-muted);
+  font-size: 0.9375rem;
+}
+
+.guia__projeto {
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pd-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--pd-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+/* ---------- Itens que se marcam ---------- */
+
+/* lugar do "+" enquanto o botão não chega */
+.com-pedido [data-solucao]:not([data-solucao-ao-lado]):not(:has(> .pick)) {
+  padding-right: 2.5rem;
+}
+
+.com-pedido [data-solucao-ao-lado] {
+  grid-template-columns: minmax(0, 1fr) 3.25rem;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  width: calc(100% + 1rem);
+  margin: -0.625rem -0.5rem;
+  padding: 0.625rem 0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pick > :is(strong, span) {
+  grid-column: 1;
+}
+
+.pick .mais__sinal {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.mais__sinal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--pd-line);
+  border-radius: 0.5625rem;
+  color: var(--pd-accent);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, scale 0.35s var(--mdn-ease-out);
+}
+
+.mais__sinal path {
+  transform-origin: 50% 50%;
+  transition: scale 0.25s ease, stroke-dashoffset 0.35s ease;
+}
+
+.mais__ok {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.pick:hover,
+.mais:hover {
+  background: var(--pd-tint);
+}
+
+:is(.pick, .mais):hover .mais__sinal {
+  border-color: var(--pd-accent);
+}
+
+[aria-pressed="true"] > .mais__sinal {
+  border-color: var(--pd-fill);
+  background: var(--pd-fill);
+  color: #fff;
+}
+
+[aria-pressed="true"] > .mais__sinal :is(.mais__v, .mais__h) {
+  scale: 0;
+}
+
+[aria-pressed="true"] > .mais__sinal .mais__ok {
+  stroke-dashoffset: 0;
+}
+
+:is(.pick, .mais):active .mais__sinal {
+  scale: 0.88;
+}
+
+:is(.pick, .mais, .guia button, .bandeja button):focus-visible {
+  outline: 2px solid var(--pd-accent);
+  outline-offset: 2px;
+}
+
+/* os três convites avulsos para o WhatsApp dão lugar a um só, na folha do pedido */
+.com-pedido .solution-group__cta {
+  display: none;
+}
+
+/* ---------- Folha do pedido ---------- */
+
+.bandeja {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+  padding: 0.875rem 1rem 0.875rem 1.375rem;
+  border: 1.5px dashed var(--pd-line);
+  border-radius: 1.375rem;
+  color: var(--pd-text);
+}
+
+/* se o módulo não chegar, voltam a lista e os convites de antes */
+html:not(.com-pedido) :is(.guia, .bandeja) {
+  display: none;
+}
+
+.bandeja.is-on {
+  position: sticky;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 6;
+  border: 1px solid var(--pd-line);
+  background: var(--pd-card);
+  box-shadow: 0 24px 60px -20px rgb(10 8 20 / 0.45);
+}
+
+.bandeja__titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.bandeja__n {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--pd-fill);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bandeja__vazio {
+  margin: 0;
+  color: var(--pd-muted);
+  font-size: 0.9375rem;
+}
+
+.bandeja__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bandeja__item,
+.bandeja__voo {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 0.875rem;
+  border-radius: 999px;
+  background: var(--pd-tint);
+  color: var(--pd-text);
+  font: 560 0.875rem / 1.2 var(--mdn-font);
+  white-space: nowrap;
+}
+
+.bandeja__voo {
+  position: fixed;
+  z-index: 70;
+  min-height: 2.25rem;
+  padding-right: 0.875rem;
+  background: var(--mdn-violet);
+  color: #fff;
+  pointer-events: none;
+}
+
+.bandeja__item button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pd-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.bandeja__item button:hover {
+  color: var(--pd-text);
+}
+
+.bandeja__acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bandeja__limpar {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--pd-muted);
+  font: 560 0.9375rem / 1 var(--mdn-font);
+  cursor: pointer;
+}
+
+.bandeja__limpar:hover {
+  color: var(--pd-text);
+}
+
+.bandeja:not(.is-on) :is(.bandeja__lista, .bandeja__acoes, .bandeja__n),
+.bandeja.is-on .bandeja__vazio {
+  display: none;
+}
+
+.bandeja:not(.is-on) .bandeja__vazio {
+  grid-column: 2 / -1;
+}
+
+/* com a folha à vista, os botões flutuantes da página saem do caminho */
+body[data-bandeja-a-vista] :is(.wa-float, .tour:not([data-aberto])) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Com o menu do celular aberto, também: em telas pequenas eles cobriam os itens do menu. A página inicial deixa o <main> inerte
+   e o catálogo marca o cabeçalho. (Com body:has(…) o cálculo de estilo na rolagem ficava uns 10% mais caro.) */
+main[inert] ~ .tour,
+.site-header.is-open ~ .tour,
+.site-header.is-open ~ * > .wa-float {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* ---------- Linha que já é um link (catálogo): o + fica ao lado ---------- */
+
+.mais--lado {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 3.25rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--pd-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.mais__nome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Telas pequenas ---------- */
+
+@media (width < 48em) {
+  .guia__opcoes {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter, 1.25rem));
+    padding: 0.25rem var(--gutter, 1.25rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter, 1.25rem);
+    scrollbar-width: none;
+  }
+
+  .guia__opcao {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .bandeja {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0.75rem 0.75rem 0.75rem 1rem;
+  }
+
+  .bandeja:not(.is-on) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .bandeja:not(.is-on) .bandeja__vazio {
+    grid-column: 1;
+  }
+
+  .bandeja__lista {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    margin-inline: -1rem -0.75rem;
+    padding-inline: 1rem 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .bandeja__item {
+    flex: none;
+  }
+
+  .bandeja__titulo > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .bandeja:not(.is-on) .bandeja__titulo > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+  }
+
+  .bandeja__acoes {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mais__sinal,
+  .mais__sinal path {
+    transition: none;
+  }
 }

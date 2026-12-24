@@ -113,10 +113,10 @@ html[data-scenes="pin"] .process-track {
 
 html[data-scenes="pin"] .process {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr)); /* fileiras iguais mesmo com texto maior: a linha fica entre elas, sobre os nós */
   gap: 0 clamp(2rem, 1rem + 3vw, 4rem);
-  height: min(28rem, calc(100svh - var(--header-h) - 15rem));
-  min-height: 15rem;
+  --track-h: max(15rem, min(32rem, 100svh - var(--header-h) - 14rem));
+  height: var(--track-h);
   margin-top: 0;
   padding: 0;
 }
@@ -171,6 +171,22 @@ html[data-scenes="pin"] .process__step:nth-child(even) .process__node {
   margin: 0;
 }
 
+/* o desenho de cada etapa ocupa o outro lado da linha, na mesma coluna */
+html[data-scenes="pin"] .process__frame {
+  position: absolute;
+  left: 0;
+  width: min(100%, (var(--track-h) / 2 - 2rem) * 320 / 196);
+  margin: 0;
+}
+
+html[data-scenes="pin"] .process__step:nth-child(odd) .process__frame { bottom: calc(100% + 1.25rem); }
+html[data-scenes="pin"] .process__step:nth-child(even) .process__frame { top: calc(100% + 1.25rem); }
+
+/* com as cenas ligadas, os desenhos esperam o módulo que os traça (js/motion/process-art.js) */
+html[data-engine].com-funcoes .process-section:not([data-art]) .process__art {
+  opacity: 0;
+}
+
 /* haste que liga o nó ao texto */
 html[data-scenes="pin"] .process__step::after {
   content: "";
@@ -212,6 +228,23 @@ html[data-scenes="pin"] .process-section[data-live="true"] .process__marker {
   will-change: translate;
 }
 
+/* notebooks baixos: o texto encolhe para cada etapa caber na sua fileira */
+@media (max-height: 46em) {
+  html[data-scenes="pin"] .process__number {
+    font-size: clamp(2rem, 0.5rem + 5svh, 4rem);
+  }
+
+  html[data-scenes="pin"] .process__title {
+    margin-top: 0.375rem;
+  }
+
+  html[data-scenes="pin"] .process__text {
+    margin-top: 0.375rem;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+}
+
 /* ---------- Telas baixas (e estreitas): a linha fica reta, com as três etapas abaixo dela ----------
    O zigue-zague precisa de duas fileiras de texto, uma acima e outra abaixo da linha; em notebooks
    com pouca altura (≤ 40em) ou estreitos e baixos (≤ 75em de largura e ≤ 46em de altura) isso não cabe.
@@ -225,7 +258,11 @@ html[data-scenes="pin"] .process-section[data-live="true"] .process__marker {
   html[data-scenes="pin"] .process {
     grid-template-rows: auto;
     height: auto;
-    min-height: 0;
+  }
+
+  /* sem as duas fileiras não há lugar para os desenhos */
+  html[data-scenes="pin"] .process__frame {
+    display: none;
   }
 
   html[data-scenes="pin"] .process::before,

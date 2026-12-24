@@ -170,3 +170,39 @@ export async function carregarFotosNfc(page) {
     await page.waitForFunction((n) => { const img = document.querySelectorAll(".models img")[n]; return img && img.complete && img.naturalWidth > 0; }, i, { timeout: 10000 }).catch(() => {});
   }
 }
+
+// Textos visíveis desenhados um por cima do outro (abaixo do cabeçalho). Ignora o que está coberto por um
+// fundo opaco (uma seção que sobe sobre a outra), elementos fixos e decoração marcada com aria-hidden.
+export async function textosSobrepostos(page) {
+  return page.evaluate(() => {
+    const topo = document.querySelector("[data-header], .header")?.getBoundingClientRect().bottom ?? 0;
+    const opacidade = (el) => { let o = 1; for (let p = el; p; p = p.parentElement) o *= Number(getComputedStyle(p).opacity); return o; };
+    const fixo = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === "fixed") return true; return false; };
+    const itens = [];
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.closest("[aria-hidden='true'], .sr-only, .visually-hidden, svg, script, style, template, noscript, header, dialog")) continue;
+      const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!textos.length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || cs.display === "none" || opacidade(el) < 0.25 || fixo(el)) continue;
+      for (const n of textos) {
+        const faixa = document.createRange(); faixa.selectNodeContents(n);
+        for (const c of faixa.getClientRects()) if (c.width > 4 && c.height > 4 && c.bottom > topo + 4 && c.top < innerHeight) itens.push({ el, h: c.height, l: c.left, r: c.right, t: Math.max(c.top, topo), b: Math.min(c.bottom, innerHeight) });
+      }
+    }
+    const opaco = (el) => { const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || []; return m.length === 3 || Number(m[3]) >= 0.95; };
+    const achados = new Set();
+    for (let i = 0; i < itens.length; i += 1) for (let j = i + 1; j < itens.length; j += 1) {
+      const a = itens[i], b = itens[j];
+      if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (w < 6 || h < 0.35 * Math.min(a.h, b.h)) continue; // linhas do mesmo título se tocam de leve
+      const pilha = document.elementsFromPoint((Math.max(a.l, b.l) + Math.min(a.r, b.r)) / 2, (Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2);
+      const ia = pilha.indexOf(a.el), ib = pilha.indexOf(b.el);
+      if (ia < 0 || ib < 0) continue; // recortado ou sem área ali
+      if (pilha.slice(0, Math.max(ia, ib)).some((el) => el !== a.el && el !== b.el && !el.contains(a.el) !== !el.contains(b.el) && opaco(el))) continue;
+      achados.add([a.el, b.el].map((el) => `"${el.textContent.trim().replace(/\s+/g, " ").slice(0, 28)}"`).join(" × "));
+    }
+    return [...achados];
+  });
+}

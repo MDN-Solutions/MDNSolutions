@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { caso, expect, abrir, monitorar, test, HOME, CATALOGO, PAGINAS } from "../helpers.mjs";
 
@@ -127,6 +128,31 @@ for (const [pagina, rota] of [["home", HOME], ["catalogo", CATALOGO]]) for (cons
     const nota = item?.notas?.[categoria];
     r(`nota ${Math.round(nota * 100)} (Lighthouse ${item.lighthouse}; LCP ${item.metricas.lcpMs} ms, TBT ${item.metricas.tbtMs} ms, CLS ${item.metricas.cls})`);
     expect(nota).toBeGreaterThanOrEqual(minimo);
+  });
+}
+
+// Conexão ruim: o HTML chega em dois pedaços, com o corte logo depois do título
+for (const pg of PAGINAS) {
+  caso(pid(), { cat: catP, descricao: `${pg.nome} (celular): a abertura não pula quando o HTML chega aos poucos`, proc: "Em 390×844 e sem baixar as fontes, entregar o HTML em dois pedaços, com 1,2 s de intervalo e o corte logo depois do título, e somar layout-shift", esperado: "CLS < 0,02" }, async ({ page, r }) => {
+    const origem = new URL(process.env.BASE_URL || "http://127.0.0.1:4173");
+    const servidor = http.createServer((req, res) => http.get({ host: origem.hostname, port: origem.port, path: req.url }, async (resposta) => {
+      if (req.url !== pg.path) { res.writeHead(resposta.statusCode, resposta.headers); resposta.pipe(res); return; }
+      const partes = []; for await (const parte of resposta) partes.push(parte);
+      const html = Buffer.concat(partes).toString(), corte = html.indexOf("</h1>") + 5;
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.write(html.slice(0, corte)); setTimeout(() => res.end(html.slice(corte)), 1200);
+    }));
+    await new Promise((ok) => servidor.listen(0, "127.0.0.1", ok));
+    try {
+      await page.route(/\.woff2$/, (rota) => rota.abort()); // só o HTML em questão: a troca de fonte depende das fontes do aparelho
+      await page.addInitScript(medirVitais);
+      await page.setViewportSize(CELULAR);
+      await page.goto(`http://127.0.0.1:${servidor.address().port}${pg.path}`, { waitUntil: "load" }); await page.waitForTimeout(1500);
+      const v = await page.evaluate(() => ({ cls: window.__vitais.cls, titulo: document.querySelector("h1").getBoundingClientRect().height, estilos: document.styleSheets.length }));
+      r(`CLS ${v.cls.toFixed(4)}; ${v.estilos} folhas de estilo`);
+      expect(v.titulo).toBeGreaterThan(0); expect(v.estilos).toBeGreaterThan(1);
+      expect(v.cls).toBeLessThan(0.02);
+    } finally { servidor.closeAllConnections(); servidor.close(); }
   });
 }
 

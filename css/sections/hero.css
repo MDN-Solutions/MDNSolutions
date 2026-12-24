@@ -54,16 +54,44 @@
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(0deg, rgb(7 7 11 / 0.94), rgb(7 7 11 / 0.6) 32%, transparent 60%),
+    linear-gradient(0deg, rgb(7 7 11 / 0.94), rgb(7 7 11 / 0.6) var(--sombra-meio, 32%), transparent var(--sombra-fim, 60%)),
     linear-gradient(180deg, rgb(7 7 11 / 0.8), transparent 17%);
 }
 
+/* Em telas baixas o texto ocupa mais da altura e sobe sobre as letras: a sombra sobe junto */
+@media (width < 60em) {
+  .hero__shade {
+    --sombra-meio: max(32%, 16rem);
+    --sombra-fim: max(60%, 29rem);
+  }
+}
+
+@media (max-height: 36em) and (width >= 40em) {
+  .hero__shade {
+    --sombra-meio: max(32%, 11rem);
+    --sombra-fim: max(60%, 18rem);
+  }
+}
+
 .hero__grid {
+  --previas-texto: 4.3rem; /* rótulo e nome em duas linhas, com as folgas */
+
   display: grid;
+  /* minmax(0, …): os dois botões lado a lado não alargam a coluna além da tela em celulares de 320 px */
+  grid-template-columns: minmax(0, 1fr);
+  /* A linha das prévias já nasce com a altura final (uma miniatura 1.6 de quatro colunas, mais os textos). Sem isso,
+     quando o HTML chega aos poucos, o texto aparece no pé da tela e pula assim que as prévias entram. */
+  grid-template-rows: auto minmax(calc((100vw - 2 * var(--gutter-x) - 1.875rem) / 6.4 + var(--previas-texto)), auto);
   align-content: end;
   gap: clamp(1.25rem, 3svh, 2rem);
   padding-top: calc(var(--header-h) + 1rem);
   padding-bottom: 4.75rem; /* folga do botão fixo da rolagem automática */
+}
+
+@media (width >= 31.25em) {
+  .hero__grid {
+    --previas-texto: 3.3625rem; /* daqui em diante os nomes cabem em uma linha */
+  }
 }
 
 /* ---------- Texto ---------- */
@@ -94,16 +122,23 @@
   margin-top: clamp(1rem, 2.4svh, 1.75rem);
 }
 
+/* no celular os dois ficam lado a lado de 320 px em diante; só descem se a pessoa aumentar o espaçamento do texto */
 @media (width < 40em) {
+  .hero__actions .button {
+    flex: 1 1 auto;
+    padding-inline: clamp(0.5rem, 2.5vw, 0.875rem);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+}
+
+@media (width < 22.5em) {
   .hero__actions {
-    flex-wrap: nowrap;
+    gap: 0.5rem;
   }
 
   .hero__actions .button {
-    flex: 1 1 auto;
-    padding-inline: 0.875rem;
-    font-size: 0.9375rem;
-    white-space: nowrap;
+    font-size: 0.875rem;
   }
 }
 
@@ -118,7 +153,7 @@
 
 .hero__recent-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.625rem;
   perspective: 60rem;
 }
@@ -161,6 +196,12 @@
   border-radius: 0.5rem;
 }
 
+@media (width < 100em) {
+  .hero__recent-link .hero__recent-extra {
+    display: none;
+  }
+}
+
 /* a prévia que voa leva só a imagem: o nome fica */
 .hero__recent-link span {
   display: block;
@@ -175,7 +216,7 @@
 
 @media (width >= 60em) {
   .hero__grid {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template: none / auto minmax(0, 1fr);
     align-items: end;
     column-gap: clamp(2rem, 4vw, 5rem);
     padding-bottom: clamp(3rem, 8svh, 5.25rem);
@@ -205,9 +246,11 @@
     transition: transform 0.45s var(--ease-out);
   }
 
-  /* as três telas formam um arco voltado para quem lê */
-  .hero__recent-list > :nth-child(1) img { transform: perspective(40rem) rotateY(16deg); transform-origin: 100% 50%; }
-  .hero__recent-list > :nth-child(3) img { transform: perspective(40rem) rotateY(-16deg); transform-origin: 0 50%; }
+  /* as quatro telas formam um arco voltado para quem lê */
+  .hero__recent-list > :nth-child(1) img { transform: perspective(40rem) rotateY(20deg); transform-origin: 100% 50%; }
+  .hero__recent-list > :nth-child(2) img { transform: perspective(40rem) rotateY(7deg); transform-origin: 100% 50%; }
+  .hero__recent-list > :nth-child(3) img { transform: perspective(40rem) rotateY(-7deg); transform-origin: 0 50%; }
+  .hero__recent-list > :nth-child(4) img { transform: perspective(40rem) rotateY(-20deg); transform-origin: 0 50%; }
   .hero__recent-list > * .hero__recent-link:is(:hover, :focus-visible, .is-flying) img { transform: none; }
 }
 
@@ -215,7 +258,7 @@
 
 @media (max-height: 36em) and (width >= 40em) {
   .hero__grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template: none / minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: end;
     padding-bottom: 1rem;
   }

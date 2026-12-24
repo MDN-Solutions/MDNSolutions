@@ -1,0 +1,421 @@
+/* Visor de projetos (assets/premium/visor.js). Baixado junto com o módulo, só quando alguém abre um projeto. */
+
+@property --visor-luz {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* a página atrás fica parada, sem perder o lugar nem mudar de largura */
+.com-visor {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.visor {
+  --p: 139 108 255; /* cor do projeto, em canais RGB */
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--mdn-text);
+  color-scheme: dark;
+  font-family: var(--mdn-font);
+}
+
+.visor[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+}
+
+/* fundo: tinta quase opaca, a luz do projeto e as linhas de planta da marca */
+.visor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--visor-luz);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 105%, rgb(var(--p) / 0.38), transparent 72%),
+    linear-gradient(var(--mdn-grid) 1px, transparent 1px) 0 0 / 3rem 3rem,
+    linear-gradient(90deg, var(--mdn-grid) 1px, transparent 1px) 0 0 / 3rem 3rem,
+    var(--mdn-ink);
+  transition: opacity 0.3s ease;
+}
+
+.visor::backdrop {
+  background: none;
+}
+
+.visor.is-saindo::before,
+.visor.is-saindo :is(.visor__topo, .visor__pe) {
+  opacity: 0;
+}
+
+.visor button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.visor :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- Topo e pé ---------- */
+
+.visor__topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  opacity: var(--visor-luz);
+  transition: opacity 0.2s ease;
+}
+
+.visor__tipo {
+  margin: 0;
+  color: rgb(var(--p));
+  color: color-mix(in srgb, rgb(var(--p)) 72%, #fff);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.visor__nome {
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visor__modos {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--mdn-line-strong);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.visor__modos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  color: var(--mdn-muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+.visor__modos svg {
+  flex: none;
+}
+
+.visor__modos button:hover {
+  color: #fff;
+}
+
+.visor__modos button[aria-pressed="true"] {
+  background: #fff;
+  color: #0b0a10;
+}
+
+.visor__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.visor__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  color: var(--mdn-text);
+  font-size: 0.9375rem;
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.visor__link:hover {
+  text-decoration-color: currentColor;
+}
+
+.visor__link svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.visor__fechar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--mdn-line-strong) !important;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.visor__fechar:hover {
+  background: rgb(255 255 255 / 0.1) !important;
+}
+
+.visor__pe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  opacity: var(--visor-luz);
+  transition: opacity 0.2s ease;
+}
+
+.visor__estado {
+  margin: 0;
+  color: var(--mdn-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.visor__passo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  color: var(--mdn-muted) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 560 !important;
+}
+
+.visor__passo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.visor__passo:hover {
+  color: #fff !important;
+}
+
+.visor__passo svg {
+  flex: none;
+  transition: translate 0.35s var(--mdn-ease-out);
+}
+
+.visor__passo:hover svg { translate: -0.25rem 0; }
+.visor__passo--depois { justify-self: end; }
+.visor__passo--depois:hover svg { translate: 0.25rem 0; }
+
+/* ---------- Aparelho ---------- */
+
+.visor__palco {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.visor__aparelho {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: #15151c;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.16),
+    0 50px 110px -40px rgb(0 0 0 / 0.95),
+    0 0 110px -30px rgb(var(--p) / 0.55);
+}
+
+.visor[data-modo="celular"] .visor__aparelho {
+  background: #050507;
+}
+
+.visor__barra {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4375rem;
+  overflow: hidden;
+  padding-inline: 0.875rem;
+}
+
+.visor__barra i {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.visor__endereco {
+  flex: 0 1 24rem;
+  margin-inline: auto;
+  overflow: hidden;
+  padding: 0.25rem 0.875rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--mdn-muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -1.25rem 0; /* compensa as três bolinhas e centraliza na janela */
+}
+
+/* fio de carregamento embaixo da barra */
+.visor__barra b {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: rgb(var(--p));
+  transform-origin: 0 50%;
+  animation: visor-carga 7s cubic-bezier(0.1, 0.6, 0.2, 1) both;
+}
+
+.visor[data-pronto] .visor__barra b {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes visor-carga {
+  from { scale: 0 1; }
+  to { scale: 0.92 1; }
+}
+
+.visor__tela {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b0b10;
+}
+
+.visor__capa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.visor__site {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  color-scheme: light; /* sem isto o site herda o escuro desta página e abre no tema escuro, diferente da captura */
+  background: #fff;
+  opacity: 0;
+  transform-origin: 0 0;
+  transition: opacity 0.35s ease;
+}
+
+.visor[data-pronto] .visor__site {
+  opacity: 1;
+}
+
+/* ---------- Telas pequenas ---------- */
+
+@media (width < 60em) {
+  .visor__link span,
+  .visor__estado {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (width < 40em) {
+  .visor {
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  }
+
+  .visor[open] {
+    gap: 0.625rem;
+  }
+
+  .visor__topo {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .visor__modos {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .visor__modos button {
+    flex: 1;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .visor__link {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--mdn-line-strong);
+    border-radius: 50%;
+  }
+
+  .visor__link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .visor__pe {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .visor__passo {
+    justify-content: center;
+    width: 2.75rem;
+    border: 1px solid var(--mdn-line-strong) !important;
+    border-radius: 50%;
+  }
+
+  .visor__passo span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visor *,
+  .visor::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
