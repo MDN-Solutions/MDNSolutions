@@ -162,7 +162,7 @@
 }
 
 @media (width < 100em) {
-  .hero__recent-extra {
+  .hero__recent-link .hero__recent-extra {
     display: none;
   }
 }

@@ -1,0 +1,68 @@
+/* Caixa de exemplo do MDN Flow (assets/premium/caixa.js). Baixado no primeiro uso. */
+
+.caixa {
+  --entra: #5fd39a;
+  --sai: #ff9e6b;
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 40%), #0b0a11;
+}
+
+.caixa__topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); }
+.caixa__titulo { font-family: var(--font-display); font-size: var(--t-h4); font-weight: 650; }
+.caixa__titulo:focus { outline: none; }
+.caixa__sair { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--accent); font: 600 var(--t-small) / 1 var(--font-body); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
+.caixa__sair:hover { color: var(--white); }
+
+.caixa__totais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.caixa__totais div:last-child { grid-row: 1; grid-column: 1 / -1; } /* no celular o saldo vem primeiro, na largura toda */
+.caixa__totais dt { color: var(--muted); font-size: var(--t-caption); }
+.caixa__totais dd { font-family: var(--font-display); font-size: clamp(1.0625rem, 0.8rem + 1vw, 1.5rem); font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; }
+.caixa__totais [data-total="receitas"] { color: var(--entra); }
+.caixa__totais [data-total="despesas"], .caixa__totais [data-negativo] { color: var(--sai); }
+
+.caixa__barras { display: grid; gap: 0.3125rem; }
+.caixa__barras i { height: 0.5rem; border-radius: 0.25rem; background: var(--entra); transform: scaleX(0); transform-origin: 0 50%; }
+.caixa__barras i + i { background: var(--sai); }
+
+.caixa__prontos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.caixa__prontos button { display: grid; gap: 0.125rem; min-height: 3.25rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line-strong); border-radius: var(--r-md); text-align: left; background: none; color: var(--text); font: 560 var(--t-caption) / 1.2 var(--font-body); cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.caixa__prontos button:hover { border-color: var(--white); background: rgb(255 255 255 / 0.05); }
+.caixa__prontos b { color: var(--entra); font-weight: 650; }
+.caixa__prontos [data-tipo="despesa"] b { color: var(--sai); }
+
+.caixa__form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem); gap: var(--s2); }
+.caixa__tipo { display: flex; grid-column: 1 / -1; gap: 0.25rem; width: fit-content; padding: 0.1875rem; border: 1px solid var(--line-strong); border-radius: 999px; }
+.caixa__tipo input { position: absolute; opacity: 0; }
+.caixa__tipo span { display: grid; place-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px; color: var(--muted); font-size: var(--t-caption); font-weight: 600; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.caixa__tipo input:checked + span { background: var(--white); color: #0b0a10; }
+.caixa__tipo input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.caixa__campo input { width: 100%; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--black); color: var(--text); font: 500 1rem / 1.2 var(--font-body); }
+.caixa__campo input::placeholder { color: var(--muted); opacity: 1; }
+.caixa__campo input[aria-invalid="true"] { border-color: var(--mdn-danger); }
+.caixa__form .button { grid-column: 1 / -1; }
+.caixa__erro { grid-column: 1 / -1; color: var(--mdn-danger); font-size: var(--t-caption); font-weight: 600; }
+.caixa__erro:empty { display: none; }
+
+.caixa__lista { display: grid; padding: 0; list-style: none; }
+.caixa__lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s2); overflow: hidden; border-top: 1px solid var(--line); font-size: var(--t-small); }
+.caixa__lista span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.caixa__lista b { color: var(--entra); font-weight: 600; font-variant-numeric: tabular-nums; }
+.caixa__lista [data-tipo="despesa"] b { color: var(--sai); }
+.caixa__lista button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.caixa__lista button:hover { color: var(--white); }
+.caixa__lista .caixa__mais { min-height: 2.25rem; color: var(--muted); }
+.caixa__nota { color: var(--muted); font-size: var(--t-caption); }
+
+@media (width >= 40em) {
+  .caixa { padding: var(--s6); }
+  .caixa__totais { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .caixa__totais div:last-child { grid-area: auto; }
+  .caixa__prontos { display: flex; flex-wrap: wrap; }
+  .caixa__prontos button { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 0.875rem; border-radius: 999px; }
+  .caixa__form { grid-template-columns: auto minmax(0, 1fr) 7.5rem auto; align-items: center; }
+  .caixa__tipo, .caixa__form .button { grid-column: auto; }
+}
