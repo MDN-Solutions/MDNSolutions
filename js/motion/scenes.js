@@ -181,7 +181,7 @@
     services(s, mode) {
       if (mode !== "pin") return null;
       const sheet = $(s.el, ".services__sheet");
-      const radius = cell(sheet, "borderRadius"), shadow = cell(sheet, "boxShadow"), lay = cell(sheet, "transform"), scale = cell(sheet, "scale");
+      const radius = cell(sheet, "borderRadius"), shadow = cell(sheet, "boxShadow"), lay = cell(sheet, "transform");
       const light = sheetLight(s.el);
       const items = $$(s.el, ".service").map((el) => service(el, 0.75));
       const deck = $(s.el, ".deck");
@@ -193,12 +193,12 @@
         tags: $$(el, ".deck__tag").map((tag) => ({ opacity: cell(tag, "opacity"), translate: cell(tag, "translate") })),
       }));
       tilted();
-      return ({ e, x, st }) => {
-        const top = n((1 - e) * 2.25, 2), foot = n(x * 2.25, 2);
-        radius(`${top}rem ${top}rem ${foot}rem ${foot}rem`);
+      // na saída nada muda: a seção seguinte continua o mesmo papel, sem emenda
+      return ({ e, st }) => {
+        const top = n((1 - e) * 2.25, 2);
+        radius(`${top}rem ${top}rem 0 0`);
         shadow(`0 -2.5rem 6rem -2rem rgb(0 0 0 / ${n(0.6 * (1 - e), 2)})`);
         lay(`rotateX(${n((1 - e) * 14, 3)}deg)`);
-        scale(n(1 - x * 0.06));
         light(e);
         items.forEach((write, i) => write(1 - clamp(Math.abs(i - st))));
         sheets.forEach((l, i) => {
@@ -238,6 +238,8 @@
       const track = $(s.el, ".process-track");
       let size = 0;
       measures.push(() => { size = pin ? track.clientWidth : track.clientHeight; });
+      // s.onStep (js/motion/process-art.js): a linha chegou à etapa, ou voltou antes dela
+      s.lit = [false, false, false];
       const steps = $$(s.el, ".process__step").map((el) => {
         const number = $(el, ".process__number"), title = $(el, ".process__title"), text = $(el, ".process__text");
         return {
@@ -255,6 +257,7 @@
         marker(pin ? `calc(${n(line * size, 1)}px - 50%) -50%` : `-50% calc(${n(line * (size - 16), 1)}px - 50%)`);
         steps.forEach((p, i) => {
           const o = clamp((line - i / 3 + 0.02) * 9);
+          if (o > 0.4 !== s.lit[i]) { s.lit[i] = !s.lit[i]; if (s.onStep) s.onStep(i, s.lit[i]); }
           p.node(n(o, 3));
           p.numberO(n(0.3 + o * 0.7, 3));
           p.numberS(n(0.88 + o * 0.12));

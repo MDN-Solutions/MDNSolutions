@@ -212,6 +212,7 @@ export async function abrir(cartao) {
   origem = projetos[i];
   mostrar(i);
   if (window.MDNLenis) window.MDNLenis.stop();
+  document.documentElement.classList.add("com-visor"); // no fim do site do cliente, a roda passaria para a página atrás
   document.dispatchEvent(new CustomEvent("mdn:modal", { detail: { aberto: true } }));
   caixa.showModal();
   ui.modos.find((b) => b.dataset.modo === modo).focus({ preventScroll: true });
@@ -231,6 +232,7 @@ async function fechar() {
   await animar(ui.aparelho, [{ transform: "none", opacity: 1 }, { transform: volta || "translateY(3%) scale(0.95)", opacity: volta ? 1 : 0 }], { duration: volta ? 420 : 240, fill: "forwards" });
   caixa.close();
   caixa.classList.remove("is-saindo");
+  document.documentElement.classList.remove("com-visor");
   ui.aparelho.getAnimations().forEach((a) => a.cancel());
   if (window.MDNLenis) window.MDNLenis.start();
   document.dispatchEvent(new CustomEvent("mdn:modal", { detail: { aberto: false } }));

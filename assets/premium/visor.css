@@ -6,6 +6,12 @@
   initial-value: 1;
 }
 
+/* a página atrás fica parada, sem perder o lugar nem mudar de largura */
+.com-visor {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 .visor {
   --p: 139 108 255; /* cor do projeto, em canais RGB */
   position: fixed;

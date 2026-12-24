@@ -77,6 +77,7 @@
   <script src="/assets/vendor/lenis.min.js" defer></script>
   <script src="/assets/premium/premium.js" defer></script>
   <script src="/assets/premium/funcoes.js" defer></script>
+  <script src="/assets/premium/apresentacao.js" defer></script>
 </head>
 <body>
   <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
@@ -134,7 +135,7 @@
   </header>
 
   <main id="conteudo">
-    <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+    <section class="hero" id="inicio" data-parada="Início" aria-labelledby="hero-titulo">
       <div class="hero__scene" aria-hidden="true">
         <div class="hero__ring"></div>
         <div class="hero__floor"></div>
@@ -174,7 +175,7 @@
         <div class="areas">
           <!-- A -->
           <section class="area" id="presenca" aria-labelledby="presenca-titulo">
-            <div class="area__grid">
+            <div class="area__grid" data-parada="Presença digital">
             <div class="area__head">
               <p class="area__letter" aria-hidden="true">A</p>
               <h3 class="area__title" id="presenca-titulo">Presença digital</h3>
@@ -222,7 +223,7 @@
 
           <!-- B -->
           <section class="area" id="sistemas" aria-labelledby="sistemas-titulo">
-            <div class="area__grid">
+            <div class="area__grid" data-parada="Sistemas e gestão">
             <div class="area__head">
               <p class="area__letter" aria-hidden="true">B</p>
               <h3 class="area__title" id="sistemas-titulo">Sistemas e gestão</h3>
@@ -256,7 +257,7 @@
             </ul>
             </div>
 
-            <article class="flow" id="mdn-flow" aria-labelledby="flow-titulo">
+            <article class="flow" id="mdn-flow" data-parada="MDN Flow" aria-labelledby="flow-titulo">
               <div class="flow__copy">
                 <span class="tag tag--solid">Produto próprio da MDN</span>
                 <h4 class="flow__title" id="flow-titulo">MDN Flow: controle financeiro e fluxo de caixa</h4>
@@ -287,7 +288,7 @@
 
           <!-- C -->
           <section class="area" id="comunicacao" aria-labelledby="comunicacao-titulo">
-            <div class="area__grid">
+            <div class="area__grid" data-parada="Comunicação e conexão">
             <div class="area__head">
               <p class="area__letter" aria-hidden="true">C</p>
               <h3 class="area__title" id="comunicacao-titulo">Comunicação e conexão</h3>
@@ -337,7 +338,7 @@
       </div>
     </section>
 
-    <section class="section" id="projetos" aria-labelledby="projetos-titulo">
+    <section class="section" id="projetos" data-parada="Projetos" aria-labelledby="projetos-titulo">
       <div class="container">
         <div class="section-head">
           <p class="area__letter" aria-hidden="true">D</p>
@@ -440,7 +441,7 @@
       </div>
     </section>
 
-    <section class="section nfc" id="nfc" aria-labelledby="nfc-titulo">
+    <section class="section nfc" id="nfc" data-parada="Placas NFC" aria-labelledby="nfc-titulo">
       <div class="container">
         <div class="nfc__head">
           <span class="tag tag--solid">Produto MDN</span>
@@ -481,7 +482,7 @@
       </div>
     </section>
 
-    <section class="section contact" id="contato" aria-labelledby="contato-titulo">
+    <section class="section contact" id="contato" data-parada="Seu orçamento" aria-labelledby="contato-titulo">
       <div class="container contact__inner">
         <h2 class="contact__title" id="contato-titulo">Vamos desenvolver algo para o seu negócio?</h2>
         <p class="contact__desc">Conte o que você precisa. A conversa começa no WhatsApp, sem compromisso.</p>
@@ -570,7 +571,7 @@
     </a>
   </aside>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-parada="Fim da página">
     <div class="container">
       <p class="site-footer__sign">MDN Solutions. <span>Ideias que conectam. Tecnologia que transforma.</span></p>
       <div class="site-footer__grid">

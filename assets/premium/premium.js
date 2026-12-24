@@ -39,7 +39,10 @@
         lenis.raf(agora);
         andando = lenis.isScrolling === "smooth";
         return andando;
-      }, () => { lenis.destroy(); lenis = null; window.MDNLenis = null; });
+      }, () => { lenis.destroy(); lenis = null; window.MDNLenis = null; }, (topo) => {
+        lenis.scrollTo(topo, { duration: Math.min(1.8, 0.85 + Math.abs(topo - window.scrollY) / window.innerHeight * 0.22), force: true });
+        nucleo.request();
+      });
       lenis.on("virtual-scroll", nucleo.request);
     }
   }

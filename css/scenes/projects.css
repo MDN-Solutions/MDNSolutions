@@ -201,6 +201,19 @@ html[data-scenes="pin"] .case:not(.is-focus) .case__legend li {
   transition-delay: 0s;
 }
 
+/* arrastar o trilho com o mouse (js/motion/gestures.js) */
+@media (hover: hover) and (pointer: fine) {
+  html[data-scenes="pin"] .rail {
+    cursor: grab;
+  }
+
+  html[data-scenes="pin"] .projects__stage.is-dragging,
+  html[data-scenes="pin"] .projects__stage.is-dragging * {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
 /* ---------- Navegação e progresso do trilho ---------- */
 
 html[data-scenes="pin"] .rail-nav {
@@ -214,8 +227,19 @@ html[data-scenes="pin"] .rail-nav {
 }
 
 /* o botão fixo da rolagem automática ocupa o canto inferior direito: a navegação encolhe dos dois lados para não ficar sob ele */
-html[data-scenes="pin"] body:has(> .autoplay) .rail-nav {
+html[data-scenes="pin"][data-tour] .rail-nav {
   width: min(100cqw - 2 * var(--gx) - 26rem, 75rem);
+}
+
+/* com a apresentação aberta, o painel dela já diz o projeto e volta e avança */
+html[data-scenes="pin"] .rail-nav {
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+html[data-scenes="pin"][data-tour="aberto"] .rail-nav {
+  visibility: hidden;
+  opacity: 0;
+  transition-delay: 0s, 0.3s;
 }
 
 .rail-nav__list {

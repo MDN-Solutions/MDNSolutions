@@ -316,7 +316,7 @@
 }
 
 /* com a folha à vista, os botões flutuantes da página saem do caminho */
-body[data-bandeja-a-vista] :is(.wa-float, .autoplay:not([data-state="playing"])) {
+body[data-bandeja-a-vista] :is(.wa-float, .tour:not([data-aberto])) {
   visibility: hidden;
   opacity: 0;
 }

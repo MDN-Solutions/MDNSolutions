@@ -61,6 +61,8 @@
   let reported = "";
 
   let scroller = null; // rolagem suave (assets/premium/premium.js), quando existe
+  let driver = null; // rolagem automática (assets/premium/apresentacao.js): enquanto existe, é ela quem anda
+  let glide = null; // salto suave da rolagem suave, para os links do trilho terem a mesma curva das outras âncoras
   let dropScroller = null; // desliga a rolagem suave: sem o laço ela seguraria a roda do mouse
 
   const off = []; // desfaz cada ouvinte e observador no destroy()
@@ -208,13 +210,14 @@
   function step(now) {
     const dt = last ? Math.min(64, now - last) : 16.667;
     last = now;
-    const gliding = scroller ? scroller(now) : false; // anda antes da leitura, no mesmo quadro
+    // quem rola anda antes da leitura, no mesmo quadro
+    const gliding = driver ? driver(now) : scroller ? scroller(now) : false;
     y = window.scrollY;
     // leituras de quem depende da rolagem, antes de qualquer escrita
     readFns.forEach((fn) => fn(y, vh, docMax));
 
     // uma suavização só: com a rolagem suave ligada, as cenas seguem a posição direto
-    const k = snap || scroller ? 1 : 1 - Math.pow(1 - SMOOTH, dt / 16.667);
+    const k = snap || scroller || driver ? 1 : 1 - Math.pow(1 - SMOOTH, dt / 16.667);
     let moving = gliding;
     for (const s of scenes) {
       if (!s.enabled) continue;
@@ -320,8 +323,9 @@
   function goToPanel(panel, behavior) {
     const s = scenes.find((item) => item.el === panel.closest("[data-pin]"));
     if (!s || !s.pinned || s.stations < 2) return false;
-    const index = Number.parseInt(panel.dataset.railPanel || "0", 10);
-    window.scrollTo({ top: stationTop(s, index), behavior: behavior === "jump" ? "instant" : behavior });
+    const top = stationTop(s, Number.parseInt(panel.dataset.railPanel || "0", 10));
+    if (behavior === "smooth" && glide) glide(top);
+    else window.scrollTo({ top, behavior: behavior === "jump" ? "instant" : behavior });
     return true;
   }
   const panelOf = (hash) => {
@@ -434,7 +438,7 @@
     if (api.scenes) api.scenes.clear();
     clearTilts();
     if (dropScroller) dropScroller();
-    scroller = dropScroller = null;
+    scroller = dropScroller = driver = glide = null;
     measureFns.clear(); readFns.clear(); frameFns.clear();
     scenes.forEach((s) => { s.el.removeAttribute("data-live"); s.el.removeAttribute("data-covered"); });
     root.removeAttribute("data-scenes");
@@ -453,7 +457,9 @@
     onMeasure(fn) { if (running) fn(state()); return add(measureFns)(fn); }, // fn({ y, vh, docMax, mode }): layout mudou, hora de medir
     onRead: add(readFns), // fn(y, vh, docMax): a cada quadro, antes das escritas
     onFrame: add(frameFns), // fn({ now, dt, y, vh, snap }): depois das cenas; devolva true para continuar
-    setScroller(fn, drop) { scroller = fn; dropScroller = drop; }, // fn(agora) → true enquanto a rolagem suave ainda anda
+    // fn(agora) → true enquanto a rolagem suave ainda anda; slide(top) vai até lá com a curva dela
+    setScroller(fn, drop, slide) { scroller = fn; dropScroller = drop; glide = slide; },
+    setDriver(fn) { driver = fn; if (fn) request(); }, // o mesmo contrato, para quem conduz a página por um tempo
     scenes: null,
     list: scenes,
     tilt, clearTilts, goToPanel, stationTop, start, storyLength,
