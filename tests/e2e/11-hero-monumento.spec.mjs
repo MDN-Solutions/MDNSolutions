@@ -1,6 +1,6 @@
 // Hero "Monumento": história contínua até Projetos, 3D sob demanda, reservas e limpeza dos recursos.
 import { chromium } from "@playwright/test";
-import { caso, expect, abrir, monitorar, HOME, WA_NUMERO } from "../helpers.mjs";
+import { test, caso, expect, abrir, monitorar, HOME, WA_NUMERO } from "../helpers.mjs";
 
 const cat = "Hero e motor de movimento";
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
@@ -10,6 +10,7 @@ const local = { proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1,localh
 const comWebGL = (args = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]) => chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}), ...local, args });
 
 async function pagina3d(b, vp, extra = {}) {
+  test.setTimeout(180_000);
   const ctx = await b.newContext({ viewport: vp, ...extra });
   const page = await ctx.newPage();
   await page.addInitScript(() => {
@@ -25,7 +26,12 @@ async function pagina3d(b, vp, extra = {}) {
 const irPara = (page, p) => page.evaluate(async (v) => {
   const s = window.MDNMotion.core.list.find((x) => x.name === "hero");
   window.scrollTo({ top: s.top + v * (s.height - s.boxHeight - s.tail * s.boxHeight), behavior: "instant" });
-  for (let quietos = 0, i = 0; quietos < 6 && i < 300; i += 1) { await new Promise((r) => setTimeout(r, 40)); quietos = window.MDNMotion.core.isRunning() ? 0 : quietos + 1; }
+  // numa máquina lenta (WebGL por software) o evento de rolagem e o quadro demoram segundos: só vale depois que o
+  // núcleo leu a posição nova e parou. Se não assentar, o teste falha dizendo onde estava.
+  const c = window.MDNMotion.core, fim = performance.now() + 40000;
+  let quietos = 0;
+  while (quietos < 6 && performance.now() < fim) { await new Promise((r) => setTimeout(r, 40)); quietos = c.isRunning() || Math.abs(c.state().y - window.scrollY) > 1 ? 0 : quietos + 1; }
+  if (quietos < 6) throw new Error(`a cena não assentou: rolagem ${window.scrollY}, lida ${c.state().y}, rodando ${c.isRunning()}`);
 }, p);
 const caixa = (page, sel) => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => Math.round(v)); }, sel);
 const estado = (page) => page.evaluate(() => {
