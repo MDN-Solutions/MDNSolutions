@@ -3,15 +3,21 @@
  *   1. rascunho  traçado à mão, na ordem em que alguém desenharia (GSAP DrawSVG)
  *   2. planta    guias, blocos e medidas
  *   3. pronto    a página é revelada por uma varredura de luz e recebe o primeiro clique
- * Voltando a rolagem, o desenho se desfaz. Baixado com o DrawSVG por assets/premium/funcoes.js quando a seção está perto;
- * se algo faltar, ou com movimento reduzido, os desenhos ficam completos, que é como estão no HTML.
+ * Voltando a rolagem, o desenho se desfaz. Baixado com o DrawSVG por assets/premium/funcoes.js quando a seção está perto.
+ * O lugar de cada desenho já está no HTML, com o tamanho final. Sem o DrawSVG, ou com movimento reduzido, eles entram completos.
  */
+import { desenhos } from "./process-drawings.js";
+
 export async function iniciar() {
   const core = window.MDNMotion && window.MDNMotion.core;
   const section = document.getElementById("como-funciona");
+  section.querySelectorAll("[data-arte]").forEach((lugar) => {
+    const nome = lugar.dataset.arte;
+    lugar.innerHTML = `<svg class="process__art process__art--${nome}" viewBox="0 0 320 196" width="320" height="196" aria-hidden="true" focusable="false">${desenhos[nome]}</svg>`;
+  });
   const scene = core && core.list.find((s) => s.name === "process");
   const gsap = window.gsap;
-  if (!scene || !section || !gsap || !window.DrawSVGPlugin || !core.state().mode) return;
+  if (!scene || !gsap || !window.DrawSVGPlugin || !core.state().mode) return;
   gsap.registerPlugin(window.DrawSVGPlugin);
   const art = (name) => section.querySelector(".process__art--" + name);
 

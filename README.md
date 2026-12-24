@@ -32,7 +32,8 @@ js/motion/scenes.js        Coreografia das seções (as fórmulas do movimento d
 js/motion/hero.js          Hero "Monumento" e a passagem para Projetos (3D ou versão em HTML)
 js/hero3d.min.js           Cena Three.js do hero, gerada de tools/hero3d/ (baixada só depois do carregamento)
 js/motion/gestures.js      Encaixe nos projetos, arrastar o trilho, trackpad e setas (telas largas com mouse)
-js/motion/process-art.js   Desenhos de "Como funciona" (rascunho, planta e pronto)
+js/motion/process-art.js   Desenhos de "Como funciona": a animação de cada etapa
+js/motion/process-drawings.js  Os três desenhos (fora do HTML: só são baixados quando a seção chega perto)
 js/extras.js               Numerais que contam e % de leitura
 assets/premium/            Movimento e funções das duas páginas: rolagem suave, rolagem automática, visor de projetos,
                            montador de pedido, simulações (ver "Funções do site")

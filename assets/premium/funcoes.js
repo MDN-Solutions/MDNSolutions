@@ -73,8 +73,9 @@
   const processo = document.getElementById("como-funciona");
   if (processo) {
     if (matchMedia("(min-width: 60em) and (hover: hover) and (pointer: fine)").matches) window.addEventListener("load", () => import("/js/motion/gestures.js").then((m) => m.iniciar()).catch(falha), { once: true });
-    // até o módulo assumir, só o lugar de cada desenho aparece (css/scenes/process.css); se ele faltar, os desenhos vêm completos
-    aoChegarPerto(processo, () => plugin("DrawSVGPlugin").then(() => import("/js/motion/process-art.js")).then((m) => m.iniciar()).catch(falha).then(() => { processo.dataset.art = ""; }));
+    // até o módulo assumir, só o lugar de cada desenho aparece (css/scenes/process.css); se ele faltar, os lugares saem
+    const semDesenhos = (erro) => { falha(erro); processo.querySelectorAll("[data-arte]").forEach((lugar) => lugar.remove()); };
+    aoChegarPerto(processo, () => plugin("DrawSVGPlugin").then(() => import("/js/motion/process-art.js")).then((m) => m.iniciar()).catch(semDesenhos).then(() => { processo.dataset.art = ""; }));
   }
 
   /* ---------- Profundidade na rolagem do catálogo ---------- */
