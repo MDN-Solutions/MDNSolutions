@@ -56,6 +56,7 @@ export function iniciar() {
       const antigos = Array.from(caixa.children);
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 240 150");
+      svg.dataset.desenho = id;
       svg.innerHTML = DESENHOS[id];
       caixa.appendChild(svg);
       const limpar = () => antigos.forEach((el) => el.remove());

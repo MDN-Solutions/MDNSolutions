@@ -123,12 +123,13 @@
       irX(x); irY(y);
       avaliar(e.target);
     }, { passive: true });
-    // a página anda embaixo do mouse parado: sem conferir de novo, o rótulo ficava preso em cima de outro conteúdo
+    // a página anda embaixo do mouse parado: sem conferir de novo, o rótulo ficava preso em cima de outro conteúdo.
+    // Durante a rolagem só confere se há rótulo para tirar (perguntar o que está sob o ponteiro obriga a medir a página).
     const reavaliar = () => { visto = performance.now(); if (x >= 0) avaliar(document.elementFromPoint(x, y)); };
     window.addEventListener("scroll", () => {
       window.clearTimeout(depois);
       depois = window.setTimeout(reavaliar, 140);
-      if (performance.now() - visto > 140) reavaliar();
+      if (cursor.classList.contains("is-view") && performance.now() - visto > 140) reavaliar();
     }, { passive: true });
     document.addEventListener("mdn:modal", () => window.setTimeout(reavaliar, 60));
     document.addEventListener("pointerdown", () => cursor.classList.add("is-down"));

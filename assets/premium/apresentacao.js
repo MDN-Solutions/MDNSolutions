@@ -292,8 +292,8 @@
       if (e.target.closest && e.target.closest("a, button, summary, input, select, textarea, [role='button']")) parar();
     });
     window.addEventListener("scroll", () => {
-      if (tocando || fase) { if (Math.abs(window.scrollY - esperado) > 3) parar(); }
-      else if (aberto()) parar(); // rolou com o painel em pausa: ele se recolhe
+      // com o painel em pausa, rolar também o recolhe (o aviso do último passo daqui ainda chega depois: por isso a folga)
+      if ((tocando || fase || aberto()) && Math.abs(window.scrollY - esperado) > 3) parar();
     }, { passive: true });
     document.addEventListener("visibilitychange", () => { if (document.hidden) parar(); });
     document.addEventListener("focusin", (e) => { if (!daqui(e)) parar(); }); // Tab, leitor de tela, âncora
@@ -306,7 +306,7 @@
     };
     if (nucleo) { let primeira = true; nucleo.onMeasure(() => { if (!primeira) refazer(); primeira = false; }); }
     else window.addEventListener("resize", refazer);
-    reduzir.addEventListener("change", (e) => { if (e.matches) { parar(); caixa.remove(); delete raiz.dataset.tour; } });
+    if (reduzir.addEventListener) reduzir.addEventListener("change", (e) => { if (e.matches) { parar(); caixa.remove(); delete raiz.dataset.tour; } });
 
     pintarVelocidade();
     pintar();

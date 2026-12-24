@@ -6,7 +6,7 @@
  * Voltando a rolagem, o desenho se desfaz. Baixado com o DrawSVG por assets/premium/funcoes.js quando a seção está perto;
  * se algo faltar, ou com movimento reduzido, os desenhos ficam completos, que é como estão no HTML.
  */
-export function iniciar() {
+export async function iniciar() {
   const core = window.MDNMotion && window.MDNMotion.core;
   const section = document.getElementById("como-funciona");
   const scene = core && core.list.find((s) => s.name === "process");
@@ -15,20 +15,26 @@ export function iniciar() {
   gsap.registerPlugin(window.DrawSVGPlugin);
   const art = (name) => section.querySelector(".process__art--" + name);
 
-  function build() {
-    const all = (el, sel) => gsap.utils.toArray(el.querySelectorAll(sel));
-    const sketch = art("rascunho"), plan = art("planta"), done = art("pronta");
-    const timeline = () => gsap.timeline({ paused: true });
-    return [
-      timeline()
+  const all = (el, sel) => gsap.utils.toArray(el.querySelectorAll(sel));
+  const timeline = () => gsap.timeline({ paused: true });
+  const build = [
+    () => {
+      const sketch = art("rascunho");
+      return timeline()
         .from(all(sketch, "path:not(.nota)"), { drawSVG: 0, duration: 0.8, stagger: 0.12, ease: "power1.inOut" })
-        .from(all(sketch, ".nota"), { drawSVG: 0, duration: 0.7, ease: "power2.inOut" }, "-=0.25"),
-      timeline()
+        .from(all(sketch, ".nota"), { drawSVG: 0, duration: 0.7, ease: "power2.inOut" }, "-=0.25");
+    },
+    () => {
+      const plan = art("planta");
+      return timeline()
         .from(all(plan, ".eixo"), { autoAlpha: 0, duration: 0.4 })
         .from(all(plan, "rect:not(.etiqueta), path:not(.eixo):not(.cota)"), { drawSVG: 0, duration: 0.7, stagger: 0.07, ease: "power2.inOut" }, 0.1)
         .from(all(plan, ".cota"), { drawSVG: "50% 50%", duration: 0.6, ease: "power2.out" }, "-=0.35")
-        .from(all(plan, ".etiqueta, text"), { autoAlpha: 0, duration: 0.35, stagger: 0.1 }, "-=0.3"),
-      timeline()
+        .from(all(plan, ".etiqueta, text"), { autoAlpha: 0, duration: 0.35, stagger: 0.1 }, "-=0.3");
+    },
+    () => {
+      const done = art("pronta");
+      return timeline()
         .fromTo(done, { clipPath: "inset(-30% 100% -70% 0%)" }, { clipPath: "inset(-30% -30% -70% -30%)", duration: 1.1, ease: "power2.inOut" })
         .from(all(done, ".titulo, .texto"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.025, ease: "power3.out" }, 0.2)
         .from(all(done, ".foto__sol"), { y: 26, duration: 0.9, ease: "power3.out" }, 0.45)
@@ -36,11 +42,16 @@ export function iniciar() {
         .from(all(done, ".zap"), { scale: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(2.2)" }, 0.95)
         .from(all(done, ".seta"), { x: 92, y: 34, autoAlpha: 0, duration: 0.7, ease: "power3.inOut" }, 0.85)
         .fromTo(all(done, ".botao"), { scale: 1 }, { scale: 0.92, transformOrigin: "50% 50%", duration: 0.1, repeat: 1, yoyo: true }, 1.55)
-        .fromTo(all(done, ".onda"), { scale: 0.3, autoAlpha: 0.9, transformOrigin: "50% 50%" }, { scale: 2.1, autoAlpha: 0, duration: 0.7, ease: "power2.out" }, 1.6),
-    ];
+        .fromTo(all(done, ".onda"), { scale: 0.3, autoAlpha: 0.9, transformOrigin: "50% 50%" }, { scale: 2.1, autoAlpha: 0, duration: 0.7, ease: "power2.out" }, 1.6);
+    },
+  ];
+  // um desenho por vez, com a página livre entre eles: medir os traços dos três juntos travava a rolagem num celular lento
+  const lines = [];
+  for (const make of build) {
+    lines.push(make());
+    await new Promise((ok) => window.setTimeout(ok, 40));
   }
 
-  const lines = build();
   const show = (i, on) => (on ? lines[i].timeScale(1).play() : lines[i].timeScale(2.4).reverse());
   function sync() {
     const mode = core.state().mode;

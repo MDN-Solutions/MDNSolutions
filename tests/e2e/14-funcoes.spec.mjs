@@ -195,14 +195,15 @@ caso("SIM-004", { cat, descricao: "Movimento reduzido: as simulações funcionam
 
 caso("PRE-001", { cat, descricao: "Prévia das soluções acompanha a linha em foco", proc: "Em 1440×900, passar o mouse e depois o foco do teclado pelas linhas de Presença digital", esperado: "O desenho troca com a linha; em 390 px a prévia não existe na tela" }, async ({ page, r }) => {
   await solucoes(page, CATALOGO, DESKTOP);
-  const desenho = () => page.evaluate(() => { const s = [...document.querySelectorAll("#presenca .previa svg")].pop(); return s ? s.innerHTML.length + s.innerHTML.slice(0, 60) : ""; });
+  const desenho = () => page.evaluate(() => [...document.querySelectorAll("#presenca .previa svg")].map((s) => s.dataset.desenho).join("+"));
   const vistos = [];
   await page.locator("#presenca .svc-list").scrollIntoViewIfNeeded();
   for (let i = 0; i < 4; i += 1) { await page.locator("#presenca [data-solucao]").nth(i).hover(); await page.waitForFunction((k) => document.querySelectorAll("#presenca [data-solucao]")[k].classList.contains("is-foco") && document.querySelectorAll("#presenca .previa svg").length === 1, i, { timeout: 8000 }); vistos.push(await desenho()); }
-  await page.locator("#presenca .svc").first().focus(); await page.waitForTimeout(500); const teclado = await desenho();
+  await page.locator("#presenca .svc").first().focus();
+  await expect.poll(desenho).toBe("landing"); const teclado = await desenho();
   await page.setViewportSize(CELULAR); const celular = await page.locator("#presenca .previa").isVisible();
-  r(`${new Set(vistos).size} desenhos diferentes em 4 linhas; no teclado voltou ao primeiro: ${teclado === vistos[0]}; visível no celular: ${celular}`);
-  expect(new Set(vistos).size).toBe(4); expect(teclado).toBe(vistos[0]); expect(celular).toBe(false);
+  r(`com o mouse: ${vistos.join(", ")}; com o teclado: ${teclado}; visível no celular: ${celular}`);
+  expect(vistos).toEqual(["landing", "site", "catalogo", "dominio"]); expect(celular).toBe(false);
 });
 
 caso("CTT-001", { cat, descricao: "Cartão de contato e QR Code com os dados oficiais", proc: "Baixar o vCard dos dois rodapés, ler os campos e conferir o QR Code no computador e no celular", esperado: "Telefone, site e Instagram da MDN no cartão; QR Code visível só no computador" }, async ({ page, request, r }) => {

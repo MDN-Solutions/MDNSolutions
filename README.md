@@ -31,9 +31,13 @@ js/motion/core.js          Núcleo de movimento: um só laço de quadros, progre
 js/motion/scenes.js        Coreografia das seções (as fórmulas do movimento de cada cena)
 js/motion/hero.js          Hero "Monumento" e a passagem para Projetos (3D ou versão em HTML)
 js/hero3d.min.js           Cena Three.js do hero, gerada de tools/hero3d/ (baixada só depois do carregamento)
+js/motion/gestures.js      Encaixe nos projetos, arrastar o trilho, trackpad e setas (telas largas com mouse)
+js/motion/process-art.js   Desenhos de "Como funciona" (rascunho, planta e pronto)
 js/extras.js               Numerais que contam e % de leitura
-js/autoplay.js             Rolagem automática opcional (só começa pelo botão; para ao tocar/rolar/teclar/focar)
-css/autoplay.css           Botão da rolagem automática
+assets/premium/            Movimento e funções das duas páginas: rolagem suave, rolagem automática, visor de projetos,
+                           montador de pedido, simulações (ver "Funções do site")
+assets/vendor/             Bibliotecas de animação servidas pelo próprio site (licenças em LICENCAS.md)
+assets/mdn-solutions.vcf   Cartão de contato ("Salvar na agenda", nos rodapés)
 assets/                    Fontes, logo, ícones, capturas dos projetos (assets/projects/), imagem de reserva do hero
                            (assets/hero/) e logos de clientes (assets/clients/)
 ```
@@ -55,25 +59,34 @@ assets/                    Fontes, logo, ícones, capturas dos projetos (assets/
 
 ## Projetos (seção "Projetos" e cena do hero)
 
-Cada projeto é um `<li class="case">` em `index.html`, com capturas em `assets/projects/`:
-`<nome>-desktop.webp` (1200×750, telas retina), `<nome>-desktop-sm.webp` (800×500, usada pelo
-`srcset` e pelo hero) e `<nome>-mobile.webp` (300×649). Mantenha as capturas leves (WebP, qualidade
-~70): elas são a maior parte do peso da página.
+São quatro, nas duas páginas: Trio Vilela, Tio Pet, Studio Monique Marques e Make Express. Na página inicial cada um é um
+`<li class="case">`; no catálogo, um `<article class="project">`. As capturas ficam em `assets/projects/`:
+`<nome>-desktop-{480,720,960,1600,2400}.webp` (16:10) e `<nome>-mobile-{200,390,780}.webp`. Mantenha-as leves (WebP,
+qualidade ~70): elas são a maior parte do peso da página.
+
+- **Cor de cada projeto:** `--p` no `style` do cartão (canais RGB, tirados do site do cliente). Ela acende a moldura, a luz
+  do fundo e o visor.
+- **Marcações na captura** (`.case__pin` e `.case__legend`, só na página inicial): apontam o que existe de verdade na tela.
+  `--x` e `--y` são a posição em % da captura. Confira de novo se trocar a imagem.
+- **Visor:** `data-project` no cartão e `data-visor` nos botões. Ele lê nome, tipo, capturas e link do próprio cartão; não há
+  lista à parte. O site do cliente precisa aceitar ser aberto num quadro (sem `X-Frame-Options`).
 
 - **Só entra o que dá para comprovar.** Os textos e a ficha ("Seções", "Estado") foram conferidos no
   código de cada site. Ao atualizar um projeto, confira de novo; não acrescente números, depoimentos
   ou prazos que o cliente não tenha confirmado.
-- **Link para o site no ar:** cada projeto tem o botão "Visitar site" (`.case__link`, abre em nova aba).
-  Trio Vilela (`https://trio-vilela.vercel.app/`) e Tio Pet (`https://tio-pet.vercel.app/`) vêm dos
-  nomes dos projetos no Vercel da MDN e foram conferidos pelo conteúdo de cada página; Studio Monique
+- **Link para o site no ar:** cada projeto tem "Abrir o site" (`.case__link`, abre em nova aba) ao lado de "Explorar aqui".
+  Trio Vilela (`https://trio-vilela.vercel.app/`), Tio Pet (`https://tio-pet.vercel.app/`) e Make Express
+  (`https://make-express.vercel.app/`) vêm dos nomes dos projetos no Vercel da MDN e foram conferidos pelo conteúdo de cada
+  página; Studio Monique
   Marques usa o domínio próprio `https://www.estudiomoniquemarques.com.br/` (o mesmo do catálogo;
   o endereço `monique-megahair.vercel.app` continua respondendo, mas não é o oficial). Só publique um endereço confirmado; se um site mudar de endereço ou sair do ar,
-  atualize ou remova o link do projeto. Modelo (dentro de `.case__body`, depois da ficha):
-  `<div class="case__actions"><a class="button button--secondary button--sm case__link" href="https://…" target="_blank" rel="noopener noreferrer"><span>Visitar site</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg><span class="visually-hidden">do NOME (abre em nova aba)</span></a></div>`
+  atualize ou remova o link do projeto.
 - **Prévias no hero:** `.hero__recent-link` usa `<nome>-desktop-480.webp` (reduzida da captura de 1600 px). A
   primeira prévia precisa ser o primeiro projeto da lista: é ela que voa para dentro do D e pousa na captura.
-- **Novo projeto:** copie um `<li class="case">`, troque textos e imagens e use `case--flip` para
-  alternar o lado da imagem. A numeração (01, 02…) é automática.
+- **Novo projeto:** copie um `<li class="case">`, troque textos e imagens e use `case--flip` para alternar o lado da
+  imagem (a numeração é automática). Depois: `data-rail-panel` e `--i` com a posição, `data-stations` em `#projetos`, um link em
+  `.rail-nav__list`, uma prévia no hero e a altura do trilho em `css/scenes/projects.css` (cerca de 1,1 tela por projeto).
+  No catálogo, copie um `<article class="project" data-project>`.
 - **Autorização:** nomes, marcas e capturas de clientes precisam do OK deles. Isso vale em especial
   para o Studio Monique Marques (a captura mostra a própria cliente).
 
@@ -126,8 +139,8 @@ de vidro escuro.
 ## Movimento e 3D
 
 Todo movimento fica desligado com `prefers-reduced-motion: reduce` (o conteúdo aparece pronto e as
-cenas ficam paradas). Sem JavaScript o conteúdo e os links do WhatsApp aparecem normalmente; só o
-menu do celular e a inclinação das cenas dependem dele. Nenhuma animação se repete sozinha: o que
+cenas ficam paradas). Sem JavaScript o conteúdo e os links do WhatsApp aparecem normalmente; o
+menu do celular, a inclinação das cenas e as funções do site dependem dele. Nenhuma animação se repete sozinha: o que
 se move responde ao ponteiro ou à rolagem (ou acontece uma vez, na entrada).
 
 | Efeito | Objetivo | Mobile | Fallback |
@@ -139,6 +152,9 @@ se move responde ao ponteiro ou à rolagem (ou acontece uma vez, na entrada).
 | Passagem do hero para Projetos: a prévia do primeiro projeto entra no D, a câmera atravessa a letra e a tela pousa na captura | Ligar a marca ao trabalho num só gesto | Igual, com trilho mais curto | Sem WebGL a prévia em HTML cresce até o mesmo lugar; com movimento reduzido, fluxo normal |
 | Entrada ao rolar (`data-reveal`) | Guiar a leitura | Igual | Conteúdo visível sem JS ou com movimento reduzido |
 | Linha de "Como funciona" | Mostrar a ordem das etapas | Linha vertical | Linha já desenhada |
+| Os três desenhos de "Como funciona": o mesmo site em rascunho, planta e pronto (GSAP DrawSVG) | Mostrar o que acontece em cada etapa | Um embaixo de cada etapa | Desenhos completos |
+| Prévias das soluções no catálogo: um desenho de planta do serviço em foco | Explicar cada serviço sem abrir nada | Não aparecem | Troca sem animar |
+| Profundidade no catálogo: esferas, tela do MDN Flow, celulares dos projetos, placas | Dar camadas à página | Igual | Tudo no lugar |
 | Giroscópio 3D da seção "Sobre" (3 anéis em planos diferentes cruzando a logo) | Dar vida ao símbolo da marca | Os anéis giram ao rolar e inclinam com o dedo | Composição 3D parada |
 | Entradas escalonadas dos projetos, títulos que se revelam, ícones que "saltam" (`css/motion.css`) | Guiar a leitura | Igual | Aparece pronto |
 | Entradas laterais e com zoom (`left`/`right`/`zoom` em `data-reveal`) | Narrativa de leitura por seção | Igual | Aparece pronto |
@@ -163,8 +179,10 @@ Fora do hero, o 3D é só CSS (`perspective`, `preserve-3d`, `translate3d`), com
 ## Cenas de rolagem (scrollytelling)
 
 A página conta a história pela rolagem: o movimento acompanha a posição real do scroll, avança e
-recua junto com ele e pára quando a rolagem pára. A rolagem em si nunca é capturada, travada ou
-simulada (nada de `preventDefault` em `wheel`/`touch`, nada de "scroll jacking").
+recua junto com ele e pára quando a rolagem pára. A rolagem em si nunca é travada. O que existe a mais, só em telas largas com
+mouse (`js/motion/gestures.js`), termina um gesto que a pessoa começou: se ela para entre dois projetos ou serviços, a
+página anda até o mais próximo no sentido em que ela ia; deslizar para o lado, arrastar o trilho e as setas ← → também passam
+os projetos. Qualquer novo gesto vale mais que o encaixe.
 
 **Como funciona.** `js/motion/core.js` (JavaScript puro, sem biblioteca) tem o único laço de quadros da página. A cada
 quadro ele lê `window.scrollY`, calcula o progresso de cada trilho `[data-scene]` e chama a coreografia da cena
@@ -210,10 +228,10 @@ um quando aparecem (`data-reveal` em cada bloco), não pelo cartão inteiro.
 | # | Cena | O que a rolagem faz (telas largas) | Celular (`lite`) |
 | --- | --- | --- | --- |
 | 1 | Hero | Palco fixo; o texto sai, a prévia do Trio Vilela voa até o vão do D, a câmera atravessa a letra e a tela pousa na captura do projeto, enquanto o fundo se abre | A mesma história, também com o palco fixo, em trilho mais curto |
-| 2 | Projetos | Trilho horizontal (Trio Vilela, Tio Pet, Studio Monique Marques) conduzido pela rolagem vertical, com pausa em cada projeto, perspectiva e profundidade; a navegação inferior vira links para cada painel | Lista vertical (sem trilho) com imagem e texto em velocidades diferentes |
+| 2 | Projetos | Trilho horizontal (Trio Vilela, Tio Pet, Studio Monique Marques, Make Express) conduzido pela rolagem vertical, com pausa em cada projeto, perspectiva e profundidade; a navegação inferior vira links para cada painel | Lista vertical (sem trilho) com imagem e texto em velocidades diferentes |
 | 3 | Transições | A folha seguinte sobe cobrindo o palco: hero → projetos (o fundo do hero se abre e Projetos já está embaixo), projetos → serviços (a folha se deita em perspectiva), processo → MDN Flow (mudança de tom para índigo), Sobre → Contato (cúpula que se achata) | Rolagem normal |
 | 4 | Serviços | Seção em papel: o serviço em foco acende (barra violeta) e a janela ilustrativa dele (wireframe genérico, não é projeto) vem à frente em 3D, com etiquetas numeradas | Cada serviço acende ao passar pelo centro |
-| 5 | Como funciona | Linha horizontal em zigue-zague que se desenha com a rolagem; marcador com a logo na ponta; cada etapa liga quando a linha passa | Linha vertical que se desenha |
+| 5 | Como funciona | Linha horizontal em zigue-zague que se desenha com a rolagem; marcador com a logo na ponta; cada etapa liga quando a linha passa e o desenho dela se faz | Linha vertical que se desenha, com o desenho embaixo de cada etapa |
 | 6 | MDN Flow | Tela real do sistema que vem de longe, avança ao primeiro plano e abre em profundidades diferentes (tela ao fundo, menu e totais à frente); texto e botão "Solicitar demonstração" ficam inteiros desde a chegada | Mesmo avanço, mais contido |
 | 7 | Sobre | Anéis em planos diferentes giram com a rolagem, a "câmera" dá a volta e se aproxima, o brilho muda de lado e o texto acende na ordem de leitura | Anéis e câmera ligados à passagem pela tela |
 | 8 | Encerramento | O Contato sobe e fica fixo; símbolo, celular e a conversa do hero e anéis convergem para o botão do WhatsApp, que acende no fim; título palavra por palavra | Os elementos saem de uma faixa abaixo do botão e entram nele |
@@ -263,17 +281,47 @@ Rode os testes automatizados (seção "Testes e QA") e faça a conferência visu
    horizontal e com o texto de cada palco cabendo entre o header e o pé da tela.
 4. Ligue "Reduzir movimento" no sistema (a página vira estática) e desligue o JavaScript (todo o
    conteúdo e os links continuam lá).
-5. Navegue só pelo teclado (Tab/Shift+Tab: foco sempre visível, inclusive nos links "Visitar site" e
+5. Navegue só pelo teclado (Tab/Shift+Tab: foco sempre visível, inclusive nos botões "Explorar aqui" e
    no botão do MDN Flow), use os links do menu, o botão Voltar do navegador e links com `#`
    (ex.: `/#tio-pet`).
 
 ## Rolagem automática
 
-`js/autoplay.js`: opcional. A página só desce sozinha depois que a pessoa toca no botão fixo "Rolagem automática"; o mesmo
-botão pausa ("Pausar rolagem"). Para em qualquer toque, roda do mouse, tecla de navegação (inclusive Tab e Esc com o foco no
-próprio botão), clique em link/botão, arrasto da barra ou quando o foco vai para outro elemento. Para no fim da página e com a
-aba em segundo plano; com "reduzir movimento" o botão nem aparece. Velocidade: ~28% da altura da
-tela por segundo (entre 170 e 380 px/s), ajustável em `speed()`. Para desligar: remova o `<script>` e o `<link>` do `index.html`.
+`assets/premium/apresentacao.js`, nas duas páginas: uma apresentação guiada, que só começa quando a pessoa toca no botão fixo
+"Rolagem automática". A página anda de parada em parada (acelera e freia com suavidade), espera o tempo de leitura e segue. O
+painel mostra o nome da parte, "3 de 15", voltar, avançar e a velocidade (1×, 1,5×, 2×). O mesmo botão pausa e continua.
+
+- **Paradas:** `data-parada="Nome"` no HTML, na ordem da página. O lugar sai do layout:
+  - num palco fixo, `data-rail-panel` ou `data-parada-i` (número da estação), ou `data-parada-q="0.1 0.9"` (trecho da história
+    que se desenrola em velocidade de leitura);
+  - nas outras seções, o bloco fica no meio da tela; se for mais alto que ela, a página desce por ele.
+- **Devolve o controle** em qualquer toque fora do painel, roda, tecla de navegação, clique em link ou botão, arrasto da barra,
+  foco em outro elemento, troca de aba ou visor aberto. Com "reduzir movimento" o botão nem aparece.
+- **Tempos:** `tempoViagem`, `tempoLeitura` e `porSegundo` no arquivo. Vêm do relógio, então duram o mesmo em aparelho lento.
+  Durante a leitura nenhum quadro é gasto.
+- Para desligar: remova o `<script>` das páginas.
+
+## Funções do site
+
+`assets/premium/funcoes.js` é a porta de entrada: cada função é baixada quando a parte dela chega perto da tela ou no primeiro
+uso. O HTML já traz o lugar de cada uma com o tamanho final (`data-com-js`), então nada empurra a página quando o arquivo chega.
+Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de antes.
+
+| Função | Onde | Arquivo |
+| --- | --- | --- |
+| Visor de projetos: o site do cliente ao vivo dentro da página, como computador ou celular | "Explorar aqui" e a captura, nas duas páginas | `visor.js` |
+| Pedido: marcar soluções e enviar um orçamento só pelo WhatsApp; no catálogo ele preenche o formulário | "Todas as soluções" e "Soluções" | `pedido.js` |
+| Simulação da placa NFC (o que abre no celular) | Catálogo, NFC | `nfc.js` |
+| Caixa de exemplo do MDN Flow (receitas, despesas e saldo) | Catálogo, MDN Flow | `caixa.js` |
+| Prévias das soluções | Catálogo, telas largas | `previas.js` |
+| Contato na agenda e QR Code do WhatsApp | Rodapés | `assets/mdn-solutions.vcf`, `assets/img/qr-whatsapp.svg` |
+
+- **Sugestões por tipo de negócio:** os botões (`data-negocio`) estão no HTML das duas páginas; o que cada um marca está em
+  `NEGOCIOS`, no começo de `pedido.js`. São um ponto de partida: revise quando a oferta mudar.
+- **O que fica guardado:** só os códigos das soluções marcadas e do tipo de negócio, na própria aba (`sessionStorage`), para o
+  pedido passar da página inicial ao catálogo. Nenhum dado pessoal, nada sai do navegador, e sem nada marcado nada é guardado.
+- **Visor:** o site do cliente roda isolado (`sandbox`): não troca a página da MDN nem baixa arquivos.
+- **Trocou o telefone?** Além dos links `wa.me`, mude `NUMERO` em `pedido.js`, o cartão `.vcf` e o QR Code.
 
 ### Desempenho da rolagem
 
@@ -323,7 +371,9 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
 - `assets/premium/premium.css` e `premium.js` (nas duas páginas): rolagem suave (Lenis), cursor, botões
   magnéticos, títulos por linha (SplitText) e a cortina entre página inicial e catálogo. Com "reduzir movimento"
   nada disso roda. Na página inicial o Lenis roda dentro do laço de `js/motion/core.js` e só com mouse.
-- `assets/vendor/`: GSAP, SplitText e Lenis copiados dos pacotes npm, sem CDN (licenças em LICENCAS.md).
+- `assets/vendor/`: GSAP (com SplitText, DrawSVG e Flip) e Lenis copiados dos pacotes npm, sem CDN (licenças em LICENCAS.md).
+  DrawSVG e Flip são baixados só por quem usa.
+- O rótulo do cursor vem do HTML: `data-cursor="Explorar"` no elemento que abre alguma coisa. Sem o atributo, só o anel cresce.
 - `js/hero3d.min.js`: letras MDN em Three.js, geradas de `tools/hero3d/hero3d.src.js`
   (`cd tools/hero3d && npm install && npm run build`). O módulo não tem laço nem ouvintes: `criar()` devolve
   `medir`, `desenhar`, `reduzir` e `destruir`, e quem chama é `js/motion/hero.js`.
