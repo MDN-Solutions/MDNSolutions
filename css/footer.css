@@ -79,6 +79,25 @@
   color: var(--c-white);
 }
 
+/* ---------- QR Code (só no computador) ---------- */
+
+.footer__qr {
+  display: none;
+  width: 8.5rem;
+  color: var(--c-chalk);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.footer__qr img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.875rem;
+  background: var(--mdn-text);
+}
+
 /* ---------- Copyright ---------- */
 
 .footer__bottom {
@@ -107,5 +126,15 @@
 
   .footer__brand-column {
     grid-column: auto;
+  }
+}
+
+@media (width >= 64em) and (hover: hover) and (pointer: fine) {
+  .footer__grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .footer__qr {
+    display: block;
   }
 }

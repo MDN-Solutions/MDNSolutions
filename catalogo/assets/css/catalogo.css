@@ -326,6 +326,12 @@ a:hover { color: var(--white); }
 .site-footer ul a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); font-size: var(--t-small); }
 .site-footer ul a:hover { color: var(--white); }
 .site-footer__about { color: var(--muted); font-size: var(--t-small); }
+.site-footer__qr { display: none; width: 8.5rem; color: var(--muted); font-size: var(--t-caption); line-height: 1.45; }
+.site-footer__qr img { width: 100%; margin-bottom: var(--s3); padding: var(--s3); border-radius: var(--r-md); background: var(--white); }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .site-footer__grid { grid-template-columns: 1.4fr 1fr 1fr auto; }
+  .site-footer__qr { display: block; }
+}
 .site-footer__bottom { margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-caption); }
 
 /* 6. Movimento e acessibilidade -------------------------------------------- */

@@ -471,6 +471,9 @@
         </ul>
         <p class="models__hint" aria-hidden="true">Deslize para ver os três modelos.</p>
 
+        <!-- Simulação do toque: montada por assets/premium/nfc.js quando a seção chega perto. Sem JS ela não aparece. -->
+        <div class="toque" data-toque hidden></div>
+
         <div class="buy">
           <p class="price"><span class="price__label">Valor</span><span class="price__value">R$ 79,90</span></p>
           <a class="button button--primary" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20tenho%20interesse%20nas%20placas%20NFC%20da%20MDN%20Solutions%20por%20R%24%2079%2C90." target="_blank" rel="noopener">
@@ -590,9 +593,12 @@
           <ul role="list">
             <li><a href="https://wa.me/5581998576040" target="_blank" rel="noopener"><span class="nowrap">WhatsApp (81) 99857-6040</span><span class="sr-only"> (abre em nova aba)</span></a></li>
             <li><a href="https://www.instagram.com/mdnsolutions/" target="_blank" rel="noopener">Instagram @mdnsolutions<span class="sr-only"> (abre em nova aba)</span></a></li>
+            <li><a href="/assets/mdn-solutions.vcf" type="text/vcard">Salvar na agenda<span class="sr-only"> o contato da MDN Solutions (arquivo vCard)</span></a></li>
             <li><a href="/">Voltar ao site mdnsolutions.com.br</a></li>
           </ul>
         </div>
+        <!-- Só no computador: passa a conversa para o celular -->
+        <p class="site-footer__qr"><img src="/assets/img/qr-whatsapp.svg" alt="QR Code que abre a conversa com a MDN Solutions no WhatsApp" width="112" height="112" loading="lazy" decoding="async"><span>Prefere falar pelo celular? Aponte a câmera.</span></p>
       </div>
       <p class="site-footer__bottom">© 2026 MDN Solutions</p>
     </div>

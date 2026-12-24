@@ -4,6 +4,7 @@
  *
  *  - Visor de projetos  [data-visor] dentro de [data-project]          → visor.js
  *  - Pedido             [data-solucao], [data-guia] e [data-bandeja]   → pedido.js (quando a lista chega perto)
+ *  - Simulação da placa [data-toque]                                    → nfc.js (idem)
  * Sem JavaScript os botões não aparecem (atributo hidden) e ficam os links normais.
  */
 (function () {
@@ -52,4 +53,8 @@
   try { guardado = !!sessionStorage.getItem("mdn-pedido"); } catch (e) { /* sem armazenamento */ }
   if (lista && guardado) ligarPedido(); // veio da outra página com soluções marcadas
   else aoChegarPerto(lista, ligarPedido);
+
+  /* ---------- Simulação da placa NFC ---------- */
+  const toque = document.querySelector("[data-toque]"); // escondido até o módulo montar: quem marca a distância é a seção
+  aoChegarPerto(toque && toque.parentElement, () => Promise.all([modulo("nfc"), estilo("nfc")]).then(([m]) => m.iniciar(toque)).catch(() => {}));
 })();
