@@ -367,7 +367,7 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
   os sites de clientes de verdade; só conferem o endereço e a mensagem gerados.
 - Casos de produção (prefixo "Produção" no nome) só leem o site publicado e rodam com
   `PROD_URL=https://www.mdnsolutions.com.br npx playwright test -g "Produção"`.
-- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-026 usam esses
+- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-029 usam esses
   navegadores e ficam BLOCKED quando eles não estão instalados.
 - No GitHub, `.github/workflows/qa.yml` roda tudo isso em cada pull request e envia os resultados como
   artefato. O workflow não publica, não faz deploy e não muda a produção.
