@@ -9,7 +9,7 @@
  *  - Nunca começa sozinha: a rolagem é sempre uma escolha de quem está lendo.
  *  - Para no fim da página e quando a aba fica em segundo plano.
  *  - A velocidade acompanha a altura da tela (~9% da tela por segundo, entre 55 e 120 px/s).
- *  - Quem rola é o próprio navegador (scrollTo): as cenas de js/scenes.js seguem a rolagem normalmente.
+ *  - Quem rola é o próprio navegador (scrollTo): as cenas de js/motion/ seguem a rolagem normalmente.
  */
 (function () {
   "use strict";

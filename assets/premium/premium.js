@@ -8,7 +8,7 @@
  *  3. Cortina na ida e volta entre a página inicial e o catálogo (a volta é CSS: classe curtain-in no <head>).
  *  4. Cursor que segue o mouse e botões magnéticos (só mouse).
  *  5. Títulos revelados linha a linha ao entrar na tela.
- *  6. Hero 3D com o monograma MDN (só computador com WebGL; carrega depois de tudo).
+ * O hero 3D da página inicial fica em js/motion/hero.js.
  * Com "reduzir movimento" nada disso roda e o site fica como antes.
  */
 (function () {
@@ -19,13 +19,25 @@
   if (reduzir.matches || !window.gsap) return;
   const gsap = window.gsap;
   const mouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const largo = window.matchMedia("(min-width: 60em) and (min-height: 36em)").matches;
 
   // 1. Rolagem suave
+  // Na página inicial ela roda dentro do laço único do núcleo (js/motion/core.js): anda no mesmo quadro das cenas e
+  // para por completo em repouso. No toque a rolagem fica nativa. No catálogo, que não tem núcleo, segue com o laço próprio.
+  const nucleo = window.MDNMotion && window.MDNMotion.core;
   let lenis = null;
-  if (window.Lenis) {
-    lenis = new window.Lenis({ autoRaf: true, lerp: 0.12, wheelMultiplier: 1 });
+  if (window.Lenis && (!nucleo || mouse)) {
+    lenis = new window.Lenis({ autoRaf: !nucleo, lerp: 0.12, wheelMultiplier: 1 });
     window.MDNLenis = lenis;
+    if (nucleo) {
+      let andando = false;
+      nucleo.setScroller((agora) => {
+        if (!andando) lenis.time = agora - 16.7; // depois do repouso, o primeiro passo é de um quadro só
+        lenis.raf(agora);
+        andando = lenis.isScrolling === "smooth";
+        return andando;
+      }, () => { lenis.destroy(); lenis = null; window.MDNLenis = null; });
+      lenis.on("virtual-scroll", nucleo.request);
+    }
   }
 
   // 2. Âncoras: rolagem suave, endereço atualizado e foco no destino para quem usa teclado
@@ -43,6 +55,7 @@
     const topo = id ? window.scrollY : 0;
     window.scrollTo({ top: antes, behavior: "instant" });
     lenis.scrollTo(topo, { duration: 1.15, force: true });
+    if (nucleo) nucleo.request();
     if (location.hash !== "#" + id) history.pushState(null, "", id ? "#" + id : location.pathname);
   });
 
@@ -113,7 +126,7 @@
   // 5. Títulos que sobem linha a linha
   if (window.SplitText) {
     gsap.registerPlugin(window.SplitText);
-    const titulos = document.querySelectorAll(".hero__title, .section-title:not([data-reveal]), .section-head__title, .nfc__title, .flow__title, .quote__title, .contact__title:not(:has(.w))");
+    const titulos = document.querySelectorAll(".hero__title:not(#hero-title), .section-title:not([data-reveal]), .section-head__title, .nfc__title, .flow__title, .quote__title, .contact__title:not(:has(.w))");
     // Títulos que a rolagem pulou (de baixo da tela direto para cima dela, sem passar pela área visível)
     // não geram aviso do IntersectionObserver: um único ouvinte de rolagem os põe no lugar e depois se desliga.
     const pendentes = new Map();
@@ -121,10 +134,12 @@
     const conferirPulados = () => {
       quadro = 0;
       pendentes.forEach((concluir, titulo) => { if (titulo.getBoundingClientRect().bottom < 0) { concluir(); pendentes.delete(titulo); } });
-      if (!pendentes.size) window.removeEventListener("scroll", aoRolar);
+      if (!pendentes.size) parar();
     };
+    // com o núcleo de movimento (página inicial) a leitura entra no laço dele, antes das escritas do quadro
     const aoRolar = () => { if (!quadro) quadro = requestAnimationFrame(conferirPulados); };
-    window.addEventListener("scroll", aoRolar, { passive: true });
+    const parar = nucleo ? nucleo.onRead(conferirPulados) : () => window.removeEventListener("scroll", aoRolar);
+    if (!nucleo) window.addEventListener("scroll", aoRolar, { passive: true });
     titulos.forEach((titulo) => {
       if (titulo.closest("[data-enter]") || titulo.hasAttribute("data-enter")) return;
       let animacao = null;
@@ -151,27 +166,5 @@
       // pulado pela rolagem: ninguém o viu entrar, então fica no lugar sem animação
       pendentes.set(titulo, () => { visto = true; if (animacao) animacao.progress(1); observador.disconnect(); });
     });
-  }
-
-  // 6. Hero 3D: monograma MDN (só telas largas, mouse e WebGL; depois do carregamento)
-  const arte = document.querySelector(".hero__art");
-  const economia = navigator.connection && navigator.connection.saveData;
-  const temWebGL = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } };
-  if (arte && largo && mouse && !economia && root.hasAttribute("data-scenes") && temWebGL()) {
-    const carregar = () => {
-      const palco = document.createElement("div");
-      palco.className = "hero3d";
-      palco.setAttribute("aria-hidden", "true");
-      arte.appendChild(palco);
-      import("/js/hero3d.min.js")
-        .then((m) => {
-          const hero = m.iniciar(palco, { aoPronto: () => arte.closest(".hero").classList.add("hero--3d") });
-          if (!hero) palco.remove();
-          reduzir.addEventListener("change", () => { if (reduzir.matches && hero) { hero.destruir(); arte.closest(".hero").classList.remove("hero--3d"); } });
-        })
-        .catch(() => palco.remove());
-    };
-    const depois = () => ("requestIdleCallback" in window ? window.requestIdleCallback(carregar, { timeout: 2500 }) : window.setTimeout(carregar, 600));
-    if (document.readyState === "complete") depois(); else window.addEventListener("load", depois, { once: true });
   }
 })();

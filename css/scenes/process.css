@@ -1,7 +1,7 @@
 /* ==========================================================================
    Cena 5: linha do tempo do desenvolvimento
-   --line (0 a 1, derivada de --q): quanto da linha já foi desenhada. O marcador viaja na ponta
-   da linha e cada etapa "liga" (--on) quando a linha passa pelo seu nó.
+   O marcador viaja na ponta da linha e cada etapa "liga" quando a linha passa pelo seu nó
+   (números em js/motion/scenes.js).
    Telas largas: palco fixo, linha horizontal em zigue-zague (etapas acima e abaixo).
    Celular: linha vertical que se desenha na rolagem normal. Estático: linha já desenhada.
    ========================================================================== */
@@ -10,45 +10,43 @@
   display: none;
 }
 
-html[data-scenes] .process-section {
-  --line: clamp(0, calc((var(--q, 0) - 0.06) / 0.86), 1);
-}
-
 html[data-scenes] .process-track {
   position: relative;
 }
 
-/* a linha e as etapas deixam de usar animation-timeline e passam a seguir --line */
-html[data-scenes] .process::after {
-  animation: none;
-  scale: 1 var(--line);
+/* com as cenas, a linha desenhada e o nó aceso são elementos próprios, movidos só por scale e opacity */
+html[data-engine] .process::after {
+  display: none;
 }
 
-html[data-scenes] .process__step {
-  --on: clamp(0, calc((var(--line) - var(--i) / 3 + 0.02) * 9), 1); /* 1 depois que a linha passa pelo nó */
+.process__fill {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0;
+  width: 1px;
+  background: rgb(var(--c-violet));
+  box-shadow: 0 0 14px rgb(var(--c-violet) / 0.8);
+  transform-origin: top;
+  scale: 1 0;
 }
 
-/* o texto das etapas que a linha ainda não alcançou fica mais fraco, mas nunca abaixo de ~0,62
-   (contraste mínimo de leitura); só o numeral decorativo apaga mais */
-html[data-scenes] .process__number {
-  opacity: calc(0.3 + var(--on) * 0.7);
-}
-
-html[data-scenes] .process__title,
-html[data-scenes] .process__text {
-  opacity: calc(0.62 + var(--on) * 0.38);
-}
-
-html[data-scenes] .process__step::before {
-  background-color: var(--c-ink);
-  background-image: linear-gradient(rgb(var(--c-violet) / var(--on)), rgb(var(--c-violet) / var(--on)));
+.process__node {
+  position: absolute;
+  top: 0.5rem;
+  left: -2rem;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  margin-left: -0.28rem;
+  border-radius: 50%;
+  background: rgb(var(--c-violet));
   box-shadow:
     0 0 0 1px var(--c-white),
-    0 0 calc(var(--on) * 16px) calc(var(--on) * 3px) rgb(var(--c-violet) / 0.7);
+    0 0 16px 3px rgb(var(--c-violet) / 0.7);
+  opacity: 0;
 }
 
 html[data-scenes] .process__number {
-  scale: calc(0.88 + var(--on) * 0.12);
   transform-origin: left bottom;
 }
 
@@ -77,7 +75,7 @@ html[data-scenes] .process__marker img {
 /* ---------- Celular: linha vertical ---------- */
 
 html[data-scenes="lite"] .process__marker {
-  top: calc(0.5rem + var(--line) * (100% - 1rem));
+  top: 0.5rem;
   left: 0;
   translate: -50% -50%;
 }
@@ -101,9 +99,6 @@ html[data-scenes="pin"] .process-section__sheet {
   background:
     radial-gradient(ellipse 45% 55% at 20% 70%, rgb(var(--c-violet) / 0.1), transparent 70%),
     var(--c-ink);
-  /* na cortina o palco recua enquanto o MDN Flow sobe por cima */
-  scale: calc(1 - var(--x, 0) * 0.08);
-  opacity: calc(1 - var(--x, 0) * 0.6);
 }
 
 html[data-scenes="pin"] .process-section .section-title {
@@ -128,21 +123,20 @@ html[data-scenes="pin"] .process {
 
 /* a linha cruza o meio; o fundo e o preenchimento usam a mesma geometria */
 html[data-scenes="pin"] .process::before,
-html[data-scenes="pin"] .process::after {
+html[data-scenes="pin"] .process__fill {
   inset: 50% 0 auto;
   width: auto;
   height: 1px;
 }
 
-html[data-scenes="pin"] .process::after {
+html[data-scenes="pin"] .process__fill {
   transform-origin: left;
-  scale: var(--line) 1;
+  scale: 0 1;
 }
 
 html[data-scenes="pin"] .process__step {
   position: relative;
   transform-origin: 0 50%;
-  transform: translateZ(calc((1 - var(--on)) * -90px)) rotateY(calc((1 - var(--on)) * 12deg));
 }
 
 /* cada etapa na sua coluna; a 1 e a 3 abaixo da linha, a 2 acima */
@@ -162,13 +156,15 @@ html[data-scenes="pin"] .process__step:nth-child(even) {
   padding-bottom: 2.25rem;
 }
 
-html[data-scenes="pin"] .process__step:nth-child(odd)::before {
+html[data-scenes="pin"] .process__step:nth-child(odd)::before,
+html[data-scenes="pin"] .process__step:nth-child(odd) .process__node {
   top: -0.28rem;
   left: 0;
   margin: 0;
 }
 
-html[data-scenes="pin"] .process__step:nth-child(even)::before {
+html[data-scenes="pin"] .process__step:nth-child(even)::before,
+html[data-scenes="pin"] .process__step:nth-child(even) .process__node {
   top: auto;
   bottom: -0.28rem;
   left: 0;
@@ -210,7 +206,6 @@ html[data-scenes="pin"] .process-track {
 html[data-scenes="pin"] .process__marker {
   top: 50%;
   left: 0;
-  translate: calc(var(--line) * 100cqw - 50%) -50%;
 }
 
 html[data-scenes="pin"] .process-section[data-live="true"] .process__marker {
@@ -234,7 +229,7 @@ html[data-scenes="pin"] .process-section[data-live="true"] .process__marker {
   }
 
   html[data-scenes="pin"] .process::before,
-  html[data-scenes="pin"] .process::after {
+  html[data-scenes="pin"] .process__fill {
     inset: 0 0 auto;
   }
 
@@ -245,8 +240,9 @@ html[data-scenes="pin"] .process-section[data-live="true"] .process__marker {
     padding: 2.25rem 0 0;
   }
 
-  html[data-scenes="pin"] .process__step:nth-child(odd)::before,
-  html[data-scenes="pin"] .process__step:nth-child(even)::before {
+  html[data-scenes="pin"] .process__step::before,
+  html[data-scenes="pin"] .process__step:nth-child(n) .process__node,
+  html[data-scenes="pin"] .process__step:nth-child(n)::before {
     top: -0.28rem;
     bottom: auto;
     left: 0;

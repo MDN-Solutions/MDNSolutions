@@ -111,7 +111,7 @@
 }
 
 /* ---------- Dispositivos (moldura de navegador e de celular com captura real) ----------
-   Usados na cena 3D do hero e nos projetos. O brilho (::after) segue o ponteiro via --gx/--gy. */
+   Usados nos projetos. O brilho (::after) segue o ponteiro via --gx/--gy. */
 
 .device {
   position: relative;

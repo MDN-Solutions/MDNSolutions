@@ -4,7 +4,7 @@
    seção (css/scenes/flow.css).
    A imagem é a tela REAL "Receitas e despesas" do MDN Flow (recortada: só a área do sistema). Os dois
    destaques (menu Financeiro e totais) são recortes da mesma tela, para dar profundidade; sem dados de clientes.
-   Ganchos de JS: [data-spotlight] recebe --mx/--my (brilho do ponteiro); js/scene.js escreve --rx/--ry.
+   Ganchos de JS: [data-spotlight] recebe --mx/--my (brilho do ponteiro); a inclinação vem de js/motion/scenes.js.
    Atenção ao 3D: .product__world usa preserve-3d. Nada entre ele e as camadas (.flow) pode ter
    overflow, filter, opacity < 1 ou contain; as camadas em si podem.
    ========================================================================== */
@@ -92,7 +92,7 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(calc(var(--rx, 0) * 1deg + 5deg)) rotateY(calc(var(--ry, 0) * 1deg - 8deg));
+  transform: rotateX(5deg) rotateY(-8deg);
 }
 
 .product__art[data-live="true"] .product__world {

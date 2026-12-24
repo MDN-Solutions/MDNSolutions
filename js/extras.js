@@ -3,6 +3,7 @@
  *
  * 1. Numerais de "Como funciona" contam de 0 até o número ao entrar na tela (uma vez)
  * 2. Porcentagem de leitura no header (só números; não é movimento)
+ * 3. Faixa de clientes parada enquanto está fora da tela
  *
  * Sem este arquivo a página funciona igual: os numerais ficam prontos e o header sem a porcentagem.
  */
@@ -53,21 +54,30 @@
   if (pct) {
     const box = pct.closest(".header__pct");
     box.hidden = false;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const value = max > 0 ? Math.round(Math.min(Math.max(window.scrollY / max, 0), 1) * 100) : 0;
+    const show = (value) => {
+      if (value === shown) return; // só escreve quando o número muda
+      shown = value;
       pct.textContent = String(value);
       box.style.setProperty("--pct", String(value));
     };
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!frame) frame = window.requestAnimationFrame(update);
-      },
-      { passive: true },
-    );
-    update();
+    let shown = -1;
+    const percent = (y, max) => (max > 0 ? Math.round(Math.min(Math.max(y / max, 0), 1) * 100) : 0);
+    const core = window.MDNMotion && window.MDNMotion.core;
+    if (core) {
+      core.onRead((y, vh, max) => show(percent(y, max)));
+    } else {
+      let frame = 0;
+      const update = () => { frame = 0; show(percent(window.scrollY, document.documentElement.scrollHeight - window.innerHeight)); };
+      window.addEventListener("scroll", () => { if (!frame) frame = window.requestAnimationFrame(update); }, { passive: true });
+      update();
+    }
+  }
+
+  /* ---------- 3. Faixa de clientes: só anda enquanto está na tela ---------- */
+  const clients = document.querySelector(".clients");
+  if (clients && "IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      clients.dataset.offscreen = String(!entries[entries.length - 1].isIntersecting);
+    }, { rootMargin: "20% 0px" }).observe(clients);
   }
 })();
