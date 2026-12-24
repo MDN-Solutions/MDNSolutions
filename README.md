@@ -341,8 +341,9 @@ Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de 
 - **Sugestões por tipo de negócio:** os botões (`data-negocio`) estão no HTML das duas páginas; o que cada um marca está em
   `NEGOCIOS`, no começo de `pedido.js`. São um ponto de partida: revise quando a oferta mudar.
 - **O que fica guardado:** os códigos das soluções marcadas, do tipo de negócio e das respostas do orçamento, na própria aba
-  (`sessionStorage`), para o pedido passar de uma página a outra. Nas demonstrações, também as escolhas visuais e o nome do
-  negócio. Nada sai do navegador, e tudo some quando a aba fecha.
+  (`sessionStorage`), para o pedido passar de uma página a outra. Nas demonstrações, também as escolhas visuais, o nome do
+  negócio e o logo escolhido. Nada é enviado, e tudo some quando a aba fecha. Para guardar ou mostrar uma ideia, a pessoa usa
+  Compartilhar: as escolhas vão escritas no próprio link (formato em `docs/demonstracoes.md`).
 - **Visor:** o site do cliente roda isolado (`sandbox`): não troca a página da MDN nem baixa arquivos.
 - **Trocou o telefone?** Além dos links `wa.me`, mude `NUMERO` em `pedido.js`, o cartão `.vcf` e o QR Code.
 
