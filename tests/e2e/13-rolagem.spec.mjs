@@ -117,6 +117,27 @@ caso("ROL-008", { cat, descricao: "O painel da apresentação funciona pelo tecl
   expect(foco).toBe("Avançar para Tio Pet"); expect(estado).toBe("playing");
 });
 
+caso("ROL-009", { cat, descricao: "No fim da página, os botões flutuantes não cobrem texto nem link", proc: "Ir ao fim das duas páginas em 320, 390, 768, 1024 e 1440 px e cruzar a área do texto do rodapé com a dos botões", esperado: "Nenhum texto do rodapé embaixo do botão da rolagem automática ou do WhatsApp" }, async ({ page, r }) => {
+  const cobertos = [];
+  for (const rota of [HOME, CATALOGO]) for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
+    await abrir(page, rota, { width, height });
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+    await page.waitForTimeout(500);
+    cobertos.push(...await page.evaluate((onde) => {
+      const botoes = [...document.querySelectorAll(".tour button, .wa-float")].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((b) => b.getBoundingClientRect());
+      const textos = document.createTreeWalker(document.querySelector("footer"), NodeFilter.SHOW_TEXT), fora = [];
+      for (let t = textos.nextNode(); t; t = textos.nextNode()) {
+        if (!t.data.trim() || !t.parentElement.checkVisibility()) continue;
+        const faixa = document.createRange(); faixa.selectNodeContents(t);
+        for (const c of faixa.getClientRects()) if (botoes.some((b) => Math.min(b.right, c.right) - Math.max(b.left, c.left) > 1 && Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top) > 1)) { fora.push(`${onde}: ${t.data.trim().slice(0, 40)}`); break; }
+      }
+      return fora;
+    }, `${rota} ${width}px`));
+  }
+  r(cobertos.length ? cobertos.join("; ") : "nada coberto nas 10 combinações");
+  expect(cobertos).toEqual([]);
+});
+
 // ---------- Gestos ----------
 
 caso("GES-001", { cat, descricao: "Parar a rolagem entre dois projetos encaixa no projeto do sentido do gesto", proc: "Em Projetos, girar a roda um pouco para baixo e soltar; depois um pouco para cima", esperado: "Termina com um projeto inteiro na tela, nos dois sentidos" }, async ({ page, r }) => {

@@ -101,7 +101,7 @@
 /* ---------- Copyright ---------- */
 
 .footer__bottom {
-  padding-block: 1.5rem;
+  padding: 1.5rem 3.75rem 1.5rem 0; /* à direita fica o botão da rolagem automática */
   border-top: 1px solid var(--c-line);
   color: var(--c-pencil);
   font-size: var(--fs-xs);

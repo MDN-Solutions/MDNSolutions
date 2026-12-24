@@ -277,7 +277,6 @@ a:hover { color: var(--white); }
 /* Simulação do toque: quadro, texto e botões (a placa e o celular são de assets/premium/nfc.css) */
 .toque {
   display: grid;
-  gap: var(--s6);
   margin-top: var(--s8);
   overflow: hidden;
   border: 1px solid var(--line);
@@ -290,7 +289,7 @@ a:hover { color: var(--white); }
   align-content: center;
   justify-items: start;
   gap: var(--s4);
-  padding: 0 var(--s5) var(--s6);
+  padding: var(--s6) var(--s5) var(--s5);
 }
 
 .toque__titulo { font-size: var(--t-h3); }
@@ -323,7 +322,8 @@ a:hover { color: var(--white); }
 .toque__modelos svg:not(.icon) { fill: currentColor; }
 
 .toque__acao { min-height: 3rem; }
-.toque__estado { min-height: 3.2em; color: var(--accent); font-size: var(--t-small); font-weight: 600; }
+.toque__estado { min-height: 3.2em; color: var(--muted); font-size: var(--t-small); }
+.toque__estado.is-dito { color: var(--accent); font-weight: 600; }
 
 .toque__palco {
   position: relative;
@@ -340,7 +340,7 @@ a:hover { color: var(--white); }
 }
 
 @media (width >= 48em) {
-  .toque { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; }
+  .toque { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
   .toque__texto { padding: var(--s8); }
   .toque__palco { order: 2; height: 25rem; }
 }

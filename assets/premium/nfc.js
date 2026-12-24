@@ -53,6 +53,9 @@ export function iniciar(raiz) {
   const ondas = raiz.querySelectorAll(".toque__ondas i"), estado = $(".toque__estado"), acao = $(".toque__acao"), botoes = raiz.querySelectorAll("[data-modelo]");
   bloqueio.lastChild.textContent = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   let modelo = "google", linha = null, arraste = null;
+  // o texto começa ensinando a usar (no HTML) e depois diz o que a placa abriu
+  const dizer = (texto) => { estado.textContent = texto; estado.classList.add("is-dito"); };
+  if (parado.matches) estado.textContent = "Use o botão para ver o que a placa abre."; // sem animação não há o que arrastar
 
   function vestir(id) {
     modelo = id;
@@ -82,6 +85,12 @@ export function iniciar(raiz) {
     if (modelo === "instagram") linha.from(app.querySelectorAll(".tl__grade i"), { scale: 0, duration: 0.4, stagger: { each: 0.05, from: "center" }, ease: "back.out(1.8)" }, `${em}+=0.5`);
   }
 
+  // em tela pequena a placa fica abaixo dos botões: a página anda o que falta para ela aparecer inteira
+  function mostrar() {
+    const falta = palco.getBoundingClientRect().bottom + 12 - window.innerHeight;
+    if (window.innerWidth < 768 && falta > 0) window.scrollBy({ top: falta, behavior: parado.matches ? "auto" : "smooth" });
+  }
+
   function encostar(daqui) {
     if (linha) linha.kill();
     const de = daqui ? { x: gsap.getProperty(fone, "x"), y: gsap.getProperty(fone, "y"), rotation: gsap.getProperty(fone, "rotation") } : null;
@@ -91,11 +100,11 @@ export function iniciar(raiz) {
     gsap.set(bloqueio, { autoAlpha: 1 });
     gsap.set(ondas, { autoAlpha: 0 });
     acao.lastElementChild.textContent = "Ver de novo";
-    estado.textContent = "";
+    dizer("");
     linha = gsap.timeline();
     linha.to(fone, { x: alvo.x, y: alvo.y, rotation: -10, scale: 0.94, duration: de ? 0.3 : 0.8, ease: "power3.inOut" })
       .add("toque")
-      .add(() => { estado.textContent = MODELOS[modelo].dito; if (navigator.vibrate && !parado.matches) navigator.vibrate(30); }, "toque")
+      .add(() => { dizer(MODELOS[modelo].dito); if (navigator.vibrate && !parado.matches) navigator.vibrate(30); }, "toque")
       .fromTo(placa, { scale: 1 }, { scale: 0.985, duration: 0.09, repeat: 1, yoyo: true }, "toque")
       .fromTo(ondas, { scale: 0.35, autoAlpha: 0.9 }, { scale: 2.3, autoAlpha: 0, duration: 1.1, stagger: 0.17, ease: "power2.out" }, "toque")
       .to(fone, { x: `${alvo.x + 2}`, duration: 0.045, repeat: 5, yoyo: true, ease: "none" }, "toque");
@@ -105,12 +114,13 @@ export function iniciar(raiz) {
   }
 
   botoes.forEach((b) => b.addEventListener("click", () => {
+    mostrar();
     if (b.dataset.modelo === modelo) { encostar(); return; }
     if (parado.matches) { vestir(b.dataset.modelo); encostar(); return; }
     if (linha) linha.kill();
     gsap.set([app], { autoAlpha: 0 });
     gsap.set(bloqueio, { autoAlpha: 1 });
-    estado.textContent = "";
+    dizer("");
     botoes.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     // a placa vira e mostra o outro modelo; em seguida o celular encosta
     linha = gsap.timeline({ onComplete: () => encostar(true) })
@@ -119,7 +129,7 @@ export function iniciar(raiz) {
       .add(() => vestir(b.dataset.modelo))
       .fromTo(placa, { rotationY: -90 }, { rotationY: 0, duration: 0.34, ease: "power2.out" });
   }));
-  acao.addEventListener("click", () => encostar());
+  acao.addEventListener("click", () => { mostrar(); encostar(); });
 
   // arrastar o celular até a placa (no toque, a página continua rolando na vertical)
   fone.addEventListener("pointerdown", (e) => {

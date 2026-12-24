@@ -161,7 +161,7 @@ caso("SIM-002", { cat, descricao: "Placa NFC: arrastar o celular até a placa ta
   const volta = await page.locator(".fone").boundingBox(), semToque = await page.locator(".toque__estado").textContent();
   await arrastar(260); await expect(page.locator(".toque__estado")).toHaveText(/Google/, { timeout: 8000 });
   r(`soltou no meio: voltou a ${Math.round(Math.abs(volta.x - casa.x))}px do lugar, texto "${semToque}"; encostou: "${await page.locator(".toque__estado").textContent()}"`);
-  expect(Math.abs(volta.x - casa.x)).toBeLessThanOrEqual(2); expect(semToque).toBe("");
+  expect(Math.abs(volta.x - casa.x)).toBeLessThanOrEqual(2); expect(semToque).not.toContain("abriu");
 });
 
 caso("SIM-003", { cat, descricao: "Caixa de exemplo do MDN Flow soma certo", proc: "Abrir o caixa, registrar receitas e despesas prontas e digitadas (com vírgula, ponto e valor inválido) e tirar um lançamento", esperado: "Receitas, despesas e saldo exatos em cada passo; valor inválido é recusado com aviso" }, async ({ page, r }) => {
@@ -191,6 +191,21 @@ caso("SIM-004", { cat, descricao: "Movimento reduzido: as simulações funcionam
   const n = await semMovimento(page);
   r(`placa: "${nfc}"; caixa com saldo; visor aberto; animações longas: ${n}`);
   expect(nfc).toContain("WhatsApp"); expect(n).toBe(0);
+});
+
+caso("SIM-005", { cat, descricao: "Celular pequeno: tocar no botão traz a placa para a tela", proc: "Em 320×640, deixar o botão perto do fim da tela e tocar em Encostar o celular; repetir em 390×844", esperado: "Placa e celular inteiros na tela, com o resultado escrito" }, async ({ page, r }) => {
+  const res = [];
+  for (const tela of [{ width: 320, height: 640 }, CELULAR]) {
+    await abrir(page, CATALOGO, tela);
+    await page.locator(".toque").scrollIntoViewIfNeeded(); await expect(page.locator(".placa")).toBeAttached();
+    await page.evaluate(() => { const b = document.querySelector(".toque__acao").getBoundingClientRect(); window.scrollBy({ top: b.bottom - window.innerHeight + 90, behavior: "instant" }); });
+    await page.locator(".toque__acao").click();
+    await expect(page.locator(".toque__estado")).toHaveText(/Google/, { timeout: 12000 });
+    await page.waitForTimeout(700);
+    res.push(await page.evaluate(() => { const p = document.querySelector(".toque__palco").getBoundingClientRect(); return { tela: `${innerWidth}×${innerHeight}`, topo: Math.round(p.top), sobra: Math.round(innerHeight - p.bottom) }; }));
+  }
+  r(res.map((x) => `${x.tela}: palco começa em ${x.topo}px e termina ${x.sobra}px antes do fim da tela`).join("; "));
+  for (const x of res) { expect(x.sobra).toBeGreaterThanOrEqual(0); expect(x.topo).toBeGreaterThan(60); }
 });
 
 caso("PRE-001", { cat, descricao: "Prévia das soluções acompanha a linha em foco", proc: "Em 1440×900, passar o mouse e depois o foco do teclado pelas linhas de Presença digital", esperado: "O desenho troca com a linha; em 390 px a prévia não existe na tela" }, async ({ page, r }) => {
