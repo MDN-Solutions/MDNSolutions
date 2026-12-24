@@ -169,3 +169,31 @@
 .device--phone img {
   border-radius: 1.2rem;
 }
+
+/* ---------- Trilha (Início / página) das páginas internas ---------- */
+
+.trilha ol {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--c-pencil);
+  font-size: var(--fs-xs);
+}
+
+.trilha li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--c-line-strong);
+}
+
+.trilha a {
+  display: inline-block;
+  margin-block: -0.5rem;
+  padding-block: 0.5rem; /* alvo de toque */
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 0.25em;
+}
+
+.trilha a:hover {
+  color: var(--c-white);
+}

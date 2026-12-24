@@ -711,3 +711,50 @@ main[inert] ~ .tour,
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Letreiro: o nome do negócio em letras de monumento, a mesma ideia da abertura da MDN. Só CSS: a frente é um degradê
+   recortado no texto e a lateral são sombras de texto em passos finos. Quem usa define --corpo (tamanho, calculado em
+   assets/shared/letreiro.js), --face e --cor (frente, de cima para baixo) e --lado (lateral).
+   ========================================================================== */
+
+.letreiro {
+  position: relative;
+  width: max-content;
+  padding-top: 0.24em;
+  font-family: var(--mdn-font);
+  font-size: var(--corpo);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  isolation: isolate;
+}
+
+.letreiro span {
+  position: relative;
+  display: block;
+  margin-top: -0.24em;
+  padding-top: 0.24em; /* o acento sobe além da linha e também precisa de cor */
+  padding-right: 0.16em; /* o espaço negativo da última letra encurtava a caixa e cortava a frente dela; cabe também a lateral */
+  background: linear-gradient(178deg, var(--face) 24%, var(--cor) 74%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.letreiro span::before {
+  content: attr(data-t);
+  position: absolute;
+  z-index: -1;
+  top: 0.24em;
+  left: 0;
+  color: var(--lado);
+  text-shadow:
+    0.005em 0.004em 0 var(--lado), 0.010em 0.008em 0 var(--lado), 0.015em 0.012em 0 var(--lado), 0.020em 0.016em 0 var(--lado),
+    0.025em 0.020em 0 var(--lado), 0.030em 0.024em 0 var(--lado), 0.035em 0.028em 0 var(--lado), 0.040em 0.032em 0 var(--lado),
+    0.045em 0.036em 0 var(--lado), 0.050em 0.040em 0 var(--lado), 0.055em 0.044em 0 var(--lado), 0.060em 0.048em 0 var(--lado),
+    0.065em 0.052em 0 var(--lado), 0.070em 0.056em 0 var(--lado), 0.075em 0.060em 0 var(--lado), 0.080em 0.064em 0 var(--lado),
+    0.085em 0.068em 0 var(--lado), 0.090em 0.072em 0 var(--lado), 0.095em 0.076em 0 var(--lado), 0.100em 0.080em 0 var(--lado),
+    0.17em 0.17em 0.12em rgb(0 0 0 / 0.2);
+}

@@ -12,8 +12,8 @@
 (function () {
   "use strict";
 
-  // na ordem em que aparecem na página (o MDN Flow não tem link no menu, mas encerra o "Como funciona")
-  const SECTION_IDS = ["inicio", "projetos", "servicos", "como-funciona", "mdn-flow", "sobre", "contato"];
+  // na ordem em que aparecem na página (as que não têm link no menu encerram a anterior: ninguém fica aceso à toa)
+  const SECTION_IDS = ["inicio", "projetos", "servicos", "demonstracoes", "como-funciona", "mdn-flow", "sobre", "contato"];
   const DESKTOP_QUERY = "(min-width: 60em)"; // acima disso o menu mobile some
   const MAX_REVEAL_STAGGER = 4; // máximo de itens escalonados por vez
 
@@ -61,7 +61,9 @@
 
   function setActiveSection(id) {
     navLinks.forEach((link) => {
-      if (link.getAttribute("href") === "#" + id) {
+      const href = link.getAttribute("href");
+      if (href.charAt(0) !== "#") return; // links para outras páginas: quem marca (aria-current="page") é o HTML
+      if (href === "#" + id) {
         link.setAttribute("aria-current", "location");
       } else {
         link.removeAttribute("aria-current");
@@ -180,6 +182,7 @@
         el.getBoundingClientRect().top >= window.innerHeight &&
         !(pinnedScenes && el.closest("[data-pin]")),
     );
+    if (!pending.length) return; // página sem entradas animadas: não há o que observar
     const stagger = getComputedStyle(root).getPropertyValue("--stagger").trim() || "90ms";
     let alive = false; // o observador respondeu pelo menos uma vez
 

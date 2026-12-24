@@ -3,7 +3,7 @@
    Estados controlados pelo JS:
    - .header[data-solid="true"]       fundo escuro ao rolar a página
    - .header__panel[data-open="true"] menu mobile aberto
-   - [aria-current="location"]        link da seção visível
+   - [aria-current]                   link da seção visível (location) ou da página atual (page)
    ========================================================================== */
 
 .header {
@@ -114,11 +114,11 @@
 }
 
 .header__nav-link:hover,
-.header__nav-link[aria-current="location"] {
+.header__nav-link[aria-current] {
   color: var(--c-white);
 }
 
-.header__nav-link[aria-current="location"]::after {
+.header__nav-link[aria-current]::after {
   transform: scaleX(1);
 }
 
@@ -208,7 +208,7 @@
 }
 
 .header__panel-link:hover,
-.header__panel-link[aria-current="location"] {
+.header__panel-link[aria-current] {
   color: var(--c-white);
 }
 

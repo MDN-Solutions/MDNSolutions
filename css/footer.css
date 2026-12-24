@@ -64,6 +64,14 @@
   margin-top: 0.5rem;
 }
 
+/* oito páginas e seções: duas colunas, lidas de cima para baixo */
+.footer__links--duas {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  justify-content: start;
+  column-gap: 2rem;
+}
+
 .footer__link {
   display: inline-flex;
   align-items: center;
@@ -121,7 +129,8 @@
 
 @media (width >= 64em) {
   .footer__grid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: clamp(2.75rem, 5vw, 5rem);
   }
 
   .footer__brand-column {
@@ -131,7 +140,7 @@
 
 @media (width >= 64em) and (hover: hover) and (pointer: fine) {
   .footer__grid {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
   }
 
   .footer__qr {
