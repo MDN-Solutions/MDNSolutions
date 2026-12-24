@@ -7,7 +7,7 @@
  * 4. Animação de entrada dos elementos com [data-reveal] (com plano B se o observador falhar)
  * 5. Ano atual no rodapé
  *
- * As cenas 3D e o brilho que segue o mouse ficam em js/scene.js.
+ * As cenas de rolagem, a inclinação pelo ponteiro e o hero 3D ficam em js/motion/.
  */
 (function () {
   "use strict";
@@ -49,7 +49,9 @@
   }
 
   function updateScrolled() {
-    scrolled = window.scrollY > 8;
+    const next = window.scrollY > 8;
+    if (next === scrolled && header.dataset.solid) return;
+    scrolled = next;
     updateHeader();
   }
   updateScrolled();
@@ -67,47 +69,51 @@
     });
   }
 
+  // Com o núcleo de movimento (js/motion/core.js) a posição das seções é medida só quando o layout muda; ler a
+  // geometria a cada quadro obrigava o navegador a recalcular o estilo da página no meio da rolagem.
   // Com as cenas de rolagem as seções ficam altas e se sobrepõem (a próxima sobe por cima da
   // anterior), então a seção ativa é a última cuja borda de cima já passou do meio da tela.
   const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+  let tops = [];
   let activeId = "";
-  let activeTicking = false;
 
-  function updateActiveSection() {
-    activeTicking = false;
-    const middle = window.innerHeight * 0.5;
-    let current = sections[0];
-    sections.forEach((section) => {
-      if (section.getBoundingClientRect().top <= middle) current = section;
-    });
+  function measureSections() {
+    const y = window.scrollY;
+    // data-lead: trecho em que o palco já está preso, mas ainda coberto pela cena anterior (Projetos sob o hero)
+    const lead = root.dataset.scenes === "pin" ? window.innerHeight : 0;
+    tops = sections.map((section) => section.getBoundingClientRect().top + y + lead * (Number.parseFloat(section.dataset.lead) || 0));
+  }
+
+  function updateActiveSection(y, vh, max) {
+    let index = 0;
+    tops.forEach((top, i) => { if (top <= y + vh * 0.5) index = i; });
     // No fim da página, marca a última seção (ela pode ser curta demais)
-    if (window.innerHeight + window.scrollY >= root.scrollHeight - 4) {
-      current = sections[sections.length - 1];
-    }
+    if (y >= max - 4) index = sections.length - 1;
+    const current = sections[index];
     if (current && current.id !== activeId) {
       activeId = current.id;
       setActiveSection(activeId);
     }
   }
 
-  function requestActiveSection() {
-    if (activeTicking) return;
-    activeTicking = true;
-    window.requestAnimationFrame(updateActiveSection);
-  }
-
-  // um único ouvinte de rolagem: o cabeçalho é barato e atualiza na hora; a seção ativa (lê a
-  // geometria das seções) espera o próximo quadro
-  window.addEventListener(
-    "scroll",
-    () => {
+  const core = window.MDNMotion && window.MDNMotion.core;
+  if (core) {
+    core.onMeasure(measureSections);
+    core.onRead((y, vh, max) => { updateScrolled(); updateActiveSection(y, vh, max); });
+  } else {
+    // sem o núcleo: um ouvinte simples de rolagem, medindo no quadro
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      measureSections();
       updateScrolled();
-      requestActiveSection();
-    },
-    { passive: true },
-  );
-  window.addEventListener("resize", requestActiveSection);
-  updateActiveSection();
+      updateActiveSection(window.scrollY, window.innerHeight, root.scrollHeight - window.innerHeight);
+    };
+    const request = () => { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    update();
+  }
 
   /* ---------- 3. Menu mobile ---------- */
   function initMenu() {
@@ -167,7 +173,7 @@
     if (!hasObserver || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
 
     // Com as cenas de rolagem fixas (data-scenes="pin") o que está dentro do palco é conduzido
-    // pela rolagem (js/scenes.js); a entrada única por observador ficaria brigando com ele.
+    // pela rolagem (js/motion/scenes.js); a entrada única por observador ficaria brigando com ele.
     const pinnedScenes = root.dataset.scenes === "pin";
     const pending = Array.from(document.querySelectorAll("[data-reveal]")).filter(
       (el) =>

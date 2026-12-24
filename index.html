@@ -200,14 +200,14 @@
         };
         api.apply();
 
-        // se o motor (js/scenes.js) não iniciar depois da carga, volta ao layout estático e diz por quê
+        // se o motor (js/motion/core.js) não iniciar depois da carga, volta ao layout estático e diz por quê
         w.addEventListener("load", function () {
           w.setTimeout(function () {
             if (api.mode && !d.hasAttribute("data-engine")) {
               d.removeAttribute("data-scenes");
               d.setAttribute("data-scenes-why", "off:motor-nao-iniciou");
               api.mode = null;
-              if (w.console) console.warn("[MDN] Cenas de rolagem desligadas: o motor (js/scenes.js) não iniciou.");
+              if (w.console) console.warn("[MDN] Cenas de rolagem desligadas: o motor (js/motion/core.js) não iniciou.");
             }
           }, 1500);
         });
@@ -216,10 +216,11 @@
 
     <link rel="stylesheet" href="/assets/premium/premium.css" />
     <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
+    <script src="js/motion/core.js" defer></script>
+    <script src="js/motion/scenes.js" defer></script>
+    <script src="js/motion/hero.js" defer></script>
     <script src="js/main.js" defer></script>
-    <script src="js/scene.js" defer></script>
     <script src="js/extras.js" defer></script>
-    <script src="js/scenes.js" defer></script>
     <script src="js/autoplay.js" defer></script>
     <script src="/assets/vendor/gsap.min.js" defer></script>
     <script src="/assets/vendor/SplitText.min.js" defer></script>
@@ -376,14 +377,22 @@
 
     <main id="conteudo" tabindex="-1">
       <!-- ==================== HERO ==================== -->
-      <section class="hero" id="inicio" aria-labelledby="hero-title" data-scene="hero" data-pin data-tail="1" data-q="leave">
+      <!-- "Monumento": o monograma MDN em escala de arquitetura. A rolagem leva a câmera por dentro do D e a tela
+           do primeiro projeto pousa sobre a captura em HTML da seção seguinte (js/motion/hero.js).
+           Sem JS, sem WebGL ou com movimento reduzido fica a imagem parada, com o mesmo texto, links e prévias. -->
+      <section class="hero" id="inicio" aria-labelledby="hero-title" data-scene="hero" data-pin="always" data-tail="0.25">
        <div class="hero__stage" data-pinbox>
+        <div class="hero__bg"></div>
+        <div class="hero__scene" aria-hidden="true">
+          <picture class="hero__poster">
+            <source media="(max-aspect-ratio: 4/5)" srcset="assets/hero/monumento-retrato.webp" width="780" height="1688" />
+            <img src="assets/hero/monumento-1920.webp" srcset="assets/hero/monumento-1280.webp 1280w, assets/hero/monumento-1920.webp 1920w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
+          </picture>
+        </div>
+        <div class="hero__shade"></div>
         <div class="container hero__grid">
           <div class="hero__copy">
-            <p class="hero__eyebrow">MDN Solutions <span aria-hidden="true">/</span> Olinda e Recife</p>
-            <h1 class="hero__title" id="hero-title">
-              Sites e sistemas feitos <span class="hero__mark">sob medida</span> para o seu negócio.
-            </h1>
+            <h1 class="hero__title" id="hero-title"><span>Sites e sistemas</span> <span>feitos sob medida</span> <span>para o seu negócio.</span></h1>
             <p class="lead hero__subtitle">
               Criamos landing pages, sites profissionais e sistemas personalizados para negócios
               locais de Olinda, Recife e região.
@@ -398,134 +407,33 @@
                 <span>Conhecer serviços</span>
               </a>
             </div>
-
-            <!-- Prova logo na primeira dobra: clientes reais, cada um leva ao seu case -->
-            <div class="hero__recent">
-              <p class="hero__recent-label" id="recentes-label">Projetos recentes</p>
-              <ul class="hero__recent-list" aria-labelledby="recentes-label">
-                <li><a class="hero__recent-link" href="#trio-vilela"><img src="assets/projects/trio-mini.webp" alt="" width="112" height="112" fetchpriority="low" decoding="async" /><span>Trio Vilela</span></a></li>
-                <li><a class="hero__recent-link" href="#tio-pet"><img src="assets/projects/tiopet-mini.webp" alt="" width="112" height="112" fetchpriority="low" decoding="async" /><span>Tio Pet</span></a></li>
-                <li><a class="hero__recent-link" href="#studio-monique-marques"><img src="assets/projects/monique-mini.webp" alt="" width="112" height="112" fetchpriority="low" decoding="async" /><span>Studio Monique Marques</span></a></li>
-              </ul>
-            </div>
           </div>
 
-          <!-- Painel animado: navegador, logo, celular e balão, em camadas 3D -->
-          <div class="hero__art">
-            <div class="hero-visual" data-stage="hero" aria-hidden="true">
-              <div class="hero-visual__glow"></div>
-
-              <div class="hero-visual__world">
-              <svg class="hero-visual__svg" viewBox="0 0 640 560" fill="none">
-                <!-- Janela do navegador -->
-                <rect class="stroke stroke--mid" x="88" y="24" width="480" height="320" rx="20" pathLength="1" style="--delay: 0.05s; --duration: 1.2s" />
-                <path class="stroke stroke--soft" d="M88 64H568" pathLength="1" style="--delay: 0.35s; --duration: 0.6s" />
-                <circle class="stroke stroke--mid" cx="114" cy="44" r="5" pathLength="1" style="--delay: 0.45s; --duration: 0.4s" />
-                <circle class="stroke stroke--mid" cx="132" cy="44" r="5" pathLength="1" style="--delay: 0.5s; --duration: 0.4s" />
-                <circle class="stroke stroke--mid" cx="150" cy="44" r="5" pathLength="1" style="--delay: 0.55s; --duration: 0.4s" />
-                <rect class="stroke stroke--soft" x="176" y="33" width="240" height="22" rx="11" pathLength="1" style="--delay: 0.5s; --duration: 0.7s" />
-                <rect class="bar" x="192" y="41" width="96" height="6" rx="3" style="--delay: 0.8s" />
-
-                <!-- Texto e botão da página -->
-                <rect class="bar bar--strong" x="120" y="92" width="196" height="16" rx="8" style="--delay: 0.7s" />
-                <rect class="bar bar--strong" x="120" y="116" width="140" height="16" rx="8" style="--delay: 0.78s" />
-                <rect class="bar" x="120" y="148" width="212" height="6" rx="3" style="--delay: 0.86s" />
-                <rect class="bar" x="120" y="162" width="184" height="6" rx="3" style="--delay: 0.9s" />
-                <rect class="bar" x="120" y="176" width="198" height="6" rx="3" style="--delay: 0.94s" />
-                <rect class="stroke stroke--hi" x="120" y="198" width="108" height="30" rx="15" pathLength="1" style="--delay: 1.15s; --duration: 0.6s" />
-
-                <!-- Imagem (retângulo com X) -->
-                <rect class="stroke stroke--mid" x="352" y="92" width="84" height="136" rx="12" pathLength="1" style="--delay: 0.75s" />
-                <path class="stroke stroke--soft" d="M355.6 95.6 432.4 224.4" pathLength="1" style="--delay: 1s; --duration: 0.5s" />
-                <path class="stroke stroke--soft" d="M432.4 95.6 355.6 224.4" pathLength="1" style="--delay: 1.1s; --duration: 0.5s" />
-
-                <!-- Três cards pequenos -->
-                <rect class="stroke stroke--soft" x="284" y="256" width="46" height="64" rx="9" pathLength="1" style="--delay: 0.9s; --duration: 0.6s" />
-                <circle class="stroke stroke--mid" cx="297" cy="271" r="5" pathLength="1" style="--delay: 1.15s; --duration: 0.4s" />
-                <rect class="bar" x="292" y="286" width="30" height="4" rx="2" style="--delay: 1.25s" />
-                <rect class="bar" x="292" y="296" width="20" height="4" rx="2" style="--delay: 1.3s" />
-
-                <rect class="stroke stroke--soft" x="340" y="256" width="46" height="64" rx="9" pathLength="1" style="--delay: 0.98s; --duration: 0.6s" />
-                <circle class="stroke stroke--mid" cx="353" cy="271" r="5" pathLength="1" style="--delay: 1.23s; --duration: 0.4s" />
-                <rect class="bar" x="348" y="286" width="30" height="4" rx="2" style="--delay: 1.33s" />
-                <rect class="bar" x="348" y="296" width="20" height="4" rx="2" style="--delay: 1.38s" />
-
-                <rect class="stroke stroke--soft" x="396" y="256" width="46" height="64" rx="9" pathLength="1" style="--delay: 1.06s; --duration: 0.6s" />
-                <circle class="stroke stroke--mid" cx="409" cy="271" r="5" pathLength="1" style="--delay: 1.31s; --duration: 0.4s" />
-                <rect class="bar" x="404" y="286" width="30" height="4" rx="2" style="--delay: 1.41s" />
-                <rect class="bar" x="404" y="296" width="20" height="4" rx="2" style="--delay: 1.46s" />
-
-                <!-- Moldura do logo (o fundo preto cobre as linhas atrás) -->
-                <rect class="mask" x="24" y="240" width="232" height="232" rx="36" />
-                <rect class="stroke stroke--mid" x="24" y="240" width="232" height="232" rx="36" pathLength="1" style="--delay: 0.3s; --duration: 1s" />
-              </svg>
-
-              <!-- Capturas reais (Tio Pet) que preenchem o desenho conforme a rolagem: "do papel ao site".
-                   Só aparecem com as cenas de rolagem ligadas; as mesmas imagens são usadas em Projetos. -->
-              <div class="hero-visual__shot hero-visual__shot--browser">
-                <img src="assets/projects/tiopet-desktop-960.webp" srcset="assets/projects/tiopet-desktop-720.webp 720w, assets/projects/tiopet-desktop-960.webp 960w, assets/projects/tiopet-desktop-1600.webp 1600w, assets/projects/tiopet-desktop-2400.webp 2400w" sizes="(min-width: 60em) 560px, 72vw" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
-              </div>
-
-              <div class="hero-visual__logo">
-                <img class="logo" src="assets/img/logo-512.webp" alt="" width="512" height="512" />
-              </div>
-
-              <!-- Celular -->
-              <div class="hero-visual__phone">
-                <svg class="hero-visual__phone-svg" viewBox="450 158 160 316" fill="none">
-                  <rect class="mask" x="452" y="160" width="156" height="312" rx="28" />
-                  <rect class="stroke stroke--strong" x="452" y="160" width="156" height="312" rx="28" pathLength="1" style="--delay: 0.45s; --duration: 1s" />
-                  <rect class="stroke stroke--soft" x="510" y="174" width="40" height="8" rx="4" pathLength="1" style="--delay: 0.9s; --duration: 0.4s" />
-
-                  <rect class="bar bar--strong" x="472" y="198" width="96" height="10" rx="5" style="--delay: 1s" />
-                  <rect class="bar bar--strong" x="472" y="214" width="70" height="10" rx="5" style="--delay: 1.05s" />
-                  <rect class="bar" x="472" y="234" width="112" height="5" rx="2.5" style="--delay: 1.1s" />
-                  <rect class="bar" x="472" y="245" width="98" height="5" rx="2.5" style="--delay: 1.12s" />
-                  <rect class="stroke stroke--hi" x="472" y="262" width="76" height="22" rx="11" pathLength="1" style="--delay: 1.3s; --duration: 0.5s" />
-
-                  <rect class="stroke stroke--mid" x="472" y="298" width="116" height="84" rx="10" pathLength="1" style="--delay: 1.1s" />
-                  <path class="stroke stroke--soft" d="M475 301 585 379" pathLength="1" style="--delay: 1.35s; --duration: 0.5s" />
-                  <path class="stroke stroke--soft" d="M585 301 475 379" pathLength="1" style="--delay: 1.45s; --duration: 0.5s" />
-
-                  <rect class="bar" x="472" y="396" width="116" height="5" rx="2.5" style="--delay: 1.2s" />
-                  <rect class="bar" x="472" y="407" width="92" height="5" rx="2.5" style="--delay: 1.24s" />
-                  <path class="stroke stroke--soft" d="M510 456H550" pathLength="1" style="--delay: 1.2s; --duration: 0.4s" />
-                </svg>
-                <div class="hero-visual__shot hero-visual__shot--phone">
-                  <img src="assets/projects/tiopet-mobile-390.webp" srcset="assets/projects/tiopet-mobile-200.webp 200w, assets/projects/tiopet-mobile-390.webp 390w, assets/projects/tiopet-mobile-780.webp 780w" sizes="200px" alt="" width="390" height="844" loading="lazy" decoding="async" />
-                </div>
-              </div>
-
-              <div class="hero-visual__bubble">
-                <p>Olá! Quero tirar meu projeto do papel.</p>
-                <svg class="icon hero-visual__read" width="16" height="16"><use href="#icon-check-double" /></svg>
-              </div>
-              </div>
-            </div>
+          <!-- Prova na primeira dobra: capturas reais dos projetos, cada uma leva ao seu caso.
+               A primeira é a que voa até o D quando a rolagem começa. -->
+          <div class="hero__recent">
+            <p class="hero__recent-label" id="recentes-label">Projetos recentes</p>
+            <ul class="hero__recent-list" aria-labelledby="recentes-label">
+                <li><a class="hero__recent-link" href="#trio-vilela"><img src="assets/projects/trio-desktop-480.webp" srcset="assets/projects/trio-desktop-480.webp 480w, assets/projects/trio-desktop-720.webp 720w" sizes="(min-width: 60em) 14rem, 30vw" alt="" width="480" height="300" decoding="async" /><span>Trio Vilela</span></a></li>
+                <li><a class="hero__recent-link" href="#tio-pet"><img src="assets/projects/tiopet-desktop-480.webp" srcset="assets/projects/tiopet-desktop-480.webp 480w, assets/projects/tiopet-desktop-720.webp 720w" sizes="(min-width: 60em) 14rem, 30vw" alt="" width="480" height="300" decoding="async" /><span>Tio Pet</span></a></li>
+                <li><a class="hero__recent-link" href="#studio-monique-marques"><img src="assets/projects/monique-desktop-480.webp" srcset="assets/projects/monique-desktop-480.webp 480w, assets/projects/monique-desktop-720.webp 720w" sizes="(min-width: 60em) 14rem, 30vw" alt="" width="480" height="300" decoding="async" /><span>Studio Monique Marques</span></a></li>
+            </ul>
           </div>
         </div>
-
-        <p class="container hero__place location">
-          <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-map-pin" /></svg>
-          Atendimento em Olinda, Recife e região
-        </p>
-
-        <!-- Indicador de rolagem e véu da transição para os projetos (decorativos) -->
-        <div class="hero__cue" aria-hidden="true"><span>Role</span><i></i></div>
-        <div class="hero__veil" aria-hidden="true"></div>
        </div>
       </section>
 
       <!-- ==================== PROJETOS ==================== -->
       <!-- Cena 2: com as cenas de rolagem (telas largas) a seção vira um palco fixo e os projetos
-           deslizam na horizontal conforme a rolagem vertical; nos demais casos é a lista vertical. -->
+           deslizam na horizontal conforme a rolagem vertical; nos demais casos é a lista vertical.
+           data-lead: meia tela em que o palco já está preso sob o hero, enquanto a tela 3D pousa nele. -->
       <section
         class="section projects"
         id="projetos"
         aria-labelledby="projetos-title"
         data-scene="projects"
         data-pin
-        data-sheet
+        data-lead="0.5"
         data-tail="1"
         data-stations="3"
         data-hold="0.2"

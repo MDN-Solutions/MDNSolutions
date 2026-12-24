@@ -1,6 +1,6 @@
 /* ==========================================================================
    Projetos: linhas editoriais com cena 3D (captura real em perspectiva)
-   Ganchos de JS (js/scene.js): --rx/--ry/--px (ponteiro), --sp (-1 a 1, posição na tela).
+   A inclinação e o brilho que seguem o ponteiro vêm de js/motion/scenes.js.
    Atenção: .case__scene usa preserve-3d; mantenha overflow/filter/opacity fora dos pais diretos.
    ========================================================================== */
 
@@ -117,8 +117,7 @@
   inset: 5% 4% 5%;
   transform-style: preserve-3d;
   /* inclinação leve: o suficiente para dar profundidade sem borrar a captura do site */
-  transform: rotateX(calc(var(--rx, 0) * 1deg + 2deg))
-    rotateY(calc(var(--ry, 0) * 1deg + var(--sp, 0) * -4deg - 6deg));
+  transform: rotateX(2deg) rotateY(-6deg);
 }
 
 .case__media[data-live="true"] .case__scene {
@@ -131,7 +130,7 @@
   top: 0;
   left: 0;
   width: 92%;
-  transform: translate3d(calc(var(--px, 0) * -6px), 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 
 .case__phone {
@@ -139,7 +138,7 @@
   right: 0;
   bottom: 0;
   width: 22%;
-  transform: translate3d(calc(var(--px, 0) * 14px), 0, 70px);
+  transform: translate3d(0, 0, 70px);
 }
 
 .case__media[data-active="true"] {
@@ -148,8 +147,7 @@
 
 /* Alterna o lado da inclinação nos casos "flip": a borda mais próxima fica sempre do lado do texto */
 .case--flip .case__scene {
-  transform: rotateX(calc(var(--rx, 0) * 1deg + 2deg))
-    rotateY(calc(var(--ry, 0) * 1deg + var(--sp, 0) * -4deg + 6deg));
+  transform: rotateX(2deg) rotateY(6deg);
 }
 
 /* ---------- CTA do caso ---------- */

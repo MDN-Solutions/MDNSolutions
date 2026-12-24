@@ -1,8 +1,7 @@
 /* ==========================================================================
    Cenas de rolagem: regras comuns
-   O progresso vem de js/scenes.js, que escreve --e, --q, --x e --st em cada [data-scene]
-   (veja o cabeçalho do arquivo). Aqui ficam só o palco fixo e o que é compartilhado;
-   cada cena tem o seu arquivo em css/scenes/.
+   O movimento é escrito direto em cada elemento por js/motion/ (núcleo, cenas e hero). Aqui ficam só o
+   palco fixo e o que é compartilhado; o layout de cada cena está no seu arquivo em css/scenes/.
 
    html[data-scenes="pin"]   telas largas: [data-pin] vira trilho alto + palco position: sticky
    html[data-scenes="lite"]  telas pequenas: sem palco fixo, efeitos leves na rolagem normal
@@ -23,7 +22,7 @@ html[data-scenes="pin"] [data-scene][data-pin] {
   position: relative;
 }
 
-html[data-scenes="pin"] [data-pinbox] {
+html[data-scenes="pin"] [data-pinbox]:not(.hero__stage) {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -36,13 +35,13 @@ html[data-scenes="pin"] [data-scene][data-pin] {
 }
 
 /* Palco totalmente coberto pela seção seguinte: não pinta e sai da ordem de foco */
-html[data-scenes] [data-covered="true"] [data-pinbox] {
+html[data-scenes] [data-covered] [data-pinbox]:not(.hero__stage) {
   visibility: hidden;
 }
 
 /* ---------- Folha: a seção que sobe e cobre o palco anterior ----------
    A seção seguinte ao palco com data-tail sobe por cima dele (margem negativa de uma tela).
-   --e (da própria seção) vai de 0 a 1 enquanto a folha sobe. */
+   A barra e a luz são criadas por js/motion/scenes.js e se apagam enquanto a folha sobe. */
 
 html[data-scenes="pin"] [data-sheet] {
   position: relative;
@@ -52,38 +51,39 @@ html[data-scenes="pin"] [data-sheet] {
 
 /* barra de luz no topo da folha enquanto ela sobe */
 html[data-scenes="pin"] [data-sheet]::before {
-  content: "";
+  display: none; /* o fio de entrada das seções comuns (motion.css) */
+}
+
+.sheet-bar {
   position: absolute;
   inset: 0 0 auto;
   z-index: 3;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgb(var(--c-violet) / 0.95), transparent);
-  opacity: calc(1 - var(--e, 0));
   pointer-events: none;
 }
 
 /* luz que a folha projeta sobre o palco anterior enquanto sobe */
-html[data-scenes="pin"] [data-sheet]::after {
-  content: "";
+.sheet-glow {
   position: absolute;
   inset: auto 0 100%;
   z-index: 1;
   height: 14rem;
   background: linear-gradient(to top, rgb(var(--c-violet) / 0.22), transparent);
-  opacity: calc(1 - var(--e, 0));
   pointer-events: none;
 }
 
 /* ---------- Progresso de leitura no header (vale para os dois modos) ---------- */
 
-html[data-scenes] .header::after {
-  content: "";
+html[data-engine] .header::after {
+  display: none;
+}
+
+.header__progress {
   position: absolute;
   inset: auto 0 -1px;
   height: 2px;
   background: linear-gradient(90deg, rgb(var(--c-violet)), var(--c-white));
   transform-origin: left;
-  scale: var(--page, 0) 1;
-  animation: none;
-  animation-timeline: auto;
+  scale: 0 1;
 }

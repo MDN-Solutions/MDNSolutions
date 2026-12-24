@@ -1,10 +1,11 @@
 /* ==========================================================================
    Cena 4: serviços em papel
    Seção clara (data-tone="paper", tokens em css/base.css): é o respiro entre as seções escuras.
-   --st (0 a 2): serviço em foco. O item atual acende (barra, tinta, ícone cheio) e os outros recuam
+   O serviço em foco acende (barra, tinta, ícone cheio) e os outros recuam
    sem perder leitura; as janelas ilustrativas (esquemas de landing page, site e sistema, não são
    projetos) avançam em 3D e só a do foco mostra os rótulos numerados.
-   --e: a folha sobe inclinada e se deita (transição projetos → serviços). --x: ao sair, ela encolhe como um cartão.
+   Na entrada a folha sobe inclinada e se deita (transição projetos → serviços); ao sair, encolhe como um cartão.
+   Os números do movimento ficam em js/motion/scenes.js.
    Celular (lite): cada serviço acende quando passa pelo centro da tela. Estático: lista simples, em papel.
    ========================================================================== */
 
@@ -53,15 +54,10 @@ html[data-scenes="pin"] .services__sheet {
   padding-top: var(--header-h);
   border-top: 1px solid rgb(12 11 17 / 0.12);
   /* sobe com os cantos de cima arredondados e se deita; ao sair, vira um cartão que encolhe e arredonda embaixo */
-  border-radius: calc((1 - var(--e, 0)) * 2.25rem) calc((1 - var(--e, 0)) * 2.25rem) calc(var(--x, 0) * 2.25rem)
-    calc(var(--x, 0) * 2.25rem);
   background:
     radial-gradient(ellipse 48% 64% at 76% 56%, rgb(var(--c-violet) / 0.14), transparent 72%),
     var(--c-ink);
-  box-shadow: 0 -2.5rem 6rem -2rem rgb(0 0 0 / calc(0.6 * (1 - var(--e, 0))));
   transform-origin: 50% 100%;
-  transform: rotateX(calc((1 - var(--e, 0)) * 14deg));
-  scale: calc(1 - var(--x, 0) * 0.06);
 }
 
 html[data-scenes="pin"] .services__sheet::before {
@@ -102,12 +98,9 @@ html[data-scenes="pin"] .services__list {
   border-bottom: 0;
 }
 
-/* ---------- Serviço em foco: --a vale 1 no item atual e 0 nos demais ---------- */
+/* ---------- Serviço em foco ---------- */
 
 html[data-scenes="pin"] .service {
-  --o: calc(var(--i) - var(--st, 0));
-  --oa: clamp(0, max(var(--o), var(--o) * -1), 1);
-  --a: calc(1 - var(--oa));
   --pad: clamp(0.75rem, 2.2svh, 2rem);
   padding-block: var(--pad);
 }
@@ -132,31 +125,47 @@ html[data-scenes="pin"] .service__icon {
   height: clamp(2.5rem, 5.6svh, 3.25rem);
 }
 
-/* O que muda com o foco (telas largas e celular usam a mesma receita, cada um com o seu --a).
+/* O que muda com o foco (telas largas e celular usam a mesma receita, função service).
    Fora de foco o texto fica a ~4,7:1 de contraste no papel; o foco aparece pela barra violeta, pela
    tinta de fundo, pelo ícone cheio e pelo deslocamento, não só por transparência.
    (o ::after do .service é do brilho que segue o ponteiro, em motion.css) */
 html[data-scenes] .service {
   padding-left: 1.25rem;
-  border-top-color: rgb(var(--c-violet) / calc(0.14 + var(--a) * 0.5));
-  background: linear-gradient(90deg, rgb(var(--c-violet) / calc(var(--a) * 0.1)), transparent 80%);
-  box-shadow: inset calc(var(--a) * 3px) 0 0 rgb(var(--c-violet)); /* barra do foco, na borda esquerda */
-  translate: calc(var(--a) * 0.75rem) 0;
-}
-
-html[data-scenes] .service__title {
-  opacity: calc(0.62 + var(--a) * 0.38);
-}
-
-html[data-scenes] .service__text {
-  opacity: calc(0.72 + var(--a) * 0.28);
 }
 
 html[data-scenes] .service__icon {
-  border-color: rgb(var(--c-violet) / calc(0.3 + var(--a) * 0.7));
-  background: rgb(var(--c-violet) / calc(0.05 + var(--a) * 0.15));
+  position: relative;
   color: rgb(var(--c-violet));
-  box-shadow: 0 0 0 calc(var(--a) * 6px) rgb(var(--c-violet) / calc(var(--a) * 0.14));
+  transition: translate var(--dur) var(--ease-out); /* cor, borda e giro seguem a rolagem quadro a quadro */
+}
+
+/* tinta de fundo, barra na borda esquerda e anel do ícone: elementos próprios, só com opacity e scale */
+.service__wash {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(var(--c-violet) / 0.1), transparent 80%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.service__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: rgb(var(--c-violet));
+  transform-origin: left;
+  scale: 0 1;
+  pointer-events: none;
+}
+
+.service__halo {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 6px rgb(var(--c-violet) / 0.14);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---------- Janelas em camadas ---------- */
@@ -189,28 +198,20 @@ html[data-scenes="pin"] .deck__world {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(calc(var(--rx, 0) * 1deg + 7deg)) rotateY(calc(var(--ry, 0) * 1deg - 13deg));
 }
 
 html[data-scenes="pin"] .services[data-live="true"] .deck__world {
   will-change: transform;
 }
 
-html[data-scenes="pin"] .deck__layer {
-  --o: calc(var(--i) - var(--st, 0));
-  --oa: clamp(0, max(var(--o), var(--o) * -1), 1);
-  --a: calc(1 - var(--oa)); /* 1 na janela em foco */
+html[data-scenes="pin"] .deck__layer { /* 1 na janela em foco */
   position: absolute;
   inset: 12% 4% 12% 4%;
   container-type: inline-size;
-  opacity: calc(1 - var(--oa) * 0.5);
-  transform: translate3d(calc(var(--o) * 9%), calc(var(--o) * -10%), calc(var(--oa) * -200px + (1 - var(--oa)) * 60px))
-    rotateY(calc(var(--o) * 5deg));
 }
 
 /* rótulos numerados: aparecem só na janela em foco, um depois do outro */
 .deck__tag {
-  --t: clamp(0, calc((var(--a, 0) - 0.5 - var(--k, 0) * 0.1) * 4), 1);
   position: absolute;
   top: var(--y);
   left: var(--x);
@@ -227,8 +228,6 @@ html[data-scenes="pin"] .deck__layer {
   line-height: 1.1;
   white-space: nowrap;
   box-shadow: 0 0.7em 1.5em -0.7em rgb(35 20 110 / 0.5);
-  opacity: var(--t);
-  translate: 0 calc((1 - var(--t)) * 0.8em);
 }
 
 .deck__tag b {
@@ -696,12 +695,6 @@ html[data-scenes="pin"] .deck__layer {
   height: 2.2cqw;
   border: 1px solid rgb(var(--c-violet) / 0.55);
   border-radius: 99px;
-}
-
-/* ---------- Celular (lite): o serviço que passa pelo centro acende ---------- */
-
-html[data-scenes="lite"] .service {
-  --a: clamp(0, 1 - max(var(--q, 0.5) - 0.5, 0.5 - var(--q, 0.5)) * 3.6, 1);
 }
 
 /* ---------- Telas estreitas (< 75em): a lista ganha largura e a pilha de janelas encolhe um pouco ---------- */

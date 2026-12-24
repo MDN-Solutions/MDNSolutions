@@ -22,14 +22,14 @@
 }
 
 /* Giroscópio 3D: três anéis em planos diferentes cruzando a logo (que fica no centro).
-   js/scene.js escreve --rx/--ry (ponteiro); a rolagem gira os anéis (animation-timeline).
+   js/motion/scenes.js inclina com o ponteiro e gira os anéis com a rolagem.
    Sem JS, sem suporte ou com movimento reduzido a composição fica parada, em 3D.
    Não coloque overflow, filter, opacity<1 ou contain em .about__world/.orbit: achata o 3D. */
 .about__world {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(calc(var(--rx, 0) * 1.4deg + 12deg)) rotateY(calc(var(--ry, 0) * 1.4deg - 18deg));
+  transform: rotateX(12deg) rotateY(-18deg);
 }
 
 .about__visual[data-live="true"] .about__world {

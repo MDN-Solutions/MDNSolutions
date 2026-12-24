@@ -37,6 +37,7 @@
   animation: clients-scroll var(--clients-speed) linear infinite;
 }
 
+.clients[data-offscreen="true"] .clients__track, /* fora da tela: parada (js/extras.js) */
 .clients__viewport:hover .clients__track {
   animation-play-state: paused;
 }
