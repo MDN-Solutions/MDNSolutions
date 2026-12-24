@@ -326,18 +326,23 @@ Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de 
 
 ### Desempenho da rolagem
 
-Medianas de 5 passadas pela página inteira no Chrome com CPU 4x mais lenta, sem placa de vídeo (dezembro de 2026), antes e
-depois da troca de `js/scenes.js` pelos módulos de `js/motion/`. Computador em 1440×900, celular em 390×844 com toque.
+Medianas de 3 passadas pela página inicial inteira no Chrome com CPU 4x mais lenta, sem placa de vídeo, tudo na mesma máquina e
+na mesma hora (24/12/2026). "Antes" é o site com `js/scenes.js`; "Agora" é o motor de `js/motion/` com o quarto projeto e as
+funções novas (a página ficou 10% mais longa no computador e 15% no celular).
 
-| Métrica | Computador antes | Computador depois | Celular antes | Celular depois |
+| Métrica | Computador (1440×900) antes | Agora | Celular (390×844, com toque) antes | Agora |
 | --- | --- | --- | --- | --- |
-| Tarefas longas (> 50 ms) | 40 | 4 | 1 | 0 |
-| Recalcular estilo | 2.606 ms | 690 ms | 4.857 ms | 909 ms |
-| Quadro p95 | 150 ms | 66,7 ms | 49,9 ms | 33,4 ms |
-| Quadros desenhados | 233 | 432 | 809 | 888 |
+| Tarefas longas (> 50 ms) | 46 | 14 | 2 | 1 |
+| Recalcular estilo | 2.757 ms | 1.005 ms | 5.864 ms | 1.745 ms |
+| Quadro p95 | 133 ms | 83 ms | 50 ms | 33 ms |
+| Quadros desenhados | 229 | 404 | 817 | 989 |
 
-"Depois" é a versão que essa máquina recebe (hero em HTML, porque o 3D é recusado sem aceleração de vídeo). O 3D precisa ser
-conferido em aparelho com placa de vídeo.
+É a versão que essa máquina recebe (hero em HTML, porque o 3D é recusado sem aceleração de vídeo). O 3D precisa ser conferido
+em aparelho com placa de vídeo.
+
+Dois cuidados que valem para mudanças futuras: nada de `inherit` em filhos de elementos que a rolagem anima (o navegador
+recalcula todos os filhos a cada quadro), e o que fica abaixo da primeira tela sai do HTML quando pesa (o HTML da página
+inicial cabe na primeira leva de pacotes da rede, e isso aparece no tempo da primeira pintura).
 
 ## Testes e QA
 

@@ -220,7 +220,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  border-radius: inherit;
+  border-radius: var(--r-lg); /* não "inherit": a moldura muda a cada quadro e arrastaria todos os filhos no recálculo */
 }
 
 /* ---------- Ações do caso ---------- */

@@ -125,7 +125,7 @@
         sheetOpacity(n(1 - x * 0.55, 3));
         slide(`${n(-st * stepPx, 2)}px 0`);
         for (const p of panels) {
-          const o = p.i - st, oa = clamp(Math.abs(o));
+          const o = clamp(p.i - st, -1.6, 1.6), oa = clamp(Math.abs(o)); // longe da tela o painel fica parado: nada a escrever
           p.o = o;
           if (p.i === 0) p.land = ease(clamp(core.landing + q / 0.07));
           p.opacity(n(1 - oa * 0.7, 3));
