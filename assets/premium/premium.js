@@ -85,7 +85,7 @@
   // 2. Âncoras: rolagem suave, endereço atualizado e foco no destino para quem usa teclado
   document.addEventListener("click", (event) => {
     if (!lenis || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest("a[href^='#']");
+    const link = event.target.closest("a[href^='#']:not([data-orcamento])"); // o do orçamento abre as etapas (funcoes.js)
     if (!link || link.matches(".skip-link, .skip-link *")) return;
     const id = decodeURIComponent(link.getAttribute("href").slice(1));
     const alvo = id ? document.getElementById(id) : document.body;
@@ -109,7 +109,7 @@
     if (location.hash !== "#" + id) history.pushState(null, "", id ? "#" + id : location.pathname);
   });
 
-  // 3. Cortina: cobre a tela antes de trocar entre a página inicial e o catálogo
+  // 3. Cortina: cobre a tela antes de trocar de página
   const cortina = document.querySelector(".curtain");
   const pagina = (caminho) => caminho.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
   document.addEventListener("click", (event) => {

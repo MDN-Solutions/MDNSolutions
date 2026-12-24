@@ -7,10 +7,11 @@
  * O HTML já traz os dois, com a altura final: quando este arquivo chega, nada muda de lugar na página.
  * A seleção vale para as duas páginas na mesma aba (sessionStorage) e guarda só os ids das soluções e do tipo de
  * negócio: nenhum dado pessoal. Sem nada marcado, nada é guardado. Sem JavaScript ficam a lista e os links de antes.
- * Quem precisa saber da seleção escuta "mdn:pedido" no document (o formulário do catálogo faz isso).
+ * Quem precisa saber da seleção escuta "mdn:pedido" no document (o formulário do catálogo faz isso). O orçamento em
+ * etapas (orcamento.js) lê com selecao() e devolve com definir(): a folha e o assistente mostram sempre o mesmo pedido.
  */
 const CHAVE = "mdn-pedido";
-const NUMERO = "5581998576040";
+export const NUMERO = "5581998576040";
 const parado = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 export const SOLUCOES = {
@@ -20,21 +21,22 @@ export const SOLUCOES = {
   qr: "QR Code", nfc: "Placa NFC",
 };
 
-// Ponto de partida por tipo de negócio (os botões [data-negocio] estão no HTML). "projeto" é um trabalho real da MDN no
-// mesmo ramo (id do cartão), quando existe.
+// Ponto de partida por tipo de negócio (os botões [data-negocio] estão no HTML, com o mesmo nome). "projeto" é um trabalho
+// real da MDN no mesmo ramo (id do cartão), quando existe.
 export const NEGOCIOS = {
-  salao: { itens: ["landing", "agenda", "whatsapp", "instagram", "nfc"], projeto: "studio-monique-marques" },
-  loja: { itens: ["catalogo", "whatsapp", "instagram", "qr", "flow"], projeto: "make-express" },
-  comida: { itens: ["catalogo", "qr", "whatsapp", "instagram", "flow"] },
-  pet: { itens: ["site", "agenda", "whatsapp", "instagram", "flow"], projeto: "tio-pet" },
-  eventos: { itens: ["site", "links", "formulario", "whatsapp", "instagram"], projeto: "trio-vilela" },
-  saude: { itens: ["site", "agenda", "formulario", "cadastro"] },
-  servicos: { itens: ["landing", "formulario", "whatsapp", "instagram", "flow"] },
+  salao: { nome: "Salão ou estética", itens: ["landing", "agenda", "whatsapp", "instagram", "nfc"], projeto: "studio-monique-marques" },
+  loja: { nome: "Loja", itens: ["catalogo", "whatsapp", "instagram", "qr", "flow"], projeto: "make-express" },
+  comida: { nome: "Restaurante ou lanchonete", itens: ["catalogo", "qr", "whatsapp", "instagram", "flow"] },
+  pet: { nome: "Pet shop", itens: ["site", "agenda", "whatsapp", "instagram", "flow"], projeto: "tio-pet" },
+  eventos: { nome: "Banda ou eventos", itens: ["site", "links", "formulario", "whatsapp", "instagram"], projeto: "trio-vilela" },
+  saude: { nome: "Clínica ou consultório", itens: ["site", "agenda", "formulario", "cadastro"] },
+  servicos: { nome: "Prestador de serviço", itens: ["landing", "formulario", "whatsapp", "instagram", "flow"] },
 };
 
 /* ---------- Seleção ---------- */
 const itens = new Set();
 let negocio = "";
+let pronto = false; // a página tem lista e folha, e elas já foram montadas
 
 (function ler() {
   try {
@@ -65,7 +67,7 @@ export function linhas() {
   itens.forEach((id) => { if (!cobertos.has(id)) lista.push({ ids: [id], nome: SOLUCOES[id] }); });
   return lista;
 }
-export const nomeNegocio = () => { const b = negocio && document.querySelector(`[data-negocio="${negocio}"]`); return b ? b.textContent.trim() : ""; };
+export const nomeNegocio = () => (negocio ? NEGOCIOS[negocio].nome : "");
 
 export function mensagem() {
   const partes = ["Olá! Vim pelo site da MDN Solutions e quero um orçamento.", ""];
@@ -75,9 +77,20 @@ export function mensagem() {
 }
 
 function mudar(ids, entrar, de) {
-  ids.forEach((id) => (entrar ? itens.add(id) : itens.delete(id)));
+  ids.forEach((id) => {
+    if (entrar) itens.add(id); else itens.delete(id);
+    if (window.MDNEventos) window.MDNEventos.registrar("select_solution", { solucao: id, incluida: entrar });
+  });
   if (!itens.size) negocio = "";
   atualizar(de);
+}
+
+export const selecao = () => ({ itens: [...itens], negocio });
+export function definir(novo) {
+  itens.clear();
+  novo.itens.forEach((id) => { if (SOLUCOES[id]) itens.add(id); });
+  negocio = NEGOCIOS[novo.negocio] ? novo.negocio : "";
+  if (pronto) atualizar(); else guardar();
 }
 
 /* ---------- Tela ---------- */
@@ -227,7 +240,6 @@ async function voar(novos, antes) {
   });
 }
 
-let pronto = false;
 export function iniciar() {
   if (pronto || !alvos.length) return;
   pronto = true;

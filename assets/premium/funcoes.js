@@ -1,12 +1,14 @@
 /*
- * Funções do site (página inicial e catálogo). Este arquivo é só a porta de entrada: o módulo de cada função é
+ * Funções do site (todas as páginas). Este arquivo é só a porta de entrada: o módulo de cada função é
  * baixado na primeira vez que alguém usa (ou quando o ponteiro ou o foco chega perto do botão).
  *
  *  - Visor de projetos  [data-visor] dentro de [data-project]          → visor.js
  *  - Pedido             [data-solucao], [data-guia] e [data-bandeja]   → pedido.js (quando a lista chega perto)
  *  - Simulação da placa [data-toque]                                    → nfc.js (idem)
- *  - Caixa de exemplo   [data-caixa] no cartão do MDN Flow              → caixa.js (no clique)
+ *  - Nome no letreiro   [data-prova] na página inicial                  → prova.js (idem)
  *  - Prévias            .area__grid do catálogo, em telas largas        → previas.js (idem)
+ *  - Caixa de exemplo   [data-caixa] no cartão do MDN Flow              → caixa.js (no clique)
+ *  - Orçamento          a[data-orcamento]: perguntas em etapas          → orcamento.js (no clique; sem ele, vale o endereço do link)
  *  - Profundidade       catálogo                                        → profundidade.js (no primeiro gesto de rolagem)
  *  - Gestos e desenhos  cenas da página inicial                         → /js/motion/gestures.js e process-art.js
  * Sem JavaScript os botões não aparecem (data-com-js) e ficam os links normais. Com ele, tudo já está no HTML com o tamanho
@@ -69,6 +71,18 @@
   if (lista && guardado) ligarPedido(); // veio da outra página com soluções marcadas
   else aoChegarPerto(lista && lista.closest("section"), ligarPedido); // a seção toda: quem chega por baixo também
 
+  /* ---------- Orçamento em etapas ---------- */
+  let semEtapas = false; // o módulo falhou: os links voltam a valer pelo endereço
+  const pertoOrcamento = (evento) => (!semEtapas && evento.target.closest ? evento.target.closest("a[data-orcamento]") : null);
+
+  ["pointerover", "focusin"].forEach((tipo) => document.addEventListener(tipo, (evento) => { if (pertoOrcamento(evento)) modulo("orcamento").catch(() => {}); }, { passive: true }));
+  document.addEventListener("click", (evento) => {
+    const link = pertoOrcamento(evento);
+    if (!link || evento.defaultPrevented || evento.button || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+    evento.preventDefault();
+    modulo("orcamento").then((m) => m.abrir(link)).catch((erro) => { falha(erro); semEtapas = true; link.click(); });
+  });
+
   /* ---------- Cenas da página inicial: gestos e desenhos do processo ---------- */
   const processo = document.getElementById("como-funciona");
   if (processo) {
@@ -77,6 +91,13 @@
     const semDesenhos = (erro) => { falha(erro); processo.querySelectorAll("[data-arte]").forEach((lugar) => lugar.remove()); };
     aoChegarPerto(processo, () => plugin("DrawSVGPlugin").then(() => import("/js/motion/process-art.js")).then((m) => m.iniciar()).catch(semDesenhos).then(() => { processo.dataset.art = ""; }));
   }
+
+  /* ---------- "Veja com o nome do seu negócio" ---------- */
+  const prova = document.querySelector("[data-prova]");
+  aoChegarPerto(prova, () => modulo("prova").then((m) => m.iniciar(prova)).catch(falha));
+
+  /* ---------- Eventos: sem fornecedor ligado, nada sai do navegador (docs/eventos.md) ---------- */
+  window.addEventListener("load", () => { import("/assets/shared/eventos.js").catch(() => {}); }, { once: true });
 
   /* ---------- Profundidade na rolagem do catálogo ---------- */
   if (document.querySelector(".areas")) window.addEventListener("scroll", () => modulo("profundidade").then((m) => m.iniciar()).catch(falha), { passive: true, once: true });
