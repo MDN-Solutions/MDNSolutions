@@ -330,6 +330,7 @@
   top: 0;
   left: 0;
   border: 0;
+  color-scheme: light; /* sem isto o site herda o escuro desta página e abre no tema escuro, diferente da captura */
   background: #fff;
   opacity: 0;
   transform-origin: 0 0;

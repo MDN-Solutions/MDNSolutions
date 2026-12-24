@@ -95,6 +95,21 @@ function criar() {
   // a roda e o dedo fora do site também não chegam à página atrás (dentro do iframe, quem rola é o site)
   ["wheel", "touchmove"].forEach((tipo) => caixa.addEventListener(tipo, (e) => e.preventDefault(), { passive: false }));
   window.addEventListener("resize", () => { if (caixa.open) medir(); });
+  guardarFoco();
+}
+
+// O site do cliente pode pedir o foco ao abrir (o da Monique foca "Pular abertura"). Aí Esc e as setas iriam para ele, e o
+// visor pararia de responder. O foco volta, a não ser que a pessoa tenha entrado no site: com o mouse em cima dele ou com Tab.
+function guardarFoco() {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return; // no toque não há Esc, e o teclado da tela fecharia
+  let ultimo = null, tab = -1000, sobre = false;
+  caixa.addEventListener("focusin", (e) => { if (e.target !== ui.site) ultimo = e.target; });
+  caixa.addEventListener("keydown", (e) => { if (e.key === "Tab") tab = performance.now(); });
+  ui.tela.addEventListener("pointerenter", () => { sobre = true; });
+  ui.tela.addEventListener("pointerleave", () => { sobre = false; });
+  window.addEventListener("blur", () => window.setTimeout(() => {
+    if (caixa.open && ui.site && document.activeElement === ui.site && !sobre && performance.now() - tab > 400) (ultimo || ui.fechar).focus({ preventScroll: true });
+  }, 0));
 }
 
 function lerProjetos() {
@@ -170,7 +185,6 @@ function carregarSite(p) {
     caixa.setAttribute("data-pronto", "");
     ui.estado.textContent = "Este é o site no ar. Role e toque à vontade.";
   });
-  ui.estado.textContent = "Abrindo o site…";
   espera = window.setTimeout(() => { ui.estado.textContent = "O site está demorando. Se preferir, abra em nova aba."; }, 9000);
   site.src = p.url;
   ui.site = site;
@@ -186,6 +200,7 @@ function mostrar(i) {
   ui.nome.textContent = p.nome;
   ui.endereco.textContent = p.endereco;
   ui.link.href = p.url;
+  ui.estado.textContent = "Abrindo o site…";
   ui.link.setAttribute("aria-label", `Abrir o site ${p.nome} em nova aba`);
   ui.passos.forEach((b) => {
     const outro = projetos[(atual + Number(b.dataset.passo) + projetos.length) % projetos.length];

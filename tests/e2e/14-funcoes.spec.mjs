@@ -72,6 +72,36 @@ caso("VIS-005", { cat, descricao: "Sem internet o visor mostra a captura e avisa
   r(JSON.stringify(e)); expect(e.iframes).toBe(0); expect(e.capa).toBeGreaterThan(0);
 });
 
+caso("VIS-006", { cat, descricao: "Visor: o site do cliente pede o foco ao abrir e o teclado continua no visor", pre: "Site falso no lugar do Tio Pet, que foca um botão ao carregar e de novo depois (como a abertura em vídeo da Monique).", proc: "Abrir o Tio Pet, esperar os dois pedidos de foco e apertar → e depois Esc; repetir entrando no site com Tab", esperado: "→ passa para o próximo projeto e Esc fecha; com Tab a pessoa entra no site e o foco fica lá" }, async ({ page, r }) => {
+  await page.route(/^https:\/\/tio-pet\.vercel\.app\//, (rota) => rota.fulfill({ contentType: "text/html; charset=utf-8", body: "<!doctype html><html lang=pt-BR><title>Cliente</title><button id=b>Pular abertura</button><script>const f=()=>b.focus();f();setTimeout(f,500)</script></html>" }));
+  await abrir(page, CATALOGO, DESKTOP); await irPara(page, "[data-id='tio-pet']");
+  const botao = page.locator("[data-id='tio-pet'] .project__actions [data-visor]");
+  await botao.focus(); await page.mouse.move(5, 5); await page.keyboard.press("Enter");
+  await page.frameLocator(".visor__site").locator("#b").waitFor(); await page.waitForTimeout(1100);
+  const foco = await page.evaluate(() => document.activeElement.tagName);
+  await page.keyboard.press("ArrowRight"); await expect(page.locator(".visor__nome")).not.toHaveText("Tio Pet");
+  const proximo = await page.locator(".visor__nome").textContent();
+  await page.keyboard.press("Escape"); await expect(visor(page)).toBeHidden();
+  // entrar no site com Tab é escolha da pessoa: o foco não volta
+  await botao.focus(); await page.keyboard.press("Enter"); await page.frameLocator(".visor__site").locator("#b").waitFor(); await page.waitForTimeout(1100);
+  await page.locator(".visor__fechar").focus(); await page.keyboard.press("Tab"); await page.waitForTimeout(500);
+  const comTab = await page.evaluate(() => document.activeElement.tagName);
+  r(`depois dos pedidos do site o foco está em ${foco}; → levou a ${proximo}; Esc fechou; com Tab o foco fica em ${comTab}`);
+  expect(foco).toBe("BUTTON"); expect(comTab).toBe("IFRAME");
+});
+
+caso("VIS-007", { cat, descricao: "Visor: o site do cliente abre no tema claro, como na captura", pre: "Navegador sem emulação de tema; site falso com tema escuro automático.", proc: "Abrir o Tio Pet no visor e ler prefers-color-scheme dentro do site", esperado: "Tema claro, mesmo com a página da MDN escura" }, async ({ browser, r }) => {
+  const ctx = await browser.newContext({ colorScheme: null, viewport: DESKTOP, baseURL: process.env.BASE_URL || "http://127.0.0.1:4173" }); const page = await ctx.newPage();
+  await ctx.route((u) => !["127.0.0.1", "localhost"].includes(u.hostname), (rota) => rota.fulfill({ contentType: "text/html; charset=utf-8", body: "<!doctype html><html lang=pt-BR><title>Cliente</title><p>Cliente</p></html>" }));
+  try {
+    await page.goto(CATALOGO); await page.locator("[data-id='tio-pet'] .project__actions [data-visor]").click();
+    await page.frameLocator(".visor__site").locator("p").waitFor();
+    const escuro = await page.frameLocator(".visor__site").locator("html").evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
+    r(`tema escuro pedido ao site: ${escuro}`);
+    expect(escuro).toBe(false);
+  } finally { await ctx.close(); }
+});
+
 // ---------- Pedido ----------
 
 caso("PED-001", { cat, descricao: "Marcar soluções monta a mensagem do WhatsApp", proc: "Na página inicial, marcar Landing pages, WhatsApp e Instagram e Placas NFC, e abrir o pedido (interceptado)", esperado: `Nova aba em wa.me/${WA_NUMERO} com as três soluções, uma por linha` }, async ({ page, context, r }) => {
