@@ -1,0 +1,396 @@
+// Ideia compartilhada: o link (o que leva, o que recusa, como volta) e a continuação do pedido; personalização com contraste
+// conferido; logo local; apresentação; comparação com projetos reais; passo a passo.
+import AxeBuilder from "@axe-core/playwright";
+import { createHash } from "node:crypto";
+import { deflateSync } from "node:zlib";
+import { caso, expect, test, abrir, larguras, lerWhatsApp, WA_NUMERO } from "../helpers.mjs";
+import { CORES, RAMOS } from "../../demonstracoes/assets/js/dados.js";
+import { PADRAO, escrever, ler, nomeDeLink, validar, validarCor } from "../../demonstracoes/assets/js/ideia.js";
+import { contraste, leitura, paleta } from "../../demonstracoes/assets/js/visual.js";
+import { matriz } from "../../demonstracoes/assets/js/qr.js";
+
+const DEMO = "/demonstracoes/", DESKTOP = { width: 1440, height: 900 }, CELULAR = { width: 390, height: 844 };
+const pronta = (page) => page.waitForSelector("[data-bancada][data-pronta]");
+const bancada = async (page, vp = DESKTOP, hash = "", estado = null) => {
+  if (estado) await page.addInitScript((e) => { if (!sessionStorage.getItem("mdn-demo")) sessionStorage.setItem("mdn-demo", JSON.stringify(e)); }, estado);
+  await abrir(page, DEMO + hash, vp); await pronta(page);
+};
+const marcar = (page, seletor) => page.locator(seletor).evaluate((el) => el.click());
+const partilhar = async (page) => { await page.locator(".saida [data-compartilhar]").click(); await page.waitForSelector("dialog.partilha[open]"); return page.inputValue(".partilha__link"); };
+const naTela = (page) => page.evaluate(() => { const e = document.querySelector("[data-rolo] > .ex"); return { exemplo: document.querySelector(".aba[aria-selected=true]").dataset.exemplo, ramo: document.querySelector("input[name=ramo]:checked").value, nome: document.querySelector("#nome-negocio").value, ...e.dataset, cor: e.style.getPropertyValue("--cor") }; });
+const faixa = (page) => page.evaluate(() => { const c = document.querySelector("[data-chegada]"); return c.hidden ? "" : c.innerText.replace(/\n+/g, " / "); });
+const sessao = (page) => page.evaluate(() => ({ ...sessionStorage }));
+const outraPessoa = async (browser, page, link, vp = DESKTOP) => { const ctx = await browser.newContext({ viewport: vp, locale: "pt-BR" }), p = await ctx.newPage(), erros = []; p.on("pageerror", (e) => erros.push(e.message)); await p.goto(link); await pronta(p); return { ctx, p, erros }; };
+const sorte = (s) => () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+
+/* ==================== O link ==================== */
+const link = "Ideia compartilhada";
+
+caso("IDE-001", { cat: link, descricao: "Ida e volta: o link devolve exatamente as escolhas", proc: "Escrever e ler 400 ideias sorteadas, com e sem nome e pedido", esperado: "Tudo igual, até 420 caracteres, sem nada além de ids, cor e nome" }, async ({ r }) => {
+  const s = sorte(11), um = (l) => l[Math.floor(s() * l.length)], ruins = []; let maior = 0;
+  for (let i = 0; i < 400; i += 1) {
+    const ideia = validar({ ramo: um(Object.keys(RAMOS)), exemplo: um(["site", "catalogo", "agenda", "painel"]), tema: um(["claro", "tom", "escuro"]), layout: um(["letreiro", "vitrine", "cartaz"]), capa: um(["objeto", "trama", "lisa"]), letra: um(["", "moderna", "classica", "geometrica"]), cantos: um(["", "retos", "suaves", "redondos"]), marca: um(["nome", "simbolo"]), cor: um(["", "azul", "ambar", `#${Math.floor(s() * 0xffffff).toString(16).padStart(6, "0")}`]), fora: um([[], ["site.galeria"], ["site.galeria", "agenda.quem", "painel.caixa"]]) });
+    const nome = um(["", "Salão da Praia", "D'Ávila & Filhos (centro)", "Ótica São João!", "100% Nita."]), pedido = um([null, { itens: ["site", "agenda", "whatsapp"], quero: ["achar"], hoje: ["redes", "papel"], prazo: "semanas" }, { itens: [], quero: ["horarios"], hoje: [], prazo: "" }]);
+    const h = escrever(ideia, { nome, pedido }), v = ler(h); maior = Math.max(maior, h.length);
+    if (JSON.stringify(v.ideia) !== JSON.stringify({ ...ideia, nome }) || JSON.stringify(v.pedido) !== JSON.stringify(pedido && { itens: pedido.itens, quero: pedido.quero, hoje: pedido.hoje, prazo: pedido.prazo }) || v.trocados.length || !/^#[\w=&%,.-]+$/.test(h)) ruins.push(h);
+  }
+  r(`400 ideias; diferentes: ${ruins.length}; maior link: ${maior}; mínimo: ${escrever(PADRAO)}`); expect(ruins).toEqual([]); expect(maior).toBeLessThan(420);
+});
+
+caso("IDE-002", { cat: link, descricao: "O que não existe nas listas vira o padrão, sem erro", proc: "Ler links com versão errada, cortados, gigantes, com HTML, com nomes do protótipo e com valores trocados", esperado: "Nunca um valor de fora das listas; o que foi trocado fica anotado" }, async ({ r }) => {
+  const casos = ["#ideia=1&r=constructor&l=__proto__&t=toString", "#ideia=1&r=pet&c=javascript:alert(1)&f=%3Cb%3E", "#ideia=1&x=site.galeria,<b>,a.b,site.__proto__,constructor.x", "#ideia=1&r=pet&l=carta", "#ideia=1&n=%E0%A4%A&r=%", "#ideia=1&r=pet&r=loja&zz=1", "#ideia=1&e=site&m=logo"];
+  const listas = { ramo: Object.keys(RAMOS), exemplo: ["site", "catalogo", "agenda", "painel"], tema: ["claro", "tom", "escuro"], layout: ["letreiro", "vitrine", "cartaz"], letra: ["", "moderna", "classica", "geometrica"], marca: ["nome", "simbolo"] }, ruins = [];
+  const lidos = casos.map((h) => { const v = ler(h); for (const [k, l] of Object.entries(listas)) if (!l.includes(v.ideia[k])) ruins.push(`${h}: ${k}=${v.ideia[k]}`); if (v.ideia.cor && !CORES[v.ideia.cor] && !/^#[0-9a-f]{6}$/.test(v.ideia.cor)) ruins.push(`${h}: cor`); return `${v.trocados.join("+") || "nada"} trocado`; });
+  const nulos = ["", "#agenda", "#ideia", "#comparar"].map(ler), erros = ["#ideia=", "#ideia=2&r=pet", `#ideia=1&n=${"A".repeat(3000)}`].map((h) => ler(h).erro);
+  r(`${lidos.join(" | ")}; erros: ${erros}; partes: ${ler(casos[2]).ideia.fora}`);
+  expect(ruins).toEqual([]); expect(nulos).toEqual([null, null, null, null]); expect(erros).toEqual(["versao", "versao", "grande"]); expect(ler(casos[2]).ideia.fora).toEqual(["site.galeria"]); expect(ler(casos[3]).trocados).toEqual(["layout"]);
+  [null, 3, "x", [], { ramo: { a: 1 }, nome: 5, cor: ["#fff"], fora: "abc" }].forEach((lixo) => expect(validar(lixo)).toEqual(PADRAO));
+});
+
+caso("IDE-003", { cat: link, descricao: "Nome no link: só passa o que parece nome", proc: "Passar nomes comuns, código, telefone, e-mail, endereço e caracteres que invertem o texto", esperado: "Nomes iguais; o resto não entra" }, async ({ r }) => {
+  const bons = ["Salão da Praia", "Barbearia 1922", "D'Ávila", "Café ☕ da Ana", "Loja (centro)", "24 Horas", "Dona Zefa – Doces", "Nº 1", "Dr. João", "S.O.S. Pet"], maus = ["<img src=x onerror=f()>", "Pix 81 99999-9999", "a@b.co", "golpe.com", "ganhe.vip", "www.golpe", "https://x", "{{7*7}}", "\uFFFD"];
+  const lidos = maus.map(nomeDeLink); r(`${bons.map(nomeDeLink)} | recusados: ${lidos.filter((x) => x === "").length}/${maus.length}; com inversor: "${nomeDeLink("Nita\u202E moc")}"`);
+  expect(bons.map(nomeDeLink)).toEqual(bons); expect(lidos).toEqual(maus.map(() => "")); expect(nomeDeLink("Nita\u202E\u0000 Modas")).toBe("Nita Modas"); expect(nomeDeLink("x".repeat(80))).toHaveLength(26);
+});
+
+caso("IDE-004", { cat: link, descricao: "Quem abre o link vê a mesma demonstração", proc: "Montar três ideias diferentes, copiar o link de cada uma e abrir em outra sessão", esperado: "Exemplo, ramo, cor, fundo, letra, cantos, composição, capa, marca e partes iguais; sem o nome, porque a caixa não foi marcada" }, async ({ page, browser, r }) => {
+  await bancada(page); const vistos = [];
+  for (const [nome, ajustes, aba] of [["Patas", ["ramo][value=pet", "layout][value=vitrine", "tema][value=tom", "cantos][value=redondos", "marca][value=simbolo"], "site"], ["Sabor", ["ramo][value=comida", "cor][value=verde", "tema][value=escuro", "letra][value=classica"], "catalogo"], ["Zé", ["ramo][value=servicos", "layout][value=cartaz", "capa][value=trama", "letra][value=moderna"], "agenda"]]) {
+    await page.locator("#aba-site").click(); await page.fill("#nome-negocio", nome); for (const a of ajustes) await marcar(page, `input[name=${a}]`);
+    if (aba !== "site") { await page.locator(`#aba-${aba}`).click(); await page.waitForSelector({ catalogo: "[data-rolo] .ex-loja", agenda: "[data-rolo] .ex-agenda" }[aba]); }
+    const url = await partilhar(page), meu = await naTela(page); await page.keyboard.press("Escape"); const o = await outraPessoa(browser, page, url), dele = await naTela(o.p); await o.ctx.close();
+    vistos.push(url.split("#")[1]); expect(dele).toEqual({ ...meu, nome: "" }); expect(o.erros).toEqual([]);
+  }
+  r(vistos.join(" | "));
+});
+
+for (const [id, vp] of [["IDE-005", DESKTOP], ["IDE-006", CELULAR]]) {
+  caso(id, { cat: link, descricao: `Montar, compartilhar e outra pessoa continuar o pedido (${vp.width}px)`, proc: "Personalizar, responder parte do orçamento, compartilhar com o nome; em outra sessão abrir o link, tocar em 'Continuar o pedido' e ler a mensagem", esperado: "O orçamento abre na etapa seguinte, com tudo o que foi marcado, o que foi testado e o link que abre igual" }, async ({ page, browser, r }) => {
+    await bancada(page, vp); await page.fill("#nome-negocio", "Patas & Cia"); await marcar(page, "input[name=ramo][value=pet]"); await marcar(page, "input[name=layout][value=vitrine]");
+    await page.locator(".saida [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]"); await marcar(page, "[name=orc-hoje][value=redes]"); await page.locator(".orc__pe .orc__botao").click(); await marcar(page, "[name=orc-quero][value=horarios]"); await page.locator(".orc__pe .orc__botao").click(); await marcar(page, "[name=orc-solucao][value=nfc]"); await page.keyboard.press("Escape");
+    await expect(page.locator(".saida [data-orcamento]")).toHaveText("Continuar o pedido"); await partilhar(page); await page.locator(".partilha__nome input").check(); const url = await page.inputValue(".partilha__link");
+    const { ctx, p, erros } = await outraPessoa(browser, page, url, vp); const aviso = await faixa(p);
+    await p.locator(".chegada [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); const onde = await p.locator(".orc__conta").textContent(), nota = await p.locator(".orc__retomada").textContent();
+    await p.locator(".orc__passos button").last().click(); const texto = await p.inputValue(".orc__papel"), w = lerWhatsApp(await p.locator("[data-orc-abrir]").getAttribute("href")), abre = texto.match(/Para abrir igual: (\S+)/)[1];
+    await p.locator(".orc__passos button").nth(2).click(); const marcados = await p.$$eval("[name=orc-solucao]:checked", (l) => l.map((x) => x.value)); await p.goto("about:blank"); await p.goto(abre); await pronta(p); const igual = await naTela(p); await ctx.close();
+    r(`${aviso} | ${onde}: ${nota} | ${texto.replace(/\n+/g, " / ")}`);
+    expect(aviso).toContain("4 soluções já marcadas"); expect(aviso).toContain("Continuar o pedido"); expect(onde).toBe("Etapa 4 de 5"); expect(marcados.sort()).toEqual(["agenda", "nfc", "site", "whatsapp"]);
+    for (const parte of ["Meu negócio: pet shop", "Hoje: só no Instagram ou WhatsApp", "Quero: organizar horários", "- Placa NFC", "- Nome do negócio: Patas & Cia", "- Composição: vitrine, com objeto na capa"]) expect(texto).toContain(parte);
+    expect(w).toEqual({ host: "wa.me", numero: WA_NUMERO, texto }); expect(abre).not.toContain("Patas"); expect(igual).toMatchObject({ ramo: "pet", layout: "vitrine" }); expect(erros).toEqual([]);
+  });
+}
+
+caso("IDE-007", { cat: link, descricao: "Só vai no link o que a pessoa vê que vai", proc: "Com nome, logo, pedido no catálogo e texto no orçamento, abrir Compartilhar sem marcar nada e depois marcando o nome", esperado: "Sem o nome até marcar; logo, pedidos, cliente e textos nunca; a janela diz o que vai e o que fica" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "", { ramo: "loja", exemplo: "catalogo", nome: "Segredo da Nita" }); await page.setInputFiles("[data-logo-arquivo]", { name: "logo.png", mimeType: "image/png", buffer: comMargem([200, 30, 60]) }); await page.waitForFunction(() => document.querySelector("[data-rolo] .ex").dataset.marca === "logo");
+  await page.locator("[data-rolo] [data-mais]").first().click(); await page.fill("[data-rolo] [name=quem]", "Fulana"); await page.click("[data-rolo] .ex-pedido [type=submit]");
+  await page.locator(".saida [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]"); await page.locator(".orc__passos button").nth(3).click(); await page.fill(".orc textarea", "Texto particular"); await page.keyboard.press("Escape");
+  const antes = await partilhar(page), dizAntes = await page.locator(".partilha__conta").innerText(); await page.locator(".partilha__nome input").check(); const depois = await page.inputValue(".partilha__link"), dizDepois = await page.locator(".partilha__conta").innerText();
+  r(`${antes.split("#")[1]} → ${depois.split("#")[1]} | ${dizAntes.replace(/\n+/g, " ")}`);
+  expect(decodeURIComponent(antes)).not.toMatch(/Segredo|Fulana|particular|m=logo|data:|blob:/i); expect(decodeURIComponent(depois)).toContain("Segredo da Nita"); expect(decodeURIComponent(depois)).not.toMatch(/Fulana|particular|m=logo|data:|blob:/i);
+  expect(dizAntes).toContain("O nome do negócio, o logo"); expect(dizAntes).toContain("1 solução marcada"); expect(dizDepois).toContain("o nome do negócio;");
+});
+
+caso("IDE-008", { cat: link, descricao: "Copiar e mandar: o que foi copiado é o link, e o WhatsApp abre sem número", proc: "Copiar; ler a área de transferência e a resposta do botão; ler o link do WhatsApp", esperado: "Texto igual ao do campo, botão confirma, wa.me sem destinatário e só no toque" }, async ({ page, context, r }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {}); const janelas = []; context.on("page", (p) => janelas.push(p.url())); await bancada(page); const url = await partilhar(page), copiar = page.locator(".partilha__copiar button");
+  await copiar.click(); await expect(copiar).toHaveText("Link copiado"); const t = await page.evaluate(() => navigator.clipboard.readText()), dito = await page.locator(".partilha__dito").textContent(), w = new URL(await page.locator(".partilha__outros a").getAttribute("href"));
+  await expect(copiar).toHaveText("Copiar link", { timeout: 5000 }); r(`${t} | ${dito} | ${w.host}${w.pathname}`);
+  expect(t).toBe(url); expect(dito).toContain("Guarde um para você"); expect(w.host + w.pathname).toBe("wa.me/"); expect(w.searchParams.get("text")).toContain(url); expect(janelas).toEqual([]);
+});
+
+caso("IDE-009", { cat: link, descricao: "As escolhas não passam pelo servidor nem ao compartilhar nem ao abrir", proc: "Abrir um link com nome e pedido, compartilhar de novo e olhar todos os pedidos de rede", esperado: "Só GET do próprio site, nenhum com a ideia, o nome ou o pedido" }, async ({ page, r }) => {
+  const pedidos = []; page.on("request", (q) => pedidos.push([q.method(), q.url()])); await bancada(page, DESKTOP, "#ideia=1&n=Segredo%20da%20Nita&r=loja&s=site,agenda"); await partilhar(page); await page.waitForTimeout(400);
+  const fora = pedidos.filter(([m, u]) => m !== "GET" || !(u.startsWith(new URL(page.url()).origin) || u.startsWith("data:") || u.startsWith("blob:")) || /ideia=|Segredo/i.test(decodeURIComponent(u).split("#")[0])); r(`${pedidos.length} pedidos; estranhos: ${fora.length}`);
+  expect(pedidos.length).toBeGreaterThan(10); expect(fora).toEqual([]);
+});
+
+caso("IDE-010", { cat: link, descricao: "Link quebrado explica o que houve e a página continua funcionando", proc: "Abrir links com versão errada, gigante, com HTML e cortado, e uma âncora com nome interno do JavaScript; depois usar a página", esperado: "Aviso com saída; nada executado; nome digitado aparece no exemplo; a âncora estranha abre o site de exemplo sem aviso" }, async ({ page, r }) => {
+  const vistos = []; await page.addInitScript(() => { window.alert = () => { window.__alerta = true; }; });
+  for (const h of ["#ideia=9&r=pet", `#ideia=1&n=${"A".repeat(2000)}`, "#ideia=1&r=%3Cscript%3Ealert(1)%3C/script%3E&n=%3Cimg%20src=x%20onerror=alert(1)%3E", "#ideia=1&r=pet&f=escuro&l=carta"]) {
+    await page.goto("about:blank"); await page.evaluate(() => {}); await page.goto(DEMO + h); await pronta(page); await page.waitForTimeout(150); vistos.push(await faixa(page)); const e = await naTela(page);
+    expect(await page.evaluate(() => [window.__alerta, document.querySelectorAll("[data-rolo] img, [data-rolo] script").length])).toEqual([undefined, 0]); expect(["letreiro"]).toContain(e.layout);
+    await page.fill("#nome-negocio", "Teste"); await expect(page.locator("[data-rolo] .ex-marca")).toHaveText("Teste"); await page.evaluate(() => sessionStorage.clear());
+  }
+  await page.goto("about:blank"); await page.goto(`${DEMO}#constructor`); await pronta(page); const nome = (await naTela(page)).exemplo; await page.evaluate(() => { location.hash = "toString"; }); await page.waitForTimeout(200); vistos.push(`#constructor abre: ${nome}`); expect(nome).toBe("site"); await expect(page.locator("[data-aviso]")).toBeEmpty();
+  r(vistos.join(" | ")); expect(vistos[0]).toContain("Este link não abriu a ideia"); expect(vistos[1]).toContain("Montar a minha"); expect(vistos[0]).not.toContain("orçamento"); expect(vistos[2]).toContain("ficou no padrão"); expect(vistos[3]).toContain("Pet".toLowerCase());
+});
+
+caso("IDE-011", { cat: link, descricao: "Abrir um link não apaga a ideia que já estava na aba", proc: "Montar uma ideia, abrir o link de outra pessoa na mesma aba e tocar em 'Voltar à minha'", esperado: "Aparece a recebida; depois volta tudo o que era da pessoa" }, async ({ page, r }) => {
+  await bancada(page); await page.fill("#nome-negocio", "Meu Salão"); await marcar(page, "input[name=cor][value=rosa]"); await marcar(page, "input[name=layout][value=cartaz]"); await page.waitForTimeout(600); const minha = await naTela(page);
+  await page.goto("/duvidas/"); await page.goto(`${DEMO}#ideia=1&r=loja&l=vitrine&n=Loja%20da%20Ana`); await pronta(page); const dela = await naTela(page), aviso = await faixa(page);
+  await page.click("[data-minha]"); await expect(page.locator("#nome-negocio")).toHaveValue("Meu Salão"); const volta = await naTela(page), depois = [await faixa(page), await page.evaluate(() => location.hash), (await sessao(page))["mdn-demo-minha"]];
+  r(`${JSON.stringify(minha)} → ${JSON.stringify(dela)} → ${JSON.stringify(volta)}`); expect(dela).toMatchObject({ ramo: "loja", layout: "vitrine", nome: "Loja da Ana" }); expect(aviso).toContain("Voltar à minha"); expect(volta).toEqual(minha); expect(depois).toEqual(["", "", undefined]);
+});
+
+caso("IDE-012", { cat: link, descricao: "Voltar à página: recarregar, trocar de página e voltar mantêm o que está na tela", proc: "Abrir um link; trocar de aba e recarregar; mudar o fundo; recarregar; ir a Dúvidas e voltar", esperado: "O endereço guarda o link até a primeira mudança; depois some, avisa e vale o que a pessoa fez" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "#ideia=1&r=loja&l=vitrine&n=Loja%20da%20Ana"); const h = () => page.evaluate(() => location.hash); const h0 = await h();
+  await page.click("#aba-catalogo"); await page.waitForSelector("[data-rolo] .ex-loja"); const h1 = await h(); await page.reload(); await pronta(page); const a = await naTela(page);
+  await marcar(page, "input[name=tema][value=escuro]"); const h2 = await h(), aviso = await faixa(page); await page.reload(); await pronta(page); const b = await naTela(page), semFaixa = await faixa(page);
+  await page.goto("/duvidas/"); await page.goBack(); await pronta(page); const c = await naTela(page);
+  r(`endereço: ${h0} → ${h1} → "${h2}"; ${aviso} | ${JSON.stringify(c)}`); expect(h1).toBe(h0); expect(a).toMatchObject({ exemplo: "catalogo", ramo: "loja", tema: "claro" }); expect(h2).toBe(""); expect(aviso).toContain("Esta versão agora é sua"); expect(b).toMatchObject({ tema: "escuro", nome: "Loja da Ana", exemplo: "catalogo" }); expect(semFaixa).toBe(""); expect(c).toEqual(b);
+});
+
+caso("IDE-013", { cat: link, descricao: "Outro link colado na mesma aba abre, e o botão voltar do navegador não desfaz mudanças", proc: "Trocar o endereço por outro link; mudar a cor depois de ir a uma âncora; voltar no histórico", esperado: "A segunda ideia entra; a mudança de cor continua" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "#ideia=1&r=pet"); await page.evaluate(() => { location.hash = "ideia=1&r=saude&c=verde&f=tom"; }); await expect(page.locator("input[name=ramo][value=saude]")).toBeChecked(); const a = await naTela(page);
+  await page.evaluate(() => { location.hash = "comparar"; }); await marcar(page, "input[name=cor][value=azul]"); await page.goBack(); await page.waitForTimeout(400); const b = await naTela(page);
+  r(`${JSON.stringify(a)} → ${JSON.stringify(b)}`); expect(a).toMatchObject({ ramo: "saude", tema: "tom", cor: CORES.verde.cor }); expect(b).toMatchObject({ ramo: "saude", cor: CORES.azul.cor });
+});
+
+caso("IDE-014", { cat: link, descricao: "Voltar ao começo limpa tudo, inclusive logo e link, e dá para desfazer", proc: "Abrir um link, pôr logo, cor própria, letra e cantos; voltar ao começo; olhar o que ficou guardado; desfazer", esperado: "Estado inicial, sem logo nem ideia guardada e endereço limpo; Desfazer traz tudo de volta" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "#ideia=1&r=loja&n=Nita"); await page.setInputFiles("[data-logo-arquivo]", { name: "l.png", mimeType: "image/png", buffer: comMargem([20, 90, 200]) }); await page.waitForFunction(() => document.querySelector("[data-rolo] .ex").dataset.marca === "logo");
+  for (const s of ["letra][value=classica", "cantos][value=redondos"]) await marcar(page, `input[name=${s}]`); await page.fill("[data-cor-codigo]", "#0a8f6a"); await page.press("[data-cor-codigo]", "Enter"); const antes = await naTela(page);
+  await page.click("[data-restaurar]"); await expect(page.locator("[data-aviso]")).toContainText("Tudo de volta ao começo."); const limpo = await naTela(page), g = await sessao(page), foco = await page.evaluate(() => document.activeElement.textContent), hash = await page.evaluate(() => location.hash);
+  await page.keyboard.press("Enter"); await expect(page.locator("#nome-negocio")).toHaveValue("Nita"); const volta = await naTela(page); r(`${JSON.stringify(limpo)}; guardado: ${Object.keys(g)}; foco: ${foco}`);
+  expect(limpo).toEqual({ exemplo: "site", ramo: "salao", nome: "", tema: "claro", layout: "letreiro", capa: "objeto", marca: "nome", cor: CORES.violeta.cor }); expect(Object.keys(g)).toEqual(["mdn-demo"]); expect(JSON.parse(g["mdn-demo"])).toMatchObject({ nome: "", cor: "", letra: "", cantos: "", marca: "nome", fora: [] }); expect([foco, hash]).toEqual(["Desfazer", ""]);
+  expect(volta).toEqual(antes); await expect.poll(async () => (await sessao(page))["mdn-demo-logo"] || "").toContain("data:image/");
+});
+
+caso("IDE-015", { cat: link, descricao: "Prévia e comparação são cópias paradas: sem foco, sem ids repetidos e fora do leitor de tela", proc: "Abrir Compartilhar com a comparação já montada; procurar ids repetidos e foco dentro das cópias com 40 Tabs", esperado: "Nenhum id repetido; o Tab nunca entra numa cópia" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "", { exemplo: "agenda", nome: "Nita" }); await page.locator("[data-cotejo-quadro]").scrollIntoViewIfNeeded(); await page.waitForSelector("[data-cotejo-teste] .ex"); await partilhar(page); await page.waitForSelector(".partilha__tela .ex");
+  const ids = await page.evaluate(() => { const l = [...document.querySelectorAll("[id]")].map((e) => e.id); return l.filter((x, i) => l.indexOf(x) !== i); }); let dentro = 0;
+  for (let i = 0; i < 40; i += 1) { await page.keyboard.press("Tab"); dentro += await page.evaluate(() => (document.activeElement.closest(".espelho") ? 1 : 0)); }
+  const escondidas = await page.$$eval(".espelho", (l) => l.map((e) => !!e.closest("[inert]") && !!e.closest("[aria-hidden=true]"))); r(`ids repetidos: ${ids}; foco em cópia: ${dentro}; cópias: ${escondidas.length}`); expect(ids).toEqual([]); expect(dentro).toBe(0); expect(escondidas).toEqual([true, true]);
+});
+
+// impressões digitais de códigos gerados pelo pacote "qrcode" (Python), nível L, máscara 2, e lidos pelo zxing-cpp
+const QR = [["#ideia=1&r=salao", 33, "de8da27ea99a0c520244dea7582bb73390da6fc55138f3001d193c7fc20b74b6"], ["#ideia=1&n=Patas%20%26%20Cia&r=pet&f=tom&l=vitrine&b=redondos&c=0a8f6a&s=site,agenda,whatsapp&q=horarios&h=redes&p=semanas", 49, "34f35e5685645adcd22678d53f1a1767deebff9a4bbb8bbc5eaafd814a5654bc"], [`#ideia=1&r=comida&e=catalogo&x=${Array(25).fill("site.galeria").join(",")}`, 69, "94eefd88f109b20e1bd3ecbfd763c54b6b7eca6325caf0e3345c5bce9cb89b6a"]];
+caso("IDE-016", { cat: link, descricao: "O QR Code é o do link que está no campo", proc: "Comparar três códigos com os de outra ferramenta; abrir Compartilhar, marcar o nome e comparar o desenho com o link", esperado: "Módulo por módulo igual; o desenho muda junto com o link; no celular só aparece quando a pessoa pede" }, async ({ page, r }) => {
+  const digital = (m) => createHash("sha256").update(m.map((l) => l.map((c) => (c ? 1 : 0)).join("")).join("\n")).digest("hex"), lados = QR.map(([h]) => matriz(`https://www.mdnsolutions.com.br${DEMO}${h}`)); expect(lados.map((m) => [m.length, digital(m)])).toEqual(QR.map(([, l, d]) => [l, d]));
+  const esperado = (t) => { const m = matriz(t); let d = ""; m.forEach((l, y) => { for (let x = 0; x < l.length; x += 1) if (l[x]) { let w = 1; while (l[x + w]) w += 1; d += `M${x + 4} ${y + 4}h${w}v1h-${w}z`; x += w; } }); return d; }, desenho = () => page.locator(".partilha__codigo path").getAttribute("d");
+  await bancada(page, DESKTOP, "", { nome: "Nita" }); const a = await partilhar(page); await expect.poll(desenho).toBe(esperado(a)); await page.locator(".partilha__nome input").check(); const b = await page.inputValue(".partilha__link"); await expect.poll(desenho).toBe(esperado(b)); await page.keyboard.press("Escape");
+  await page.setViewportSize(CELULAR); await partilhar(page); const antes = await page.locator(".partilha__codigo").isVisible(); await page.click(".partilha__ver"); await expect(page.locator(".partilha__codigo svg")).toBeVisible(); r(`lados ${lados.map((m) => m.length)}; no celular antes de pedir: ${antes}`); expect(a).not.toBe(b); expect(antes).toBe(false);
+});
+
+caso("IDE-017", { cat: link, descricao: "Sem armazenamento no navegador, abrir e compartilhar continuam funcionando", pre: "sessionStorage bloqueado (lança erro ao ler e gravar).", proc: "Abrir um link, mudar uma cor, compartilhar e levar ao orçamento", esperado: "Ideia aplicada, link novo com a cor, orçamento aberto, sem exceção" }, async ({ page, r }) => {
+  const erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.addInitScript(() => { Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("bloqueado", "SecurityError"); } }); });
+  await bancada(page, DESKTOP, "#ideia=1&r=pet&l=cartaz"); const a = await naTela(page); await marcar(page, "input[name=cor][value=rosa]"); const nota = await page.locator("[data-guardado]").textContent(), url = await partilhar(page); await page.keyboard.press("Escape"); await page.locator(".saida [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]");
+  r(`${JSON.stringify(a)}; ${nota}; ${url.split("#")[1]}; erros: ${erros.join(" | ") || "nenhum"}`); expect(a).toMatchObject({ ramo: "pet", layout: "cartaz" }); expect(nota).toBe("Vale até recarregar"); expect(url).toContain("c=rosa"); expect(erros).toEqual([]);
+});
+
+/* ==================== Personalização e contraste ==================== */
+const pers = "Personalização e contraste";
+const nivel = (n) => Array.from({ length: n }, (_, i) => Math.round((i * 255) / (n - 1)).toString(16).padStart(2, "0"));
+
+caso("PER-001", { cat: pers, descricao: "Qualquer cor continua legível em qualquer fundo", proc: "Calcular os três pares de texto para 4.096 cores, três fundos e duas composições (24.576 combinações)", esperado: "Todos com pelo menos 4,5:1" }, async ({ r }) => {
+  let menor = [99], n = 0; const v = nivel(16);
+  for (const a of v) for (const b of v) for (const c of v) for (const tema of ["claro", "tom", "escuro"]) for (const layout of ["letreiro", "cartaz"]) { const cor = `#${a}${b}${c}`; n += 1; for (const p of leitura({ cor, tema, layout, exemplo: "site", ramo: "salao" }).pares) if (p.razao < menor[0]) menor = [p.razao, cor, tema, layout, p.nome]; }
+  r(`${n} combinações; menor: ${menor[0].toFixed(2)} (${menor.slice(1).join(", ")})`); expect(menor[0]).toBeGreaterThanOrEqual(4.5);
+});
+
+// lê as cores como o navegador as pinta: texto e fundo passam por um canvas de 1 ponto
+const pintadas = (page, pares) => page.evaluate((lista) => {
+  const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }), hex = (cor) => { c.clearRect(0, 0, 1, 1); c.fillStyle = cor; c.fillRect(0, 0, 1, 1); return `#${[...c.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((x) => x.toString(16).padStart(2, "0")).join("")}`; };
+  return lista.map(([texto, fundo]) => { const t = document.querySelector(`[data-rolo] ${texto}`), f = document.querySelector(`[data-rolo] ${fundo}`) || t; return [hex(getComputedStyle(t).color), hex(getComputedStyle(f).backgroundColor)]; });
+}, pares);
+caso("PER-002", { cat: pers, descricao: "O contraste mostrado é o que aparece na tela", proc: "Com dez cores difíceis em três fundos e três composições, ler as cores pintadas do botão, do link e do texto de apoio e comparar com a conta", esperado: "Pelo menos 4,45:1 na tela (arredondamento do navegador) e o fundo igual ao calculado" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP); await page.addStyleTag({ content: "[data-rolo] * , [data-rolo] .ex { transition: none !important; }" }); const cores = ["#ffff00", "#ffffff", "#000000", "#808080", "#ff6a00", "#0a8f6a", "#e4002b", "#9adbe8", "#767676", "#7f3fbf"], ruins = []; let menor = 99, desvio = 0;
+  const canal = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  for (const cor of cores) for (const tema of ["claro", "tom", "escuro"]) for (const layout of ["letreiro", "vitrine", "cartaz"]) {
+    await marcar(page, `input[name=tema][value=${tema}]`); await marcar(page, `input[name=layout][value=${layout}]`); await page.fill("[data-cor-codigo]", cor); await page.press("[data-cor-codigo]", "Enter");
+    const [botao, linkSecao, apoio, tela] = await pintadas(page, [[".ex-capa .ex-botao", ".ex-capa .ex-botao"], [".ex-form__resposta", ".ex"], [".ex-servicos span", ".ex"], [".ex", ".ex"]]), p = paleta({ cor, tema, layout, exemplo: "site", ramo: "salao" });
+    for (const [nome, par] of [["botão", botao], ["link", linkSecao], ["apoio", apoio]]) { const c = contraste(...par); menor = Math.min(menor, c); if (c < 4.45) ruins.push(`${cor} ${tema} ${layout} ${nome}: ${c.toFixed(2)}`); }
+    const d = Math.max(...canal(tela[1]).map((x, i) => Math.abs(x - canal(p.fundos[0])[i]))); desvio = Math.max(desvio, d);
+  }
+  r(`${cores.length * 9} telas; menor contraste ${menor.toFixed(2)}; maior desvio do fundo: ${desvio}/255; ruins: ${ruins.join("; ") || "nenhum"}`); expect(ruins).toEqual([]); expect(desvio).toBeLessThanOrEqual(2);
+});
+
+caso("PER-003", { cat: pers, descricao: "Código da cor: aceita os formatos comuns e explica quando não é cor", proc: "Digitar '#1467C8', '18c', 'azul' e 'zzz'; corrigir; escolher uma cor pronta", esperado: "Cor aplicada; 'zzz' avisa sem mexer no exemplo; o aviso some ao corrigir" }, async ({ page, r }) => {
+  await bancada(page); const campo = page.locator("[data-cor-codigo]"), por = async (t) => { await campo.fill(t); await campo.press("Enter"); return page.evaluate(() => [document.querySelector("[data-rolo] .ex").style.getPropertyValue("--cor"), document.querySelector("[data-valor=cor]").textContent, document.querySelector("[data-cor-codigo]").getAttribute("aria-invalid"), document.querySelector("#cor-erro").textContent]); };
+  const v = [await por("#0A8F6A"), await por("18c"), await por("zzz"), await por("azul")]; await marcar(page, "input[name=cor][value=rosa]"); const fim = await campo.inputValue(); r(JSON.stringify(v));
+  expect(v.map((x) => x[0])).toEqual(["#0a8f6a", "#1188cc", "#1188cc", CORES.azul.cor]); expect(v[0][1]).toBe("Sua cor"); expect(v[2].slice(2)).toEqual(["true", expect.stringContaining("não é uma cor")]); expect(v[3].slice(1)).toEqual(["Azul", null, ""]); expect(fim).toBe(CORES.rosa.cor.toUpperCase()); expect([validarCor("#7B3FF2"), validarCor("constructor"), validarCor("12345")]).toEqual(["violeta", "", ""]);
+});
+
+caso("PER-004", { cat: pers, descricao: "Letra e cantos mudam o exemplo e acompanham a composição quando a pessoa não escolheu", proc: "Trocar letra e cantos em cada composição lendo fonte e raio; desfazer escolhendo os da composição", esperado: "A escolha vale em todas; sem escolha, vale a da composição" }, async ({ page, r }) => {
+  await bancada(page); const ler2 = () => page.evaluate(() => { const e = document.querySelector("[data-rolo] .ex"); return `${getComputedStyle(e.querySelector(".ex-servicos .ex-titulo")).fontFamily.split(",")[0].replace(/["']/g, "").split(" ")[0]} ${getComputedStyle(e.querySelector(".ex-capa .ex-botao")).borderRadius} ${document.querySelector("input[name=letra]:checked").value}/${document.querySelector("input[name=cantos]:checked").value}`; }), v = [];
+  await page.addStyleTag({ content: "[data-rolo] .ex-botao { transition: none !important; }" });
+  for (const l of ["letreiro", "vitrine", "cartaz"]) { await marcar(page, `input[name=layout][value=${l}]`); v.push(await ler2()); }
+  await marcar(page, "input[name=letra][value=classica]"); await marcar(page, "input[name=cantos][value=redondos]"); v.push(await ler2()); await marcar(page, "input[name=layout][value=letreiro]"); v.push(await ler2());
+  await marcar(page, "input[name=letra][value=moderna]"); await marcar(page, "input[name=cantos][value=suaves]"); await marcar(page, "input[name=layout][value=vitrine]"); v.push(await ler2()); r(v.join(" | "));
+  expect(v).toEqual(["Bricolage 14px moderna/suaves", "Gilda 2px classica/retos", "Space 0px geometrica/retos", "Gilda 26px classica/redondos", "Gilda 26px classica/redondos", "Gilda 2px classica/retos"]);
+});
+
+for (const [id, vp] of [["PER-005", DESKTOP], ["PER-006", CELULAR]]) {
+  caso(id, { cat: pers, descricao: `Todos os controles são alcançáveis (${vp.width}px)`, proc: "Abrir cada gaveta (computador) ou ferramenta (celular) e procurar os controles à vista", esperado: "Os nove grupos aparecem, cada um no seu lugar, e a página não ganha rolagem lateral" }, async ({ page, r }) => {
+    await bancada(page, vp); const vistos = new Set(), botoes = page.locator(vp === DESKTOP ? ".gaveta" : ".ferramenta"), n = await botoes.count();
+    for (let i = 0; i < n; i += 1) { await botoes.nth(i).click(); (await page.$$eval(".painel--ajustes [data-grupo]", (l) => l.filter((x) => x.getBoundingClientRect().height > 0).map((x) => x.dataset.grupo))).forEach((x) => vistos.add(x)); expect(await botoes.nth(i).getAttribute("aria-pressed")).toBe("true"); }
+    const l = await larguras(page); r(`${n} botões; grupos: ${[...vistos]}; largura ${l.scroll}/${l.cliente}`); expect([...vistos].sort()).toEqual(["cantos", "capa", "cor", "layout", "leitura", "letra", "marca", "partes", "tema"]); expect(l.scroll).toBeLessThanOrEqual(l.cliente);
+  });
+}
+
+caso("PER-007", { cat: pers, descricao: "Na capa do celular, a frase nunca encosta no objeto, e a cedilha do nome não encosta na frase", proc: "Em 320, 360, 375 e 412 px, passar pelos sete ramos com as três letras, medindo do fim de cada linha ao primeiro ponto pintado do objeto; escrever um nome com Ç", esperado: "Pelo menos 5 px em todas as 84 combinações; com Ç na última linha, o nome abre espaço embaixo" }, async ({ browser, r }) => {
+  const ruins = []; let n = 0, menor = 999, cauda = [];
+  for (const width of [320, 360, 375, 412]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true, locale: "pt-BR" }), page = await ctx.newPage(); await page.goto(`${test.info().project.use.baseURL}${DEMO}`); await pronta(page);
+    await page.evaluate(() => Promise.all(['800 28px "Bricolage Grotesque Variable"', '400 28px "Gilda Display"', '700 28px "Space Grotesk"'].map((f) => document.fonts.load(f))));
+    for (const letra of ["moderna", "classica", "geometrica"]) for (const ramo of Object.keys(RAMOS)) {
+      await marcar(page, `input[name=letra][value=${letra}]`); await marcar(page, `input[name=ramo][value=${ramo}]`); await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+      const vao = await page.evaluate(async (qual) => {
+        window.pontos = window.pontos || {}; if (!window.pontos[qual]) { const i = new Image(); i.src = `/assets/img/objetos/${qual}.webp`; await i.decode(); const c = document.createElement("canvas"); c.width = c.height = 210; const x = c.getContext("2d"); x.drawImage(i, 0, 0, 210, 210); window.pontos[qual] = x.getImageData(0, 0, 210, 210).data; }
+        const d = window.pontos[qual], o = document.querySelector("[data-rolo] .ex-capa .ex-objeto").getBoundingClientRect(), texto = document.createRange(); texto.selectNodeContents(document.querySelector("[data-rolo] .ex-capa__frase")); let v = 999;
+        for (const l of texto.getClientRects()) for (let y = l.top + l.height * 0.22; y < l.bottom - l.height * 0.2; y += 2) { const linha = Math.floor(((y - o.top) / o.height) * 210); if (linha < 0 || linha > 209) continue; for (let u = 0; u < 210; u += 1) if (d[(linha * 210 + u) * 4 + 3] > 110) { v = Math.min(v, o.left + (u / 210) * o.width - l.right); break; } }
+        return Math.round(v);
+      }, ramo); n += 1; menor = Math.min(menor, vao); if (vao < 5) ruins.push(`${width} ${letra} ${ramo}: ${vao}px`);
+    }
+    if (width === 375) for (const nome of ["Casa Graça", "Casa Lima"]) { await page.fill("#nome-negocio", nome); cauda.push(await page.locator("[data-rolo] .ex-letreiro").evaluate((e) => parseFloat(getComputedStyle(e).paddingBottom) > 5)); }
+    await ctx.close();
+  }
+  r(`${n} combinações; menor distância ${menor}px; espaço com Ç: ${cauda[0]}, sem: ${cauda[1]}`); expect(ruins).toEqual([]); expect(n).toBe(84); expect(cauda).toEqual([true, false]);
+});
+
+/* ==================== Logo ==================== */
+const lg = "Logo local e temporário";
+// PNG de verdade, montado aqui: fn(x, y) → [r, g, b, a]
+function png(w, h, fn) {
+  const tabela = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }), crc = (b) => { let c = 0xffffffff; for (const x of b) c = tabela[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const parte = (tipo, dados) => { const corpo = Buffer.concat([Buffer.from(tipo), dados]), t = Buffer.alloc(4), s = Buffer.alloc(4); t.writeUInt32BE(dados.length); s.writeUInt32BE(crc(corpo)); return Buffer.concat([t, corpo, s]); };
+  const cab = Buffer.alloc(13); cab.writeUInt32BE(w, 0); cab.writeUInt32BE(h, 4); cab.set([8, 6, 0, 0, 0], 8);
+  const linhas = fn ? Buffer.concat(Array.from({ length: h }, (_, y) => Buffer.from([0, ...Array.from({ length: w }, (_, x) => fn(x, y)).flat()]))) : Buffer.alloc(0);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), parte("IHDR", cab), parte("IDAT", deflateSync(linhas)), parte("IEND", Buffer.alloc(0))]);
+}
+// desenho no meio de uma margem transparente
+const comMargem = (cor) => png(300, 200, (x, y) => (x > 60 && x < 240 && y > 70 && y < 130 ? [...cor, 255] : [0, 0, 0, 0]));
+const porLogo = async (page, name, buffer, mimeType = "image/png") => { await page.setInputFiles("[data-logo-arquivo]", { name, mimeType, buffer }); await page.waitForFunction(() => !document.querySelector("[data-logo]").hasAttribute("aria-busy")); };
+const verLogo = (page) => page.evaluate(() => { const e = document.querySelector("[data-rolo] .ex"); return { marca: e.dataset.marca, prop: e.style.getPropertyValue("--logo-prop"), placa: e.style.getPropertyValue("--placa"), erro: document.querySelector("[data-logo-erro]").textContent }; });
+
+caso("LOG-001", { cat: lg, descricao: "O logo aparece no exemplo sem sair do aparelho nem levar dados escondidos", proc: "Escolher um JPG com texto nos metadados e um PNG com margem vazia; olhar rede, armazenamento e exemplo; recarregar; abrir em outra sessão", esperado: "Margem cortada, metadados fora, nenhum envio, guardado só nesta aba" }, async ({ page, browser, r }) => {
+  await bancada(page); const pedidos = []; page.on("request", (q) => pedidos.push([q.method(), q.url()]));
+  const jpg = Buffer.from(await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 400; c.height = 200; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 400, 200); x.fillStyle = "#c02040"; x.fillRect(60, 60, 280, 80); return c.toDataURL("image/jpeg", 0.9).split(",")[1]; }), "base64"), segredo = Buffer.from("Exif\0\0SEGREDO-GPS-8.01S"), app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0, segredo.length + 2]), segredo]);
+  await porLogo(page, "foto.jpg", Buffer.concat([jpg.subarray(0, 2), app1, jpg.subarray(2)]), "image/jpeg"); const a = await verLogo(page), g = JSON.parse((await sessao(page))["mdn-demo-logo"]), limpo = !Buffer.from(g.dados.split(",")[1], "base64").toString("latin1").includes("SEGREDO");
+  await porLogo(page, "logo.png", comMargem([20, 60, 200])); const b = await verLogo(page), texto = await page.locator("[data-rolo] .ex-marca").textContent(); await page.reload(); await pronta(page); const c = await verLogo(page);
+  const outro = await browser.newContext(), p2 = await outro.newPage(); await p2.goto(new URL(DEMO, page.url()).href); await pronta(p2); const d = await verLogo(p2); await outro.close(); const fora = pedidos.filter(([m, u]) => m !== "GET" || !(u.startsWith(new URL(page.url()).origin) || /^(blob|data):/.test(u)));
+  r(`${JSON.stringify([a, b, c, d])}; metadados fora: ${limpo}; pedidos estranhos: ${fora.length}; localStorage: ${await page.evaluate(() => localStorage.length)}`);
+  expect(a).toMatchObject({ marca: "logo", erro: "" }); expect(limpo).toBe(true); expect(g.solido).toBe(true); expect(Number(b.prop)).toBeCloseTo(179 / 59, 1); expect(texto).toBe("Seu salão"); expect(c).toEqual(b); expect(d.marca).toBe("nome"); expect(fora).toEqual([]); expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+caso("LOG-002", { cat: lg, descricao: "Arquivo que não serve explica por quê e não mexe no exemplo", proc: "Escolher SVG com script, página disfarçada de PNG, imagem de 12000×9000, imagem vazia e arquivo de 6 MB", esperado: "Cinco avisos diferentes, sem executar nada e sem travar; depois um PNG bom entra" }, async ({ page, r }) => {
+  await bancada(page); await marcar(page, "input[name=marca][value=logo]"); const casos = [["logo.svg", Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="window.__x=1"><script>window.__x=1</script></svg>'), "image/svg+xml"], ["falso.png", Buffer.from("<html><script>window.__x=1</script>".repeat(9))], ["gigante.png", png(12000, 9000)], ["vazio.png", png(40, 40, () => [0, 0, 0, 0])], ["pesado.png", Buffer.alloc(6 * 1024 * 1024, 7)]], v = [];
+  for (const [nome, b, tipo] of casos) { await porLogo(page, nome, b, tipo); const e = await verLogo(page); v.push(e.erro); expect(e.marca).toBe("nome"); } await porLogo(page, "bom.png", comMargem([200, 40, 60])); const bom = await verLogo(page);
+  r(v.join(" | ")); expect(new Set(v).size).toBe(5); [/SVG/, /não é uma imagem/, /12000 × 9000/, /vazia/, /5 MB/].forEach((x, i) => expect(v[i]).toMatch(x)); expect(bom).toMatchObject({ marca: "logo", erro: "" }); expect(await page.evaluate(() => window.__x)).toBeUndefined();
+});
+
+caso("LOG-003", { cat: lg, descricao: "Placa automática quando o logo some no fundo, cor do logo, tirar e desfazer", proc: "Pôr logo branco no fundo claro e no escuro, e preto no escuro; usar a cor de um logo; tirar; desfazer", esperado: "Placa só onde falta contraste; cor aplicada; tirar limpa a aba; desfazer traz de volta" }, async ({ page, r }) => {
+  await bancada(page); await page.click("[data-abre=marca]"); await marcar(page, "input[name=marca][value=logo]"); const v = [];
+  for (const [cor, tema] of [[[255, 255, 255], "claro"], [[255, 255, 255], "escuro"], [[12, 12, 16], "escuro"], [[12, 12, 16], "claro"]]) { await marcar(page, `input[name=tema][value=${tema}]`); await porLogo(page, "l.png", comMargem(cor)); v.push((await verLogo(page)).placa); }
+  await porLogo(page, "l.png", comMargem([10, 143, 106])); await page.click("[data-logo-cor]"); const cor = await page.evaluate(() => document.querySelector("[data-rolo] .ex").style.getPropertyValue("--cor")); await page.click("[data-logo-tirar]"); await expect(page.locator("[data-aviso]")).toContainText("Logo retirado."); const sem = [(await verLogo(page)).marca, (await sessao(page))["mdn-demo-logo"]];
+  await page.locator("[data-aviso] button").click(); await expect.poll(async () => (await verLogo(page)).marca).toBe("logo"); await expect.poll(async () => !!(await sessao(page))["mdn-demo-logo"]).toBe(true); r(`placas: ${v}; cor: ${cor}; tirado: ${sem}`);
+  expect(v).toEqual(["#17161c", "", "#ffffff", ""]); expect(cor).toBe("#0a8f6a"); expect(sem).toEqual(["nome", undefined]);
+});
+
+/* ==================== Apresentação ==================== */
+const apr = "Apresentação";
+caso("APR-001", { cat: apr, descricao: "Apresentar amplia o mesmo exemplo, sem perder pedido nem rolagem, e volta com Esc", proc: "Rolar o site, apresentar, ir ao catálogo, pôr um item, voltar ao site, rolar e sair com Esc; abrir o catálogo", esperado: "Tela cheia com as mesmas abas; na saída tudo volta ao lugar, com a rolagem, o pedido e o foco no botão" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "", { ramo: "loja" }); const rolo = page.locator("[data-rolo]"); await rolo.evaluate((e) => { e.scrollTop = 320; }); const alto = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.click("[data-apresentar]"); await page.waitForSelector("dialog.apresenta[open]"); await page.waitForTimeout(500); const d = await page.evaluate(() => { const c = document.querySelector("dialog.apresenta"), q = c.getBoundingClientRect(); return { cobre: q.width === innerWidth && q.height === innerHeight, modal: c.matches(":modal"), y: document.querySelector("[data-rolo]").scrollTop, pagina: document.documentElement.scrollHeight, abas: c.querySelectorAll(".aba").length }; });
+  await page.click("#aba-catalogo"); await page.locator("[data-rolo] [data-mais]").first().click(); await page.click("#aba-site"); await page.waitForSelector("[data-rolo] .ex-site"); await rolo.evaluate((e) => { e.scrollTop = 500; }); await page.waitForTimeout(150);
+  await page.keyboard.press("Escape"); await page.waitForSelector(".palco > .palco__area [data-rolo]"); const f = await page.evaluate(() => ({ noLugar: !!document.querySelector(".palco > .palco__area [data-rolo]") && !!document.querySelector(".palco > .palco__barra .aba"), y: document.querySelector("[data-rolo]").scrollTop, pagina: document.documentElement.scrollHeight, foco: document.activeElement.matches("[data-apresentar]"), trava: document.documentElement.classList.contains("janela-aberta") }));
+  await page.click("#aba-catalogo"); const conta = await page.locator("[data-rolo] .ex-pedido__lista .ex-qtd span").first().textContent();
+  r(`${JSON.stringify(d)}; ${JSON.stringify(f)}; no pedido: ${conta}`); expect(d).toEqual({ cobre: true, modal: true, y: 320, pagina: alto, abas: 4 }); expect(f).toEqual({ noLugar: true, y: 500, pagina: alto, foco: true, trava: false }); expect(conta).toBe("1");
+});
+
+caso("APR-002", { cat: apr, descricao: "O celular ao lado acompanha a rolagem e as escolhas, e pode ser desligado", proc: "Em 1440 px, apresentar, rolar a tela grande, trocar de exemplo, desligar o celular e passar para 'Celular'", esperado: "Espelho parado, na mesma altura relativa; sem ele, a tela grande usa o espaço todo" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "", { ramo: "pet", nome: "Patas" }); await page.click("[data-apresentar]"); await page.waitForSelector(".apresenta__tela .ex-site"); const medir = () => page.evaluate(() => { const g = document.querySelector("[data-rolo]"), f = document.querySelector(".apresenta__tela .tela__rolo"), q = (e) => e.scrollTop / Math.max(1, e.scrollHeight - e.clientHeight); return { grande: q(g), fone: f ? q(f) : null, largura: Math.round(document.querySelector("#tela").getBoundingClientRect().width), marca: f ? f.querySelector(".ex-marca").textContent : "" }; });
+  await page.locator("[data-rolo]").evaluate((e) => { e.scrollTop = e.scrollHeight / 3; }); await page.waitForTimeout(200); const a = await medir(); await page.click("#aba-agenda"); await page.waitForSelector(".apresenta__tela .ex-agenda"); await page.click(".apresenta__par"); await page.waitForTimeout(200); const b = await medir(); await page.click(".apresenta__par"); await page.click("button[data-aparelho=celular]"); await page.waitForTimeout(500); const c = await page.evaluate(() => [document.querySelector(".apresenta__tela").childElementCount, document.querySelector(".apresenta__par").hidden, document.querySelector("#tela").dataset.aparelho]);
+  r(`${JSON.stringify(a)} | ${JSON.stringify(b)} | ${c}`); expect(a.grande).toBeGreaterThan(0.1); expect(Math.abs(a.grande - a.fone)).toBeLessThan(0.02); expect(a.marca).toBe("Patas"); expect(b.fone).toBeNull(); expect(b.largura).toBeGreaterThan(a.largura + 300); expect(c).toEqual([0, true, "celular"]);
+});
+
+caso("APR-003", { cat: apr, descricao: "Compartilhar e pedir orçamento de dentro da apresentação", proc: "Apresentar, compartilhar, fechar com Esc, levar para o orçamento", esperado: "A janela de compartilhar abre por cima e fecha sozinha; o orçamento abre com a apresentação já fechada" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "", { nome: "Nita" }); await page.click("[data-apresentar]"); await page.waitForSelector("dialog.apresenta[open]"); await page.locator(".apresenta__acoes >> text=Compartilhar").click(); await page.waitForSelector("dialog.partilha[open]"); await page.keyboard.press("Escape"); await expect(page.locator("dialog.partilha")).toBeHidden(); const a = await page.evaluate(() => [document.querySelector("dialog.apresenta").open, document.activeElement.textContent.trim(), document.documentElement.classList.contains("janela-aberta")]);
+  await page.locator(".apresenta__acoes .button--action").click(); await page.waitForSelector("dialog.orc[open]"); const b = await page.evaluate(() => [document.querySelector("dialog.apresenta").open, !!document.querySelector(".palco > .palco__area"), document.querySelector("[name=orc-ramo]:checked").value]); r(`${a} | ${b}`); expect(a).toEqual([true, "Compartilhar", true]); expect(b).toEqual([false, true, "salao"]);
+});
+
+/* ==================== Comparação com projetos reais ==================== */
+const rea = "Comparação com projetos reais";
+const ateReal = async (page) => { await page.locator("[data-cotejo-quadro]").scrollIntoViewIfNeeded(); await page.waitForSelector("[data-cotejo-teste] .ex"); };
+caso("REA-001", { cat: rea, descricao: "Cada ramo encontra um projeto real, e onde não há a página diz", proc: "Passar pelos sete ramos lendo a nota, a imagem e o link do projeto", esperado: "Projeto do mesmo ramo em quatro; nos outros três, o texto avisa que é de outro ramo; todo link leva a um projeto da página inicial" }, async ({ page, request, r }) => {
+  const inicio = await (await request.get("/")).text(); await bancada(page); await ateReal(page); const v = {};
+  for (const ramo of Object.keys(RAMOS)) { await marcar(page, `input[name=ramo][value=${ramo}]`); await expect(page.locator("[data-cotejo-teste] .ex-marca")).toHaveText(RAMOS[ramo].nome); v[ramo] = await page.evaluate(() => ({ nota: document.querySelector("[data-cotejo-nota]").textContent, href: document.querySelector("[data-cotejo-nota] a").getAttribute("href"), alt: document.querySelector("[data-cotejo-real]").alt, marcado: document.querySelector(".feito[aria-pressed=true]").dataset.projeto })); }
+  r(Object.entries(v).map(([k, x]) => `${k}: ${x.marcado}`).join(", ")); expect(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.marcado]))).toEqual({ salao: "monique", loja: "makeexpress", comida: "makeexpress", pet: "tiopet", eventos: "trio", saude: "monique", servicos: "tiopet" });
+  for (const [ramo, x] of Object.entries(v)) { expect(x.nota.includes("Ainda não há aqui")).toBe(["comida", "saude", "servicos"].includes(ramo)); expect(inicio).toContain(`id="${x.href.slice(2)}"`); expect(x.alt).toContain("captura do site publicado"); }
+});
+
+caso("REA-002", { cat: rea, descricao: "Dá para comparar com o mouse, com os botões e com o teclado", proc: "Arrastar no quadro, tocar em 'O seu teste' e 'Projeto real', usar as setas no controle e escolher outro projeto", esperado: "O corte acompanha; o controle diz quanto aparece de cada um; o projeto escolhido fica" }, async ({ page, r }) => {
+  await bancada(page); await ateReal(page); await page.waitForTimeout(1100); const quadro = page.locator("[data-cotejo-quadro]"), corte = () => quadro.evaluate((q) => parseFloat(q.style.getPropertyValue("--corte"))), v = [await corte()], q = await quadro.boundingBox();
+  await page.mouse.move(q.x + q.width * 0.5, q.y + 200); await page.mouse.down(); await page.mouse.move(q.x + q.width * 0.8, q.y + 220, { steps: 5 }); await page.mouse.up(); v.push(await corte()); await page.mouse.move(q.x + 40, q.y + 100); v.push(await corte());
+  await page.click('[data-cotejo-ir="0"]'); v.push(await corte()); await page.click('[data-cotejo-ir="100"]'); v.push(await corte()); await page.locator("[data-cotejo-corte]").focus(); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft"); v.push(await corte()); const fala = await page.locator("[data-cotejo-corte]").getAttribute("aria-valuetext");
+  await page.click(".feito[data-projeto=trio]"); const nota = await page.locator("[data-cotejo-nota]").textContent(); await marcar(page, "input[name=cor][value=verde]"); await page.waitForTimeout(400); const depois = await page.locator(".feito[aria-pressed=true]").getAttribute("data-projeto"); r(`${v.map((x) => x.toFixed(0))}; ${fala}; ${nota}`);
+  expect(v[0]).toBe(50); expect(Math.abs(v[1] - 80)).toBeLessThan(1.5); expect(v[2]).toBe(v[1]); expect(v.slice(3)).toEqual([0, 100, 98]); expect(fala).toBe("Só o seu teste"); expect(nota).toContain("Trio Vilela"); expect(depois).toBe("trio");
+});
+
+caso("REA-003", { cat: rea, descricao: "O quadro mostra o teste da pessoa e só baixa imagens quando chega perto", proc: "Contar as capturas de projeto baixadas na abertura; personalizar; ir até o quadro; mudar o nome", esperado: "Nenhuma na abertura; o espelho com o nome e a cor da pessoa, atualizado depois da mudança" }, async ({ page, r }) => {
+  const imagens = []; page.on("request", (q) => /assets\/projects\//.test(q.url()) && imagens.push(q.url().split("/").pop())); await bancada(page); await page.waitForTimeout(800); const antes = imagens.length; await page.fill("#nome-negocio", "Nita Modas"); await page.fill("[data-cor-codigo]", "#0a8f6a"); await page.press("[data-cor-codigo]", "Enter"); await ateReal(page);
+  const ver = () => page.evaluate(() => [document.querySelector("[data-cotejo-teste] .ex-marca").textContent, document.querySelector("[data-cotejo-teste] .ex").style.getPropertyValue("--cor")]); const a = await ver(); await page.locator("#nome-negocio").evaluate((c) => { c.value = "Ana"; c.dispatchEvent(new Event("input", { bubbles: true })); }); await expect.poll(async () => (await ver())[0], { timeout: 4000 }).toBe("Ana");
+  r(`na abertura: ${antes}; depois: ${imagens.join(", ")}; ${a}`); expect(antes).toBe(0); expect(a).toEqual(["Nita Modas", "#0a8f6a"]); expect(imagens.some((x) => /monique-desktop-(960|1600)/.test(x))).toBe(true);
+});
+
+/* ==================== Passo a passo ==================== */
+const gui = "Passo a passo";
+for (const [id, vp] of [["GUI-001", DESKTOP], ["GUI-002", CELULAR]]) {
+  caso(id, { cat: gui, descricao: `Quatro passos, cada um ao lado do que explica (${vp.width}px)`, proc: "Aceitar o convite, conferir balão e parte à vista em cada passo, voltar um, digitar no nome com o balão aberto e concluir", esperado: "Balão inteiro na tela, parte da vez destacada, página usável o tempo todo; no fim o convite vira 'Rever os 4 passos'" }, async ({ page, r }) => {
+    await bancada(page, vp); const convite = await page.locator("[data-convite]").textContent(); await page.click("[data-guia]"); const v = [];
+    for (let i = 0; i < 4; i += 1) {
+      await page.waitForFunction((n) => document.querySelector(".passeio__conta")?.textContent === `Passo ${n} de 4`, i + 1); await page.waitForTimeout(700);
+      v.push(await page.evaluate(() => { const b = document.querySelector(".passeio").getBoundingClientRect(), a = document.querySelector("[data-guiado]"), q = a.getBoundingClientRect(); return { cabe: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight, parte: a.classList[a.classList.length - 1], avista: q.bottom > 80 && q.top < innerHeight - 40, foco: document.activeElement.className }; }));
+      if (i === 0) { await page.fill("#nome-negocio", "Nita"); await expect(page.locator("[data-rolo] .ex-marca")).toHaveText("Nita"); }
+      if (i === 1) { await page.click(".passeio__simples"); await expect(page.locator(".passeio__conta")).toHaveText("Passo 1 de 4"); await page.click(".passeio__botao"); await expect(page.locator(".passeio__conta")).toHaveText("Passo 2 de 4"); }
+      await page.click(".passeio__botao");
+    }
+    const fim = await page.evaluate(() => [!!document.querySelector(".passeio, [data-guiado]"), document.querySelector("[data-convite]").textContent, document.activeElement.className]); r(`${convite} | ${JSON.stringify(v)} | ${fim}`);
+    expect(convite).toBe("Primeira vez aqui? Veja em 4 passos"); expect(v.map((x) => x.parte)).toEqual(["painel--negocio", "painel--ajustes", "palco__area", "saida"]); v.forEach((x) => expect(x).toMatchObject({ cabe: true, avista: true, foco: "passeio__titulo" })); expect(fim).toEqual([false, "Rever os 4 passos", "saida"]);
+  });
+}
+caso("GUI-003", { cat: gui, descricao: "Esc fecha o passo a passo, e quem recebeu uma ideia não vê o convite de novato", proc: "Abrir e apertar Esc; depois abrir um link de ideia", esperado: "Fecha sem mexer em nada; com ideia recebida, a faixa ocupa o lugar do convite" }, async ({ page, r }) => {
+  await bancada(page); await page.click("[data-guia]"); await page.waitForSelector(".passeio"); await page.keyboard.press("Escape"); const a = await page.locator(".passeio").count(), e = await naTela(page); await page.goto("about:blank"); await page.goto(`${DEMO}#ideia=1&r=pet`); await pronta(page); const b = [await page.locator("[data-convite]").isVisible(), await page.locator("[data-chegada]").isVisible()]; r(`balões: ${a}; ${b}`); expect(a).toBe(0); expect(e.ramo).toBe("salao"); expect(b).toEqual([false, true]);
+});
+
+/* ==================== Estados, peso, tela e acessibilidade ==================== */
+const est = "Estados e desempenho";
+caso("EST-001", { cat: est, descricao: "Se uma parte não baixar, a página avisa e 'Tentar de novo' funciona", proc: "Cortar a rede para compartilhar, apresentar e agenda; tentar; devolver a rede e tentar de novo", esperado: "Aviso com saída em cada uma; na segunda tentativa abre" }, async ({ page, r }) => {
+  let cortar = true; await page.route(/(partilha|apresentar|agenda)\.js/, (rota) => (cortar ? rota.abort() : rota.continue())); await bancada(page); const v = [];
+  for (const [alvo, pronto] of [["[data-compartilhar]", "dialog.partilha[open]"], ["[data-apresentar]", "dialog.apresenta[open]"], ["#aba-agenda", "[data-rolo] .ex-agenda"]]) { cortar = true; await page.locator(alvo).first().click(); await expect(page.locator("[data-aviso]")).toContainText("não carregou"); v.push(await page.locator("[data-aviso]").innerText()); cortar = false; await page.locator("[data-aviso] button").click(); await page.waitForSelector(pronto); await page.keyboard.press("Escape"); await page.waitForTimeout(150); }
+  r(v.map((x) => x.replace(/\n/g, " ")).join(" | ")); expect(v).toHaveLength(3);
+});
+
+caso("EST-002", { cat: est, descricao: "Na abertura só desce o que a bancada usa", proc: "Listar os arquivos pedidos ao abrir em 390 px", esperado: "Compartilhar, apresentar, passo a passo, logo, comparação, QR e orçamento ficam para quando alguém usar" }, async ({ page, r }) => {
+  const nomes = []; page.on("request", (q) => nomes.push(new URL(q.url()).pathname.split("/").pop())); await bancada(page, CELULAR); await page.waitForTimeout(900); const cedo = nomes.filter((n) => /^(partilha|apresentar|guia|logo|real|qr|espelho|orcamento|pedido)\.js$|^(janelas|orcamento)\.css$|gilda/.test(n)); r(`${nomes.length} arquivos; antes da hora: ${cedo.join(", ") || "nenhum"}`); expect(cedo).toEqual([]); expect(nomes.length).toBeLessThanOrEqual(46);
+});
+
+const JANELAS = {
+  partilha: ["", async (p) => { await p.locator(".saida [data-compartilhar]").evaluate((e) => e.click()); await p.waitForSelector(".partilha__tela .ex"); }, "dialog.partilha", [".partilha__fechar"]],
+  apresenta: ["", async (p) => { await p.locator("[data-apresentar]").evaluate((e) => e.click()); await p.waitForSelector("dialog.apresenta[open]"); }, "dialog.apresenta", [".apresenta__fechar", ".apresenta__acoes .button--action", "#aba-painel"]],
+  chegada: ["#ideia=1&r=servicos&f=tom&l=vitrine&c=b8471d&s=site,agenda,whatsapp", async () => {}, ".chegada", []],
+};
+for (const [i, [w, h]] of [[320, 568], [390, 844], [844, 390], [768, 1024], [1024, 768], [1920, 1080]].entries()) {
+  caso(`EST-01${i}`, { cat: est, descricao: `Compartilhar, apresentar e ideia recebida cabem em ${w}×${h}`, proc: "Abrir cada uma com nome e ramo longos e medir estouro e botões", esperado: "Nada passa das bordas e os botões principais ficam na tela" }, async ({ browser, page, r }) => {
+    const ruins = [];
+    for (const [nome, [hash, preparar, caixa, botoes]] of Object.entries(JANELAS)) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: "pt-BR", isMobile: w < 900, hasTouch: w < 900 }), p = await ctx.newPage(); await p.addInitScript((tem) => { if (!tem && !sessionStorage.getItem("mdn-demo")) sessionStorage.setItem("mdn-demo", JSON.stringify({ nome: "Restaurante Encontro Bom", ramo: "comida" })); }, !!hash); await p.goto(new URL(DEMO + hash, process.env.BASE_URL || "http://127.0.0.1:4173").href); await pronta(p); await preparar(p); await p.waitForTimeout(600);
+      const m = await p.evaluate(([s, l]) => { const c = document.querySelector(s), fora = [...c.querySelectorAll("button, a, p, h2, h3, dd, small, input")].filter((e) => !e.closest("[inert], [data-rolo]") && !e.matches(".visually-hidden, .visually-hidden *") && e.getBoundingClientRect().width > 1 && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1 || (e.tagName !== "INPUT" && getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 1))).map((e) => e.className || e.tagName); return { lado: document.documentElement.scrollWidth - document.documentElement.clientWidth, fora, somem: l.filter((b) => { const q = document.querySelector(b).getBoundingClientRect(); return q.width === 0 || q.bottom > innerHeight + 1 || q.top < -1; }) }; }, [caixa, botoes]);
+      if (m.lado > 0 || m.fora.length || m.somem.length) ruins.push(`${nome}: ${JSON.stringify(m)}`); await ctx.close();
+    }
+    r(ruins.join("; ") || "tudo cabe"); expect(ruins).toEqual([]);
+  });
+}
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const ESTADOS = [
+  ["ideia recebida", "#ideia=1&r=pet&f=tom&c=0a8f6a&s=site,agenda", async () => {}],
+  ["compartilhar, com nome", "", async (p) => { await p.fill("#nome-negocio", "Nita"); await JANELAS.partilha[1](p); await p.locator(".partilha__nome input").check(); await p.locator(".partilha__copiar button").click(); }],
+  ["apresentação", "", JANELAS.apresenta[1]],
+  ["passo a passo", "", async (p) => { await p.click("[data-guia]"); await p.waitForSelector(".passeio"); await p.click(".passeio__botao"); }],
+  ["cor clara com aviso de código errado", "", async (p) => { await p.fill("[data-cor-codigo]", "#ffe600"); await p.press("[data-cor-codigo]", "Enter"); await marcar(p, "input[name=tema][value=tom]"); await p.fill("[data-cor-codigo]", "zzz"); await p.press("[data-cor-codigo]", "Enter"); }],
+  ["logo escolhido e estilo aberto", "", async (p) => { await marcar(p, "input[name=marca][value=logo]"); await porLogo(p, "l.png", comMargem([10, 143, 106])); await p.locator(p.viewportSize().width > 1000 ? "[data-abre=marca]" : "button[data-ferramenta=marca]").click(); }],
+  ["comparação com projeto real", "", async (p) => { await ateReal(p); await p.waitForTimeout(1000); }],
+];
+let n = 0;
+for (const [nome, hash, preparar] of ESTADOS) for (const vp of [CELULAR, DESKTOP]) {
+  n += 1;
+  caso(`EST-0${19 + n}`, { cat: "Acessibilidade e movimento reduzido", descricao: `Demonstrações, ${nome} (${vp.width}px): sem violações automáticas WCAG 2.2 AA`, proc: "Preparar o estado e rodar o axe-core com as regras A e AA", esperado: "0 violações" }, async ({ page, r }) => {
+    await bancada(page, vp, hash); await preparar(page); await page.waitForTimeout(700); const ruins = [];
+    for (const v of (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations) { const nos = []; for (const alvo of v.nodes.map((x) => x.target.join(" "))) { if (v.id === "target-size") { await page.locator(alvo).first().evaluate((e) => e.scrollIntoView({ block: "center" })); if (!(await new AxeBuilder({ page }).include(alvo).withRules(["target-size"]).analyze()).violations.length) continue; } nos.push(alvo); } if (nos.length) ruins.push(`${v.id} (${nos.slice(0, 3).join("; ")})`); }
+    r(ruins.join(" | ") || "0 violações"); expect(ruins).toEqual([]);
+  });
+}
+
+caso("EST-040", { cat: "Acessibilidade e movimento reduzido", descricao: "Com 'reduzir movimento', as partes novas aparecem sem animação", pre: "Chromium com prefers-reduced-motion: reduce.", proc: "Emular reduce, abrir compartilhar, apresentar, passo a passo e a comparação e procurar animações", esperado: "Nenhuma animação em andamento e o corte já no meio" }, async ({ page, r }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await bancada(page); const v = {}, rodando = () => page.evaluate(() => document.getAnimations().filter((a) => a.effect.target && a.effect.target.closest("dialog, .passeio, .palco, .cotejo") && a.playState === "running" && a.effect.getTiming().duration > 1).length);
+  await partilhar(page); v.partilha = await rodando(); await page.keyboard.press("Escape"); await page.click("[data-apresentar]"); await page.waitForSelector("dialog.apresenta[open]"); v.apresenta = await rodando(); await page.keyboard.press("Escape"); await page.click("[data-guia]"); await page.waitForSelector(".passeio"); v.passeio = await rodando(); await page.keyboard.press("Escape"); await ateReal(page); await page.waitForTimeout(300); v.cotejo = await rodando(); const corte = await page.locator("[data-cotejo-quadro]").evaluate((q) => q.style.getPropertyValue("--corte")); r(`${JSON.stringify(v)}; corte ${corte}`); expect(Object.values(v)).toEqual([0, 0, 0, 0]); expect(corte).toBe("50%");
+});

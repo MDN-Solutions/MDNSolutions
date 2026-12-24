@@ -174,12 +174,12 @@ caso("DEMO-014", { cat, descricao: "Painel: avançar pedido até o caixa, cadast
   expect(s1 - s0).toBeCloseTo(valor, 2); expect(s2 - s1).toBeCloseTo(1250.5, 2); expect(erro).toContain("maior que zero"); expect(achados).toEqual(["Zuleide"]); expect(feitos).toBe(3);
 });
 
-caso("DEMO-015", { cat, descricao: "Site de exemplo: formulário valida aqui e não envia nada", proc: "Enviar vazio e depois com nome, com o rodapé na tela, contando os pedidos de rede", esperado: "Erro no campo; depois a explicação de para onde iria; nenhum pedido além das imagens do próprio site, que chegam com a rolagem" }, async ({ page, r }) => {
-  await bancada(page); const pedidos = [], imagem = (q) => q.method() === "GET" && q.resourceType() === "image" && new URL(q.url()).origin === new URL(page.url()).origin;
-  page.on("request", (q) => imagem(q) || pedidos.push(`${q.method()} ${q.url()}`)); await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  const enviar = page.locator(".ex-form [type=submit]");
+caso("DEMO-015", { cat, descricao: "Site de exemplo: formulário valida aqui e não envia nada", proc: "Enviar vazio e depois com nome, com o rodapé na tela, contando os pedidos de rede", esperado: "Erro no campo; depois a explicação de para onde iria; nenhum pedido além dos arquivos do próprio site, que chegam com a rolagem" }, async ({ page, r }) => {
+  await bancada(page); const pedidos = [], arquivo = (q) => q.method() === "GET" && ["image", "script", "stylesheet", "font"].includes(q.resourceType()) && new URL(q.url()).origin === new URL(page.url()).origin && !new URL(q.url()).search;
+  page.on("request", (q) => arquivo(q) || pedidos.push(`${q.method()} ${q.url()}`)); await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  const enviar = page.locator("[data-rolo] .ex-form [type=submit]");
   await enviar.click(); await expect(page.locator("#ex-erro-nome")).toBeVisible();
-  await page.fill("#ex-nome", "Marina"); await enviar.click(); const resposta = await page.locator(".ex-form__resposta").textContent();
+  await page.fill("#ex-nome", "Marina"); await enviar.click(); const resposta = await page.locator("[data-rolo] .ex-form__resposta").textContent();
   r(`${resposta} | pedidos: ${pedidos.length}`);
   expect(resposta).toContain("Mensagem de exemplo pronta"); expect(pedidos).toEqual([]);
 });
@@ -222,7 +222,7 @@ caso("DEMO-019", { cat, descricao: "Se um exemplo não carregar, a página avisa
 caso("DEMO-020", { cat, descricao: "Clínica: sem preço e sem pedir dado de saúde", proc: "No ramo Clínica, ler o catálogo, o pedido e os campos da agenda", esperado: "Nenhum valor em reais; só nome e observação opcional" }, async ({ page, r }) => {
   await bancada(page, DESKTOP, { ramo: "saude", exemplo: "catalogo" });
   await page.locator("[data-mais]").first().click(); const texto = await page.locator(".ex-loja").innerText(), partes = await page.$$eval("[data-partes] .opcao__nome", (l) => l.map((x) => x.textContent));
-  await aba(page, "agenda"); await page.locator(".ex-hora input:not(:disabled)").first().evaluate((e) => e.click()); const campos = await page.$$eval(".ex-resumo input", (l) => l.map((x) => x.name));
+  await aba(page, "agenda"); await page.locator(".ex-dia input:not(:disabled)").last().evaluate((e) => e.click()); await page.locator(".ex-hora input:not(:disabled)").first().evaluate((e) => e.click()); const campos = await page.$$eval(".ex-resumo input", (l) => l.map((x) => x.name));
   r(`preço: ${/R\$/.test(texto)}; partes: ${partes}; campos: ${campos}`);
   expect(texto).not.toMatch(/R\$/); expect(partes).not.toContain("Preços"); expect(campos).toEqual(["nome", "obs", "lembrete"]);
 });
@@ -322,7 +322,7 @@ caso("CMP-002", { cat, descricao: "Comparador no celular: duas soluções lado a
 
 caso("CMP-003", { cat, descricao: "Comparador leva ao exemplo e aos projetos certos", proc: "Usar 'Testar uma página única' e conferir se as âncoras dos projetos existem na página inicial", esperado: "Exemplo de site em cartaz, sem galeria nem perguntas; âncoras existentes" }, async ({ page, r }) => {
   await bancada(page); await page.locator("[data-preset=landing]").click(); await page.waitForTimeout(300);
-  const ex = await page.evaluate(() => ({ layout: document.querySelector(".ex").dataset.layout, some: [...document.querySelectorAll(".ex [data-parte][hidden]")].map((s) => s.dataset.parte) }));
+  const ex = await page.evaluate(() => ({ layout: document.querySelector(".ex").dataset.layout, some: [...document.querySelectorAll("[data-rolo] .ex [data-parte][hidden]")].map((s) => s.dataset.parte) }));
   const inicio = await readFile(new URL("../../index.html", import.meta.url), "utf8"), ancoras = await page.$$eval(".comparador__tabela a[href^='/#']", (l) => l.map((a) => a.getAttribute("href").slice(2)));
   r(`${JSON.stringify(ex)}; ${ancoras}`); expect(ex).toEqual({ layout: "cartaz", some: ["galeria", "perguntas"] }); expect(ancoras.length).toBeGreaterThanOrEqual(5); ancoras.forEach((id) => expect(inicio).toContain(`id="${id}"`));
 });

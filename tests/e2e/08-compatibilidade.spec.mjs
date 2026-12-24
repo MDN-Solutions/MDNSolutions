@@ -122,6 +122,31 @@ const fluxosNovos = [
     const w = lerWhatsApp(await page.locator("[data-orc-abrir]").getAttribute("href", { timeout: 10000 }));
     await page.keyboard.press("Escape"); const fechou = await page.evaluate(() => !document.querySelector("dialog.orc").open);
     return { real: `dúvida abriu ${abriu}; mensagem: ${JSON.stringify(w.texto)}; fechou com Esc ${fechou}; erros: ${erros.join(" | ") || "nenhum"}`, ok: abriu && fechou && w.numero === WA_NUMERO && w.texto.includes("Meu negócio: pet shop") && !erros.length };
+  }],
+  ["3", "a ideia vai por link, abre igual em outra sessão e o pedido continua", async (page) => {
+    const erros = [], ouvir = (p) => { p.on("pageerror", (e) => erros.push(e.message)); p.on("console", (m) => m.type() === "error" && erros.push(m.text())); }; ouvir(page);
+    const tocar = (p, s) => p.locator(s).evaluate((e) => e.click()), ver = (p) => p.evaluate(() => { const e = document.querySelector("[data-rolo] > .ex"), b = getComputedStyle(e.querySelector(".ex-botao")); return JSON.stringify([{ ...e.dataset }, e.style.getPropertyValue("--cor"), b.backgroundColor, b.color]); });
+    await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(BASE + "/demonstracoes/"); await page.waitForSelector("[data-bancada][data-pronta]");
+    await page.fill("#nome-negocio", "Ateliê da Nita"); for (const s of ["ramo][value=loja", "layout][value=vitrine", "tema][value=tom", "letra][value=geometrica", "cantos][value=redondos"]) await tocar(page, `input[name=${s}]`);
+    await page.fill("[data-cor-codigo]", "#0a8f6a"); await page.press("[data-cor-codigo]", "Enter"); await page.waitForTimeout(700); const meu = await ver(page);
+    await page.locator(".saida [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]"); await tocar(page, "[name=orc-hoje][value=redes]"); await page.keyboard.press("Escape");
+    await page.locator(".saida [data-compartilhar]").click(); await page.waitForSelector("dialog.partilha[open]"); await page.locator(".partilha__nome input").check(); const link = await page.inputValue(".partilha__link"), codigo = await page.locator(".partilha__codigo svg").count();
+    const outro = await page.context().browser().newContext({ locale: "pt-BR", viewport: CELULAR }), p = await outro.newPage(); ouvir(p);
+    try {
+      await p.goto(link); await p.waitForSelector("[data-bancada][data-pronta]"); await p.waitForTimeout(700); const dele = await ver(p), nome = await p.inputValue("#nome-negocio");
+      await p.locator(".chegada [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); await p.locator(".orc__passos button").last().click(); const texto = await p.inputValue(".orc__papel"), sobra = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      return { real: `${link.split("#")[1]}; igual ${dele === meu}; nome "${nome}"; QR ${codigo}; mensagem ${JSON.stringify(texto)}; sobra ${sobra}px; erros: ${erros.join(" | ") || "nenhum"}`, ok: dele === meu && nome === "Ateliê da Nita" && codigo === 1 && texto.includes("Hoje: só no Instagram ou WhatsApp") && texto.includes("Para abrir igual: ") && sobra <= 0 && !erros.length };
+    } finally { await outro.close(); }
+  }],
+  ["4", "apresentação, logo local e comparação com projeto real", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
+    await page.setViewportSize({ width: 1440, height: 900 }); await page.goto(BASE + "/demonstracoes/"); await page.waitForSelector("[data-bancada][data-pronta]");
+    await page.setInputFiles("[data-logo-arquivo]", { name: "logo.png", mimeType: "image/png", buffer: fs.readFileSync(path.join(RAIZ, "assets/img/logo.png")) }); await page.waitForFunction(() => document.querySelector("[data-rolo] > .ex").dataset.marca === "logo"); const logo = await page.evaluate(() => (JSON.parse(sessionStorage.getItem("mdn-demo-logo") || "{}").dados || "").slice(0, 10));
+    await page.locator("[data-apresentar]").click(); await page.waitForSelector(".apresenta__tela .ex-site"); await page.locator("[data-rolo]").evaluate((e) => { e.scrollTop = 600; }); await page.waitForTimeout(400);
+    const junto = await page.evaluate(() => { const q = (e) => e.scrollTop / Math.max(1, e.scrollHeight - e.clientHeight); return Math.abs(q(document.querySelector("[data-rolo]")) - q(document.querySelector(".apresenta__tela .tela__rolo"))); });
+    await page.keyboard.press("Escape"); await page.waitForSelector(".palco > .palco__area [data-rolo]"); const altura = await page.locator("[data-rolo]").evaluate((e) => Math.round(e.scrollTop));
+    await page.locator("[data-cotejo-quadro]").scrollIntoViewIfNeeded(); await page.waitForSelector("[data-cotejo-teste] .ex"); await page.waitForTimeout(1200); await page.locator('[data-cotejo-ir="100"]').click(); const corte = await page.locator("[data-cotejo-quadro]").evaluate((q) => parseFloat(q.style.getPropertyValue("--corte"))), foto = await page.evaluate(() => { const i = document.querySelector(".cotejo__real"); return i.complete && i.naturalWidth > 0; });
+    return { real: `logo ${logo}; diferença de rolagem ${junto.toFixed(3)}; altura na volta ${altura}; corte ${corte}; captura carregada ${foto}; erros: ${erros.join(" | ") || "nenhum"}`, ok: logo === "data:image" && junto < 0.03 && Math.abs(altura - 600) <= 2 && corte === 100 && foto && !erros.length };
   }]
 ];
 const numerar = (prefixo, num, nova) => (nova ? `COMP-1${prefixo.slice(-1)}${num}` : `${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"));
