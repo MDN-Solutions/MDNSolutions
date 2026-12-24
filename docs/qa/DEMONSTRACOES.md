@@ -13,14 +13,15 @@ Os números são do site inteiro depois da segunda. Tudo rodou numa máquina de 
 
 | | |
 | --- | --- |
-| Casos | 695 (eram 615 na primeira rodada e 485 antes dela) |
-| Aprovados | 656 |
+| Casos | 697 (eram 615 na primeira rodada e 485 antes dela) |
+| Aprovados | 658: 657 na volta completa e RED-017 na repetição |
 | Reprovados | 0 |
 | Pulados | 39: 26 de Firefox e WebKit pelo Playwright, que rodam no CI, e 13 que leem o site publicado |
 | Navegador | Chrome 159 |
 
 Nenhum caso antigo foi removido. RED-017, de antes destas rodadas, mede a rolagem automática com o processador 20 vezes mais lento e depende
-de a máquina estar livre: sozinho passa sempre, e com outro igual ao lado reprova também na versão que está no ar.
+de a máquina estar livre. Na última volta completa reprovou, com outros casos rodando ao lado; sozinho, passou 5 de 5. Com outro igual ao
+lado, reprova também na versão que está no ar. No GitHub passou em todas as voltas.
 
 Na primeira rodada, três casos mudaram porque o site mudou:
 
@@ -39,11 +40,11 @@ do fundo, que ele só devolve como "incompleto".
 | --- | --- |
 | Links compartilhados: montar, copiar, abrir em outra sessão, continuar o pedido | IDE-001, IDE-004 a IDE-009, IDE-016, COMP-103, COMP-113 e COMP-123 |
 | Configurações inválidas: link cortado, de outra versão, gigante, com código ou com soluções que não existem; cor e imagem que não servem | IDE-002, IDE-003, IDE-010, IDE-022, IDE-025, PER-003 e LOG-002 |
-| Retorno à página: recarregar, sair e voltar pelo menu, voltar e avançar do navegador, abrir outro link, internet lenta, navegador sem armazenamento | IDE-011 a IDE-013, IDE-017, IDE-019, IDE-021, IDE-023, IDE-024 e EST-003 |
+| Retorno à página: recarregar, sair e voltar pelo menu, voltar e avançar do navegador, abrir outro link, internet lenta, navegador sem armazenamento | IDE-011 a IDE-013, IDE-017, IDE-019, IDE-021, IDE-023, IDE-024, EST-003 e EST-005 (outro link com uma janela aberta) |
 | Limpeza das personalizações, com "Desfazer" | IDE-014, IDE-018, IDE-020, LOG-003 e EST-004 (o "Desfazer" à vista em qualquer tela) |
 | Nada pessoal no link nem na rede | IDE-003, IDE-007, IDE-009 e LOG-001 |
 | Contraste em qualquer cor | PER-001 (24.576 combinações, todas com 4,5:1 ou mais) e PER-002 (cores lidas na tela) |
-| Computador e celular | EST-010 a EST-015 (de 320 a 1920 px), PER-005 a PER-007 e as versões de 390 px dos fluxos |
+| Computador e celular | EST-010 a EST-015 (de 320 a 1920 px), EST-006 (girar o celular com uma janela aberta), PER-005 a PER-007 e as versões de 390 px dos fluxos |
 | Teclado, leitor de tela e movimento reduzido | IDE-015, REA-002, GUI-001 a GUI-003, EST-020 a EST-033, EST-040, EST-041 (mouse em cima, pressionado e foco) e EST-042 (texto selecionado) |
 
 O QR Code é feito aqui, sem biblioteca. Fora da suíte, 172 códigos (versões 1 a 20) foram lidos por outro programa: todos certos.
@@ -52,7 +53,7 @@ O QR Code é feito aqui, sem biblioteca. Fora da suíte, 172 códigos (versões 
 
 O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem mudar nada, 2. Os seguintes também passaram aqui: o
 `e229d2b` teve 2 lá, o `3dda3aa` teve 1 (COMP-124 de novo, só na conferência final) e o `7075b13` teve 1 (COMP-123, com COMP-124 já
-aprovado).
+aprovado). O `1a64886` passou inteiro: 682 aprovados, nenhum reprovado, com Chromium, Firefox e WebKit.
 
 | Caso | Causa | O que foi feito |
 | --- | --- | --- |
@@ -185,6 +186,8 @@ Na segunda rodada:
 | Com o cursor no nome, o campo continuava com o nome antigo quando chegava uma ideia | O campo acompanha (IDE-018) |
 | Tocar na aba que já estava aberta apagava o horário marcado | Só volta ao alto da tela (EST-003) |
 | Em celulares baixos e deitados, o aviso com "Desfazer" ou "Tentar de novo" nascia fora da tela ou atrás do cabeçalho | Com o exemplo fora da vista, o aviso vai para o pé da janela (EST-004) |
+| Com Compartilhar aberto, abrir outro link na mesma aba trocava a ideia embaixo e a janela seguia com o link antigo | As janelas fecham e a faixa aparece; o que estava marcado no orçamento continua (EST-005) |
+| Ao girar o celular com Compartilhar aberto, a prévia ficava minúscula ou cortada; na apresentação, o celular ao lado também não acompanhava a janela | Cada cópia do exemplo acompanha a moldura (EST-006) |
 | "Link copiado" aparecia em branco sobre o botão branco | O botão cheio só troca o texto (EST-022 e EST-023) |
 | O sinal de "feito" nos 4 passos saía torto, parecendo um X | O mesmo desenho do Compartilhar |
 | Texto selecionado sobre fundo claro ficava quase invisível, no site inteiro | Violeta cheio com texto branco, em todas as páginas (EST-042) |
