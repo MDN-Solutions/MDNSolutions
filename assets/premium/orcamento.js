@@ -4,47 +4,45 @@
  *  - Abre em qualquer página, a partir de um link com data-orcamento (funcoes.js baixa este arquivo no primeiro uso). Sem
  *    JavaScript, ou se ele falhar, vale o endereço do link: quase sempre a conversa no WhatsApp.
  *      data-orcamento="site"         já entra com essa solução (ids de SOLUCOES, em pedido.js); vazio: sem nenhuma
- *      data-origem="demonstracao"    leva as escolhas feitas em /demonstracoes/ (sessionStorage "mdn-demo")
+ *      data-origem="demonstracao"    leva as escolhas feitas em /demonstracoes/ (sessionStorage "mdn-demo"), o link que abre
+ *                                    a mesma demonstração e o que veio marcado num link compartilhado
+ *      data-retomar                  abre na etapa seguinte à última respondida, em vez da primeira
  *  - Nada é obrigatório, nada é enviado daqui e não se pede nome, telefone nem e-mail. A conversa só abre no toque final,
  *    depois de a pessoa conferir (e editar, se quiser) o texto.
  *  - As soluções e o ramo são os mesmos da folha de pedido da página (pedido.js). Hoje, objetivo e prazo ficam em
  *    sessionStorage ("mdn-orcamento"), só como ids; o que a pessoa escreve fica apenas na memória da página.
  */
 import { h, trocar } from "/assets/shared/dom.js";
-import { NEGOCIOS, NUMERO, SOLUCOES, definir, selecao } from "./pedido.js";
+import { HOJE, NEGOCIOS, NUMERO, OBJETIVOS, PRAZOS, SOLUCOES, conferir, definir, selecao } from "./pedido.js";
 
 const CSS = new URL("orcamento.css", import.meta.url).href;
 const CHAVE = "mdn-orcamento";
 
-const HOJE = { redes: "Só no Instagram ou WhatsApp", site: "Já tem site", papel: "Caderno ou planilha", zero: "Começando do zero" };
-// objetivo → soluções que costumam atender (sugestão; a pessoa muda como quiser)
-const OBJETIVOS = {
-  achar: ["Ser encontrado e passar confiança", ["site", "dominio"]],
-  mostrar: ["Mostrar produtos, serviços ou cardápio", ["catalogo", "qr"]],
-  pedidos: ["Receber pedidos já montados", ["catalogo", "whatsapp"]],
-  horarios: ["Organizar horários", ["agenda", "whatsapp"]],
-  controle: ["Controlar pedidos, clientes e caixa", ["flow", "painel"]],
-  campanha: ["Divulgar um evento ou uma promoção", ["landing", "links"]],
-};
 const GRUPOS = [["Presença na internet", ["landing", "site", "catalogo", "dominio"]], ["Sistemas", ["agenda", "painel", "cadastro", "sistema", "flow"]], ["Conexões", ["whatsapp", "instagram", "formulario", "links", "qr", "nfc"]]];
-const PRAZOS = { calma: "Sem pressa", semanas: "Nas próximas semanas", data: "Tenho uma data" };
 const ETAPAS = ["Negócio", "Objetivo", "Soluções", "Detalhes", "Revisão"];
 
 const juntar = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`);
+const tem = (lista, id) => Object.prototype.hasOwnProperty.call(lista, id); // ids que vêm de fora: "constructor" não é uma solução
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const registrar = (nome, dados) => { if (window.MDNEventos) window.MDNEventos.registrar(nome, dados); };
 
 /* ---------- Respostas ---------- */
-const vazio = () => ({ negocio: "", outro: "", hoje: new Set(), quero: new Set(), itens: new Set(), prazo: "", data: "", texto: "", demo: null, comDemo: false });
+const vazio = () => ({ negocio: "", outro: "", hoje: new Set(), quero: new Set(), itens: new Set(), prazo: "", data: "", texto: "", demo: null, demoLink: "", comDemo: false });
 let R = vazio(), sugeridos = new Set(), trouxe = new Set(), escolheu = false, editado = null, etapa = 0;
+
+// respostas em ids, do armazenamento ou de um link compartilhado: entram só as que existem, sem tirar as que já estavam
+function somar(bruto) {
+  const p = conferir(bruto);
+  if (!p) return;
+  p.hoje.forEach((id) => R.hoje.add(id));
+  p.quero.forEach((id) => R.quero.add(id));
+  p.itens.forEach((id) => { R.itens.add(id); escolheu = true; });
+  if (!R.prazo) R.prazo = p.prazo;
+}
 
 (function ler() {
   try {
-    const s = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
-    if (!s) return;
-    (s.hoje || []).forEach((id) => HOJE[id] && R.hoje.add(id));
-    (s.quero || []).forEach((id) => OBJETIVOS[id] && R.quero.add(id));
-    if (PRAZOS[s.prazo]) R.prazo = s.prazo;
+    somar(JSON.parse(sessionStorage.getItem(CHAVE) || "null"));
   } catch (e) { /* sem armazenamento: vale só para esta página */ }
 })();
 
@@ -75,7 +73,7 @@ function blocos() {
   if (R.quero.size) eu.push(`Quero: ${Object.keys(OBJETIVOS).filter((id) => R.quero.has(id)).map((id) => minuscula(OBJETIVOS[id][0])).join("; ")}`);
   if (eu.length) b.push(eu);
   if (R.itens.size) b.push(["O que pode entrar no projeto:", ...Object.keys(SOLUCOES).filter((id) => R.itens.has(id)).map((id) => `- ${SOLUCOES[id]}`)]);
-  if (R.demo && R.comDemo) b.push(["Testei a demonstração do site:", ...R.demo.map((l) => `- ${l}`)]);
+  if (R.demo && R.comDemo) b.push(["Testei a demonstração do site:", ...R.demo.map((l) => `- ${l}`), ...(R.demoLink ? [`Para abrir igual: ${R.demoLink}`] : [])]);
   const fim = [];
   if (R.prazo) fim.push(`Prazo: ${R.prazo === "data" && R.data ? R.data.split("-").reverse().join("/") : minuscula(PRAZOS[R.prazo])}`);
   if (R.texto.trim()) fim.push(R.texto.trim());
@@ -140,7 +138,8 @@ const TELAS = [
       h("label", { class: "orc__texto" }, h("span", {}, "O que ajuda a entender o projeto"), h("textarea", { rows: "4", maxlength: "400", placeholder: "Ex.: já tenho fotos e logo, falta organizar o cardápio.", oninput: (e) => { R.texto = e.target.value; gravar(); } }, R.texto)),
       conjunto("Tem prazo?", "", Object.entries(PRAZOS).map(([id, nome]) => opcao({ tipo: "radio", nome: "orc-prazo", valor: id, marcado: R.prazo === id, muda: () => { R.prazo = id; quando.hidden = id !== "data"; gravar(); } }, nome))),
       quando,
-      R.demo && h("div", { class: "orc__campo orc__demo" }, opcao({ nome: "orc-demo", valor: "1", marcado: R.comDemo, muda: (sim) => { R.comDemo = sim; gravar(); } }, "Levar o que testei nas demonstrações"), h("p", { class: "orc__nota" }, `${R.demo.join(". ")}.`)),
+      R.demo && h("div", { class: "orc__campo orc__demo" }, opcao({ nome: "orc-demo", valor: "1", marcado: R.comDemo, muda: (sim) => { R.comDemo = sim; gravar(); } }, "Levar o que testei nas demonstrações"), h("p", { class: "orc__nota" }, `${R.demo[0]}. Vão as suas escolhas de visual${R.demoLink ? " e um link que abre a mesma demonstração. O nome do negócio não entra no link" : ""}.`),
+        document.querySelector("[data-bancada]") && h("button", { class: "orc__simples", type: "button", onclick: () => caixa.close() }, "Mudar a demonstração")),
     ]];
   },
   () => {
@@ -180,6 +179,7 @@ function criar() {
     document.documentElement.classList.remove("orc-aberto");
     if (window.MDNLenis) window.MDNLenis.start();
     if (origem && origem.isConnected) origem.focus({ preventScroll: true });
+    contar("fechado");
   });
   caixa.addEventListener("click", (e) => { // fora da caixa
     if (e.target !== caixa) return;
@@ -217,8 +217,8 @@ function ir(n) {
 }
 
 function recomecar() {
-  const demo = R.demo;
-  R = Object.assign(vazio(), { demo }); escolheu = false; trouxe.clear(); sugeridos.clear();
+  const { demo, demoLink } = R;
+  R = Object.assign(vazio(), { demo, demoLink }); escolheu = false; trouxe.clear(); sugeridos.clear();
   gravar();
   ir(0);
 }
@@ -228,9 +228,13 @@ function lerDemonstracao(veioDeLa) {
     const d = JSON.parse(sessionStorage.getItem("mdn-demo") || "null");
     if (!d || !Array.isArray(d.resumo) || !(veioDeLa || d.levar)) return;
     R.demo = d.resumo.map((l) => String(l).slice(0, 160));
-    if (veioDeLa) { R.comDemo = true; if (NEGOCIOS[d.ramo]) R.negocio = d.ramo; }
+    R.demoLink = /^#ideia=\d(&[a-z]=[\w.,%-]+)*$/.test(d.link) ? `${location.origin}/demonstracoes/${d.link}` : "";
+    if (veioDeLa) { R.comDemo = true; if (tem(NEGOCIOS, d.ramo)) R.negocio = d.ramo; somar(d.pedido); }
   } catch (e) { /* sem armazenamento: o orçamento segue sem as escolhas */ }
 }
+
+const contar = (o) => document.dispatchEvent(new CustomEvent("mdn:orcamento", { detail: o })); // a página Demonstrações acompanha
+const respondidas = () => [R.negocio || R.hoje.size, R.quero.size, R.itens.size, R.texto.trim() || R.prazo].map(Boolean);
 
 export async function abrir(link) {
   await estilo();
@@ -241,11 +245,16 @@ export async function abrir(link) {
   if (s.itens.length) escolheu = true;
   if (s.negocio) R.negocio = s.negocio;
   lerDemonstracao(link.dataset.origem === "demonstracao");
-  if (SOLUCOES[id]) { trouxe = new Set([id]); R.itens.add(id); } // veio do comparador ou de uma demonstração
+  if (tem(SOLUCOES, id)) { trouxe = new Set([id]); R.itens.add(id); } // veio do comparador ou de uma demonstração
   gravar();
   document.documentElement.classList.add("orc-aberto");
   if (window.MDNLenis) window.MDNLenis.stop();
   caixa.showModal();
-  ir(etapa === ETAPAS.length - 1 ? 0 : etapa);
+  if (link.dataset.retomar === undefined) ir(etapa === ETAPAS.length - 1 ? 0 : etapa);
+  else {
+    ir(Math.max(etapa, respondidas().lastIndexOf(true) + 1));
+    if (etapa > 0) ui.corpo.querySelector("h2").after(h("p", { class: "orc__nota orc__retomada" }, "O que você já marcou continua aqui. Para rever, use as etapas de cima."));
+  }
+  contar("aberto");
   registrar("start_quote_assistant", { origem: link.dataset.origem || "pagina" });
 }

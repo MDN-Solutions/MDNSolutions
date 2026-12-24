@@ -213,6 +213,14 @@
   display: none;
 }
 
+/* voltou para continuar: diz que nada se perdeu */
+.orc__retomada {
+  margin-top: -0.75rem;
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--mdn-violet-soft);
+  color: var(--mdn-text);
+}
+
 .orc__pe {
   display: flex;
   align-items: center;
@@ -590,5 +598,19 @@
   .orc__papel {
     padding: 1rem 1.125rem;
     font-size: 1rem;
+  }
+}
+
+/* 320 px: "Restaurante" e "consultório" precisam caber ao lado do desenho */
+@media (width < 22em) {
+  .orc__opcao--ramo > span {
+    gap: 0.125rem;
+    padding-right: 0.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .orc__opcao--ramo img {
+    width: 2.375rem;
+    height: 2.375rem;
   }
 }

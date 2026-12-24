@@ -33,7 +33,29 @@ export const NEGOCIOS = {
   servicos: { nome: "Prestador de serviço", itens: ["landing", "formulario", "whatsapp", "instagram", "flow"] },
 };
 
+// As outras respostas do orçamento em etapas (orcamento.js). Ficam aqui para um link compartilhado ser conferido sem baixar o
+// orçamento inteiro.
+export const HOJE = { redes: "Só no Instagram ou WhatsApp", site: "Já tem site", papel: "Caderno ou planilha", zero: "Começando do zero" };
+// objetivo → soluções que costumam atender (sugestão; a pessoa muda como quiser)
+export const OBJETIVOS = {
+  achar: ["Ser encontrado e passar confiança", ["site", "dominio"]],
+  mostrar: ["Mostrar produtos, serviços ou cardápio", ["catalogo", "qr"]],
+  pedidos: ["Receber pedidos já montados", ["catalogo", "whatsapp"]],
+  horarios: ["Organizar horários", ["agenda", "whatsapp"]],
+  controle: ["Controlar pedidos, clientes e caixa", ["flow", "painel"]],
+  campanha: ["Divulgar um evento ou uma promoção", ["landing", "links"]],
+};
+export const PRAZOS = { calma: "Sem pressa", semanas: "Nas próximas semanas", data: "Tenho uma data" };
+
 /* ---------- Seleção ---------- */
+const tem = (lista, id) => Object.prototype.hasOwnProperty.call(lista, id); // "constructor" não é uma solução
+
+// respostas que vêm de fora (armazenamento, link compartilhado): fica só o que existe nas listas; null se não sobrar nada
+export function conferir(bruto) {
+  const p = bruto || {}, so = (lista, ids) => [...new Set(Array.isArray(ids) ? ids : [])].filter((id) => tem(lista, id));
+  const r = { itens: so(SOLUCOES, p.itens), quero: so(OBJETIVOS, p.quero), hoje: so(HOJE, p.hoje), prazo: tem(PRAZOS, p.prazo) ? p.prazo : "" };
+  return r.itens.length || r.quero.length || r.hoje.length || r.prazo ? r : null;
+}
 const itens = new Set();
 let negocio = "";
 let pronto = false; // a página tem lista e folha, e elas já foram montadas
@@ -42,8 +64,8 @@ let pronto = false; // a página tem lista e folha, e elas já foram montadas
   try {
     const salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
     if (!salvo) return;
-    (salvo.itens || []).forEach((id) => { if (SOLUCOES[id]) itens.add(id); });
-    if (NEGOCIOS[salvo.negocio]) negocio = salvo.negocio;
+    (salvo.itens || []).forEach((id) => { if (tem(SOLUCOES, id)) itens.add(id); });
+    if (tem(NEGOCIOS, salvo.negocio)) negocio = salvo.negocio;
   } catch (e) { /* sem armazenamento: a seleção vale só para esta página */ }
 })();
 
@@ -88,8 +110,8 @@ function mudar(ids, entrar, de) {
 export const selecao = () => ({ itens: [...itens], negocio });
 export function definir(novo) {
   itens.clear();
-  novo.itens.forEach((id) => { if (SOLUCOES[id]) itens.add(id); });
-  negocio = NEGOCIOS[novo.negocio] ? novo.negocio : "";
+  novo.itens.forEach((id) => { if (tem(SOLUCOES, id)) itens.add(id); });
+  negocio = tem(NEGOCIOS, novo.negocio) ? novo.negocio : "";
   if (pronto) atualizar(); else guardar();
 }
 

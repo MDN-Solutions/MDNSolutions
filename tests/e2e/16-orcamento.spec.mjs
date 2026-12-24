@@ -110,11 +110,11 @@ caso("ORC-015", { cat, descricao: "Se o módulo falhar, o link abre o WhatsApp c
 });
 
 for (const [id, vp] of [["ORC-016", CELULAR], ["ORC-017", { width: 320, height: 568 }], ["ORC-018", { width: 844, height: 390 }]]) {
-  caso(id, { cat, descricao: `Etapas cabem em ${vp.width}×${vp.height}`, proc: "Passar pelas cinco etapas medindo estouro lateral e a posição do botão de seguir", esperado: "Sem rolagem lateral e com o botão sempre na tela" }, async ({ page, r }) => {
+  caso(id, { cat, descricao: `Etapas cabem em ${vp.width}×${vp.height}`, proc: "Passar pelas cinco etapas medindo estouro lateral, texto que passa da própria caixa e a posição do botão de seguir", esperado: "Sem rolagem lateral, com cada texto dentro da sua opção e o botão sempre na tela" }, async ({ page, r }) => {
     await abrirEtapas(page, "/duvidas/", ".falta [data-orcamento]", vp); await page.waitForTimeout(600); const ruins = []; // depois da entrada
     for (let i = 0; i < 5; i += 1) {
-      const m = await page.evaluate(() => { const c = document.querySelector(".orc__corpo"), b = [...document.querySelectorAll(".orc__pe .orc__botao, [data-orc-abrir]")].find((x) => x.offsetParent), q = b.getBoundingClientRect(); return { lado: c.scrollWidth - c.clientWidth, pe: b.matches("[data-orc-abrir]") || q.bottom <= innerHeight + 1, borda: q.right <= innerWidth + 1 }; });
-      if (m.lado > 1 || !m.pe || !m.borda) ruins.push(`etapa ${i + 1}: ${JSON.stringify(m)}`); if (i < 4) await seguir(page);
+      const m = await page.evaluate(() => { const saiu = [...document.querySelectorAll(".orc__opcao > span")].filter((s) => { const t = document.createRange(), q = s.getBoundingClientRect(); return [...s.childNodes].some((n) => { if (n.nodeType !== 3) return false; t.selectNodeContents(n); return [...t.getClientRects()].some((l) => l.right > q.right - 3 || l.left < q.left); }); }).map((s) => s.textContent.trim()), c = document.querySelector(".orc__corpo"), b = [...document.querySelectorAll(".orc__pe .orc__botao, [data-orc-abrir]")].find((x) => x.offsetParent), q = b.getBoundingClientRect(); return { saiu, lado: c.scrollWidth - c.clientWidth, pe: b.matches("[data-orc-abrir]") || q.bottom <= innerHeight + 1, borda: q.right <= innerWidth + 1 }; });
+      if (m.saiu.length || m.lado > 1 || !m.pe || !m.borda) ruins.push(`etapa ${i + 1}: ${JSON.stringify(m)}`); if (i < 4) await seguir(page);
     }
     const l = await larguras(page); r(`${ruins.join("; ") || "todas cabem"}; página ${l.scroll}/${l.cliente}`); expect(ruins).toEqual([]);
   });
