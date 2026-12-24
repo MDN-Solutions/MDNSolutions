@@ -26,8 +26,8 @@ css/
   components.css           Botões, logo e molduras de dispositivo (navegador e celular)
   header.css               Header fixo e menu mobile
   footer.css               Rodapé
-  sections/                Um arquivo por seção: hero, projects, services, flow (MDN Flow), prova (nome do visitante),
-                           process, about, contact, clients (faixa de logos de clientes)
+  sections/                Um arquivo por seção: hero, projects, services, flow (MDN Flow), process, about, contact,
+                           clients (faixa de logos de clientes)
   motion.css               Movimento extra (entradas escalonadas, micro-interações, barra de progresso)
   scenes/                  Cenas de rolagem (scrollytelling): core + hero, projects, services, process,
                            flow, about, closing e lite (movimentos extras do celular)
@@ -42,7 +42,7 @@ js/motion/process-drawings.js  Os três desenhos (fora do HTML: só são baixado
 js/extras.js               Numerais que contam e % de leitura
 assets/premium/            Movimento e funções das páginas: rolagem suave, rolagem automática, visor de projetos,
                            pedido, orçamento em etapas, simulações (ver "Funções do site")
-assets/shared/             Cores e medidas comuns (tokens.css), montagem de tela, letras de monumento e eventos
+assets/shared/             Cores e medidas comuns (tokens.css), montagem de tela e letras de monumento
 assets/vendor/             Bibliotecas de animação servidas pelo próprio site (licenças em LICENCAS.md)
 assets/mdn-solutions.vcf   Cartão de contato ("Salvar na agenda", nos rodapés)
 assets/                    Fontes, logo, ícones, capturas dos projetos (assets/projects/), imagem de reserva do hero

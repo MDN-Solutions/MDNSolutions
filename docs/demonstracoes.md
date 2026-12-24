@@ -36,8 +36,8 @@ Dúvidas (rodapé das quatro páginas; cada resposta leva a um exemplo, projeto 
 | `demonstracoes/assets/js/comparador.js` | Escolhe as colunas da tabela, que já está inteira no HTML |
 | `demonstracoes/assets/css/pagina.css` e `exemplos.css` | A página (cores da MDN) e o que aparece dentro da tela (cores da pessoa) |
 | `assets/premium/orcamento.js` e `.css` | Orçamento em etapas, em qualquer página |
-| `assets/premium/prova.js`, `css/sections/prova.css` | Bloco "Veja com o nome do seu negócio", na página inicial |
-| `assets/shared/dom.js`, `letreiro.js`, `eventos.js` | Montagem de tela sem HTML vindo de texto, letras de monumento e eventos (`docs/eventos.md`) |
+| `assets/premium/prova.js` e o fim de `premium.css` | Bloco "Veja com o nome do seu negócio", na página inicial |
+| `assets/shared/dom.js`, `letreiro.js` | Montagem de tela sem HTML vindo de texto e letras de monumento. Os eventos ficam em `assets/premium/funcoes.js` (`docs/eventos.md`) |
 | `assets/img/objetos/` | Os sete objetos 3D, em cinza. A cor vem do CSS |
 | `duvidas/` | Perguntas (no HTML) e o arquivo que abre a do endereço (`/duvidas/#prazo`) |
 | `tools/` | `demonstracoes/`, `duvidas/` e `objetos/`: scripts que regravam o que é gerado. Não vão para o site |

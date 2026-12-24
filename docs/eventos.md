@@ -1,6 +1,6 @@
 # Eventos do site
 
-`assets/shared/eventos.js` anota o que acontece nas páginas. **Hoje nada sai do navegador:** não há fornecedor ligado, cookie nem
+O bloco "Eventos" de `assets/premium/funcoes.js` anota o que acontece nas páginas. **Hoje nada sai do navegador:** não há fornecedor ligado, cookie nem
 pedido de rede. A lista abaixo é o contrato; ligar uma ferramenta é uma linha, e é uma decisão da MDN.
 
 ## O que é anotado
@@ -45,9 +45,7 @@ ativado no projeto (eventos personalizados dependem do plano da conta):
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   addEventListener("load", function () {
-    import("/assets/shared/eventos.js").then(function () {
-      MDNEventos.conectar(function (nome, dados) { va("event", { name: nome, data: dados }); });
-    });
+    MDNEventos.conectar(function (nome, dados) { va("event", { name: nome, data: dados }); });
   });
 </script>
 ```

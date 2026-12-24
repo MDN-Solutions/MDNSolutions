@@ -758,3 +758,140 @@ main[inert] ~ .tour,
     0.085em 0.068em 0 var(--lado), 0.090em 0.072em 0 var(--lado), 0.095em 0.076em 0 var(--lado), 0.100em 0.080em 0 var(--lado),
     0.17em 0.17em 0.12em rgb(0 0 0 / 0.2);
 }
+
+/* ---------- Início: "Veja com o nome do seu negócio" ----------
+   Na abertura o monumento é "MDN"; aqui é o nome de quem visita. As letras são o .letreiro daqui de cima e o tamanho vem de
+   prova.js (sem ele, uma linha só). Fica neste arquivo, e não num próprio, para a página inicial não ganhar uma requisição. */
+
+.prova {
+  padding-bottom: 0;
+  overflow: clip;
+  background:
+    linear-gradient(var(--c-ink) 40%, transparent 78%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 50% 100% / 4rem 4rem,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 50% 100% / 4rem 4rem,
+    var(--c-ink);
+}
+
+.prova__topo {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.prova__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+
+.prova__campo {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.625rem 1.375rem;
+  border: 1px solid #6d6c7a;
+  border-radius: var(--r-pill);
+  background: #0b0b10;
+  color: var(--c-white);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 560;
+}
+
+.prova__campo::placeholder {
+  color: #9a99a7;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.prova__campo:hover {
+  border-color: #8f8e9c;
+}
+
+.prova__campo:focus {
+  outline: 2px solid var(--mdn-violet-soft);
+  outline-offset: 1px;
+}
+
+/* no celular o letreiro fica logo acima do campo: com o teclado aberto, quem escreve continua vendo o nome mudar */
+@media (width < 64em) {
+  .prova {
+    padding-bottom: var(--space-section);
+  }
+
+  .prova > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .prova__topo {
+    display: contents;
+  }
+
+  .prova__lado {
+    order: 1;
+  }
+
+  .prova__lado .lead {
+    margin-top: 1.25rem;
+  }
+
+  .prova__lado {
+    display: grid;
+  }
+
+  .prova__form {
+    order: -1;
+    margin-top: 0.75rem;
+  }
+
+  .prova__form .button {
+    flex: 1 1 auto;
+  }
+}
+
+/* o palco tem altura fixa: o nome muda de tamanho dentro dele e nada empurra a página */
+.prova__palco {
+  --chao: 3.25rem; /* faixa do reflexo, embaixo do nome */
+
+  container-type: inline-size;
+  display: grid;
+  height: 15.5rem;
+  margin-top: 1rem;
+  padding-bottom: var(--chao);
+  align-items: end;
+}
+
+.prova .letreiro {
+  --corpo: 15.8cqw;
+  --face: #fff;
+  --cor: #c3b4f7;
+  --lado: #3b2288;
+
+  grid-area: 1 / 1;
+}
+
+/* o chão reflete o nome. É uma cópia virada (feita em prova.js), e não -webkit-box-reflect: o Firefox não tem esse recurso e o
+   WebKit perde a máscara quando o elemento vira camada */
+.prova .prova__reflexo {
+  transform: translateY(calc(100% + 0.03em)) scaleY(-1);
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.26), transparent calc(var(--chao) - 0.03em));
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.26), transparent calc(var(--chao) - 0.03em));
+  pointer-events: none;
+}
+
+@media (width >= 64em) {
+  .prova__topo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+    align-items: end;
+    column-gap: 4rem;
+  }
+
+  .prova__palco {
+    --chao: 5.5rem;
+
+    height: clamp(19rem, 26vw, 25rem);
+    margin-top: 1.5rem;
+  }
+}

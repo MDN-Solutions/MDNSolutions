@@ -67,8 +67,8 @@ caso("EVT-003", { cat: catE, descricao: "Ligar um fornecedor recebe o que já ac
   r(`${JSON.stringify(e)}; erros: ${erros.length}`); expect(e).toEqual([["view_catalog", {}], ["faq_open", { pergunta: "prazo" }]]); expect(erros).toEqual([]);
 });
 
-caso("EVT-004", { cat: catE, descricao: "Sem a camada de eventos o site funciona igual", proc: "Bloquear eventos.js, trocar de exemplo e abrir o orçamento", esperado: "Tudo funciona, sem erro de página" }, async ({ page, r }) => {
-  const erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.route("**/eventos.js", (x) => x.abort()); await abrir(page, "/demonstracoes/", DESKTOP); await page.waitForSelector("[data-bancada][data-pronta]");
+caso("EVT-004", { cat: catE, descricao: "Sem a camada de eventos o site funciona igual", proc: "Tirar MDNEventos da página, trocar de exemplo e abrir o orçamento", esperado: "Tudo funciona, sem erro de página" }, async ({ page, r }) => {
+  const erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.addInitScript(() => Object.defineProperty(window, "MDNEventos", { get: () => undefined, set: () => {} })); await abrir(page, "/demonstracoes/", DESKTOP); await page.waitForSelector("[data-bancada][data-pronta]");
   await page.locator("#aba-painel").click(); await page.waitForSelector(".ex-painel"); await page.locator(".saida [data-orcamento]").click(); await expect(page.locator("dialog.orc")).toBeVisible(); r(`erros: ${erros.length}`); expect(erros).toEqual([]);
 });
 
