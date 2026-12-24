@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Teste um site com o nome do seu negócio | MDN Solutions</title>
+    <meta name="description" content="Experimente exemplos de site, catálogo, cardápio, agenda e painel com o nome e a cor do seu negócio. Dados fictícios, sem cadastro." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://www.mdnsolutions.com.br/demonstracoes/" />
+
+    <!-- Ícones -->
+    <link rel="icon" href="/assets/img/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/assets/img/favicon-64.png" sizes="64x64" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+
+    <!-- Compartilhamento em redes sociais -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="MDN Solutions" />
+    <meta property="og:title" content="Teste um site com o nome do seu negócio | MDN Solutions" />
+    <meta property="og:url" content="https://www.mdnsolutions.com.br/demonstracoes/" />
+    <meta property="og:description" content="Experimente exemplos de site, catálogo, cardápio, agenda e painel com o nome e a cor do seu negócio. Dados fictícios, sem cadastro." />
+    <meta property="og:image" content="https://www.mdnsolutions.com.br/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MDN Solutions: sites e sistemas para negócios locais" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Teste um site com o nome do seu negócio | MDN Solutions" />
+    <meta name="twitter:description" content="Experimente exemplos de site, catálogo, cardápio, agenda e painel com o nome e a cor do seu negócio. Dados fictícios, sem cadastro." />
+    <meta name="twitter:image" content="https://www.mdnsolutions.com.br/og-image.png" />
+    <meta name="twitter:image:alt" content="MDN Solutions: sites e sistemas para negócios locais" />
+
+    <!-- Dados estruturados para buscadores -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://www.mdnsolutions.com.br/demonstracoes/#pagina",
+            "url": "https://www.mdnsolutions.com.br/demonstracoes/",
+            "name": "Demonstrações: site, catálogo, agenda e painel de exemplo",
+            "description": "Exemplos interativos, com dados fictícios, de site, catálogo ou cardápio digital, agenda e painel administrativo.",
+            "inLanguage": "pt-BR",
+            "isPartOf": {
+              "@id": "https://www.mdnsolutions.com.br/#site"
+            },
+            "about": {
+              "@id": "https://www.mdnsolutions.com.br/#organizacao"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Início",
+                "item": "https://www.mdnsolutions.com.br/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Demonstrações",
+                "item": "https://www.mdnsolutions.com.br/demonstracoes/"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <!-- A primeira pintura espera a bancada inteira: ela não aparece pela metade (navegador sem suporte ignora) -->
+    <link rel="expect" href="#comparar" blocking="render" />
+    <link rel="preload" href="/assets/img/objetos/salao.webp" as="image" type="image/webp" />
+
+    <!-- Estilos: tokens, base, botões, cabeçalho e rodapé são os da página inicial -->
+    <!-- [data-com-js]: os controles só aparecem com JavaScript; se a bancada não carregar, somem e fica o aviso (.palco__semjs) -->
+    <script>(function (d) { d.classList.add("com-funcoes"); addEventListener("error", function (e) { if (/\/bancada\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes"); }, true); })(document.documentElement);</script>
+    <link rel="stylesheet" href="/assets/shared/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/header.css" />
+    <link rel="stylesheet" href="/css/footer.css" />
+    <link rel="stylesheet" href="/demonstracoes/assets/css/pagina.css" />
+    <link rel="stylesheet" href="/demonstracoes/assets/css/exemplos.css" />
+    <link rel="stylesheet" href="/assets/premium/premium.css" />
+    <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
+    <script src="/js/main.js" defer></script>
+    <script src="/assets/vendor/gsap.min.js" defer></script>
+    <script src="/assets/vendor/SplitText.min.js" defer></script>
+    <script src="/assets/vendor/lenis.min.js" defer></script>
+    <script src="/assets/premium/premium.js" defer></script>
+    <script src="/assets/premium/funcoes.js" defer></script>
+    <script src="/demonstracoes/assets/js/bancada.js" type="module"></script>
+    <script src="/demonstracoes/assets/js/comparador.js" type="module"></script>
+  </head>
+  <body>
+    <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
+    <!-- Ícones: Lucide (lucide.dev), licença ISC -->
+    <svg hidden>
+      <symbol id="icon-whatsapp" viewBox="0 0 24 24">
+        <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
+      </symbol>
+      <symbol id="icon-map-pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+      <symbol id="icon-instagram" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24">
+        <path d="M4 5h16M4 12h16M4 19h16" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </symbol>
+      <symbol id="icon-user-plus" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M19 8v6M22 11h-6" />
+        <circle cx="9" cy="7" r="4" />
+      </symbol>
+      <symbol id="icon-arrow-up-right" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M8 7h9v9" />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- ==================== HEADER + MENU MOBILE (o mesmo da página inicial) ==================== -->
+    <header class="header" data-solid="false">
+      <div class="container header__bar">
+        <a class="header__brand" href="/">
+          <span class="header__brand-mark">
+            <img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" />
+          </span>
+          <span class="header__brand-name">MDN Solutions</span>
+        </a>
+
+        <nav class="header__nav" aria-label="Principal">
+          <ul class="header__nav-list">
+            <li><a class="header__nav-link" href="/#projetos">Projetos</a></li>
+            <li><a class="header__nav-link" href="/#servicos">Serviços</a></li>
+            <li><a class="header__nav-link" href="/catalogo/">Catálogo</a></li>
+            <li><a class="header__nav-link" href="/demonstracoes/" aria-current="page">Demonstrações</a></li>
+            <li><a class="header__nav-link" href="/#sobre">Sobre</a></li>
+            <li><a class="header__nav-link" href="/#contato">Contato</a></li>
+          </ul>
+        </nav>
+
+        <div class="header__actions">
+          <a
+            class="button button--action button--sm header__cta"
+            href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento."
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>Solicitar orçamento</span>
+            <span class="visually-hidden">(abre o WhatsApp em nova aba)</span>
+          </a>
+
+          <button
+            class="header__menu-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="menu-mobile"
+            aria-label="Abrir menu"
+          >
+            <svg class="icon header__icon-open" width="22" height="22" aria-hidden="true"><use href="#icon-menu" /></svg>
+            <svg class="icon header__icon-close" width="22" height="22" aria-hidden="true"><use href="#icon-close" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header__panel" id="menu-mobile" data-open="false">
+        <nav class="container header__panel-inner" aria-label="Menu">
+          <ul class="header__panel-list">
+            <li><a class="header__panel-link" href="/#projetos">Projetos</a></li>
+            <li><a class="header__panel-link" href="/#servicos">Serviços</a></li>
+            <li><a class="header__panel-link" href="/catalogo/">Catálogo</a></li>
+            <li><a class="header__panel-link" href="/demonstracoes/" aria-current="page">Demonstrações</a></li>
+            <li><a class="header__panel-link" href="/#sobre">Sobre</a></li>
+            <li><a class="header__panel-link" href="/#contato">Contato</a></li>
+          </ul>
+
+          <div class="header__panel-footer">
+            <a
+              class="button button--action button--lg button--block"
+              href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento."
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Solicitar orçamento</span>
+              <span class="visually-hidden">(abre o WhatsApp em nova aba)</span>
+            </a>
+            <a
+              class="header__panel-social"
+              href="https://www.instagram.com/mdnsolutions/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-instagram" /></svg>
+              mdnsolutions
+              <span class="visually-hidden">no Instagram (abre em nova aba)</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <!-- ==================== BANCADA ==================== -->
+      <!-- O exemplo do HTML é o mesmo que site.js desenha no estado inicial: sem JavaScript ele fica parado, com aviso.
+           Ligado por demonstracoes/assets/js/bancada.js -->
+      <section class="bancada" id="bancada" data-bancada aria-labelledby="bancada-titulo">
+        <div class="container bancada__topo">
+          <nav class="trilha" aria-label="Você está em">
+            <ol>
+              <li><a href="/">Início</a></li>
+              <li aria-current="page">Demonstrações</li>
+            </ol>
+          </nav>
+          <h1 class="bancada__titulo" id="bancada-titulo">Teste com o nome do seu negócio.</h1>
+          <p class="bancada__texto">Site, catálogo, agenda e painel que funcionam aqui mesmo, com dados inventados. Pode mexer à vontade.</p>
+        </div>
+
+        <div class="container bancada__grade">
+          <form class="painel painel--negocio" data-com-js autocomplete="off" onsubmit="return false">
+            <div class="ajuste">
+              <div class="ajuste__linha"><label class="ajuste__titulo" for="nome-negocio">Nome do negócio</label><p class="ajuste__nota" id="nome-nota">Só neste aparelho</p></div>
+              <input class="campo" id="nome-negocio" name="nome" type="text" maxlength="26" placeholder="Ex.: Salão da Praia" enterkeyhint="done" spellcheck="false" aria-describedby="nome-nota" />
+            </div>
+            <fieldset class="ajuste">
+              <legend class="ajuste__titulo">Ramo</legend>
+              <div class="ramos">
+                <label class="opcao opcao--ramo"><input type="radio" name="ramo" value="salao" checked /><img src="/assets/img/objetos/salao-mini.webp" alt="" width="72" height="72" /><span class="opcao__nome"><span aria-hidden="true">Salão</span><span class="visually-hidden">Salão ou estética</span></span></label>
+                <label class="opcao opcao--ramo"><input type="radio" name="ramo" value="loja" /><img src="/assets/img/objetos/loja-mini.webp" alt="" width="72" height="72" /><span class="opcao__nome"><span aria-hidden="true">Loja</span><span class="visually-hidden">Loja</span></span></label>
+                <label class="opcao opcao--ramo"><input type="radio" name="ramo" value="comida" /><img src="/assets/img/objetos/comida-mini.webp" alt="" width="72" height="72" /><span class="opcao__nome"><span aria-hidden="true">Comida</span><span class="visually-hidden">Restaurante ou lanchonete</span></span></label>
+                <label class="opcao opcao--ramo"><input type="radio" name="ramo" value="pet" /><img src="/assets/img/objetos/pet-mini.webp" alt="" width="72" height="72" /><span class="opcao__nome"><span aria-hidden="true">Pet</span><span class="visually-hidden">Pet shop</span></span></label>
+                <label class="opcao opcao--ramo"><input type="radio" name="ramo" value="eventos" /><img src="/assets/img/objetos/eventos-mini.webp" alt="" width="72" height="72" /><span class="opcao__nome"><span aria-hidden="true">Eventos</span><span class="visually-hidden">Banda ou eventos</span></span></label>
+                <label class="opcao opcao--ramo"><input type="radio" name="ramo" value="saude" /><img src="/assets/img/objetos/saude-mini.webp" alt="" width="72" height="72" /><span class="opcao__nome"><span aria-hidden="true">Clínica</span><span class="visually-hidden">Clínica ou consultório</span></span></label>
+                <label class="opcao opcao--ramo"><input type="radio" name="ramo" value="servicos" /><img src="/assets/img/objetos/servicos-mini.webp" alt="" width="72" height="72" /><span class="opcao__nome"><span aria-hidden="true">Serviços</span><span class="visually-hidden">Prestador de serviço</span></span></label>
+              </div>
+            </fieldset>
+          </form>
+
+          <div class="palco">
+            <div class="palco__barra" data-com-js>
+              <div class="abas" role="tablist" aria-label="Exemplos">
+                <button class="aba" type="button" role="tab" id="aba-site" data-exemplo="site" aria-selected="true" aria-controls="tela">Site</button>
+                <button class="aba" type="button" role="tab" id="aba-catalogo" data-exemplo="catalogo" aria-selected="false" aria-controls="tela" tabindex="-1">Catálogo</button>
+                <button class="aba" type="button" role="tab" id="aba-agenda" data-exemplo="agenda" aria-selected="false" aria-controls="tela" tabindex="-1">Agenda</button>
+                <button class="aba" type="button" role="tab" id="aba-painel" data-exemplo="painel" aria-selected="false" aria-controls="tela" tabindex="-1">Painel</button>
+              </div>
+              <div class="aparelhos" role="group" aria-label="Ver o exemplo como em">
+                <button class="aparelho" type="button" data-aparelho="computador" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v11H3zM9 20h6M12 16v4"/></svg><span>Computador</span></button>
+                <button class="aparelho" type="button" data-aparelho="celular" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg><span>Celular</span></button>
+              </div>
+            </div>
+
+            <h2 class="visually-hidden">Exemplo na tela</h2>
+            <div class="palco__area">
+              <div class="tela" id="tela" role="tabpanel" aria-labelledby="aba-site" data-aparelho="computador">
+                <div class="tela__topo" aria-hidden="true"><i></i><i></i><i></i><span class="tela__endereco"><span data-endereco>seusalao</span>.exemplo</span></div>
+                <div class="tela__vista">
+                  <div class="tela__rolo" data-rolo tabindex="0" role="region" aria-label="Exemplo de site, com dados inventados" data-lenis-prevent>
+                    <!--EXEMPLO--><div class="ex ex-site" data-tema="claro" data-layout="letreiro" data-capa="objeto" data-marca="nome" style="--simbolo: url(/assets/img/objetos/salao-mini.webp); --cor: #7b3ff2; --sobre-cor: #ffffff; --cor-texto: #5b2bd0;" inert><header class="ex-topo"><p class="ex-marca" data-nome>Seu salão</p><nav class="ex-nav" aria-label="Menu do site de exemplo"><button type="button" data-ir="servicos">Serviços</button><button type="button" data-ir="galeria">Galeria</button><button type="button" data-ir="perguntas">Perguntas</button><button type="button" data-ir="contato">Contato</button></nav><button class="ex-botao ex-botao--mini" type="button">Marcar horário</button></header>
+<section class="ex-capa" aria-label="Abertura"><div class="ex-capa__cena" aria-hidden="true"><p class="letreiro ex-letreiro"><span data-t="SEU">SEU</span><span data-t="SALÃO">SALÃO</span></p><i class="ex-objeto" style="--img: url(/assets/img/objetos/salao.webp)"></i></div><div class="ex-capa__texto"><p class="ex-capa__nome" data-nome>Seu salão</p><h3 class="ex-capa__frase">Cabelo e unha com hora marcada.</h3><p class="ex-capa__apoio">Escolha o serviço, veja os horários livres e confirme pelo celular.</p><div class="ex-capa__acoes"><button class="ex-botao" type="button">Marcar horário</button><button class="ex-link" type="button" data-ir="servicos">Ver serviços</button></div></div><p class="ex-capa__horario">Terça a sábado, das 9h às 19h</p></section>
+<section class="ex-secao ex-servicos" data-parte="servicos"><h4 class="ex-titulo">Serviços</h4><ul><li><strong>Corte e escova</strong><span>Lavagem, corte e finalização.</span></li><li><strong>Manicure e pedicure</strong><span>Esmaltação comum ou em gel.</span></li><li><strong>Hidratação</strong><span>Para fios secos ou com química.</span></li></ul></section>
+<section class="ex-secao ex-galeria" data-parte="galeria" aria-label="Galeria"><div class="ex-foto ex-foto--perto"><i class="ex-objeto" style="--img: url(/assets/img/objetos/salao.webp)"></i></div><div class="ex-foto ex-foto--trama"></div><div class="ex-foto ex-foto--nome"><span data-nome>Seu salão</span></div><div class="ex-foto ex-foto--detalhe"><i class="ex-objeto" style="--img: url(/assets/img/objetos/salao.webp)"></i></div><p class="ex-nota">No seu site, aqui entram as suas fotos.</p></section>
+<section class="ex-secao ex-perguntas" data-parte="perguntas"><h4 class="ex-titulo">Perguntas</h4><div><details><summary>Preciso marcar antes?</summary><p>Sim. Assim o horário fica reservado para você.</p></details><details><summary>Posso remarcar?</summary><p>Pode, pelo mesmo link do agendamento.</p></details></div></section>
+<section class="ex-secao ex-contato" data-parte="contato"><div><h4 class="ex-titulo">Contato</h4><p class="ex-contato__linha">Terça a sábado, das 9h às 19h</p><p class="ex-contato__linha">Rua do Exemplo, 100, Olinda</p></div><form class="ex-form" novalidate><label class="ex-campo" for="ex-nome"><span>Nome</span><input class="ex-entrada" id="ex-nome" name="nome" maxlength="40" autocomplete="off" placeholder="Pode inventar" aria-describedby="ex-erro-nome"></label><p class="ex-form__erro" id="ex-erro-nome" hidden>Escreva um nome. Pode ser inventado.</p><label class="ex-campo"><span>Mensagem</span><textarea class="ex-entrada" name="mensagem" rows="3" maxlength="200" placeholder="O que você quer saber?"></textarea></label><button class="ex-botao" type="submit">Enviar mensagem de teste</button><p class="ex-form__resposta" role="status"></p></form></section>
+<footer class="ex-rodape"><span data-nome>Seu salão</span><span>Site de exemplo, com dados inventados</span></footer></div>
+<!--/EXEMPLO-->
+                  </div>
+                </div>
+              </div>
+              <!-- acerta a tela antes da primeira pintura: celular de verdade começa em "Celular"; no computador o exemplo tem 1200 px e é reduzido -->
+              <script data-medida>(function(){var t=document.getElementById("tela"),r=t.querySelector("[data-rolo]"),v=r.parentNode,e={};try{e=JSON.parse(sessionStorage.getItem("mdn-demo"))||{}}catch(x){}var c=e.aparelho||(matchMedia("(width < 40em)").matches?"celular":"computador");t.dataset.aparelho=c;if(e.nome||e.ramo){t.dataset.trocando="";setTimeout(function(){delete t.dataset.trocando},4000)}var w=v.clientWidth,h=v.clientHeight;if(c==="computador"&&w&&w<1200)r.style.cssText="--rolo-w: 1200px; --rolo-h: "+(h*1200/w).toFixed(1)+"px; --escala: "+(w/1200).toFixed(5)})();</script>
+              <p class="palco__aviso" role="status" data-aviso></p>
+            </div>
+
+            <div class="roteiro" data-com-js>
+              <p class="roteiro__titulo" id="roteiro-titulo">Experimente</p>
+              <ol class="roteiro__lista" aria-labelledby="roteiro-titulo" data-roteiro><li class="roteiro__passo"><span>Escreva o nome do negócio</span></li><li class="roteiro__passo"><span>Troque a composição</span></li><li class="roteiro__passo"><span>Use o botão da capa</span></li></ol>
+            </div>
+            <p class="palco__semjs">Para funcionar, o exemplo precisa de JavaScript, que não carregou aqui. Você pode ver <a href="/#projetos">os projetos que já estão no ar</a> ou <a href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento.">pedir um orçamento pelo WhatsApp</a>.</p>
+          </div>
+
+          <form class="painel painel--ajustes" data-com-js data-ferramenta="cor" autocomplete="off" onsubmit="return false">
+            <div class="ferramentas" role="group" aria-label="O que mudar">
+              <button class="ferramenta" type="button" data-ferramenta="cor" aria-pressed="true">Cor</button>
+              <button class="ferramenta" type="button" data-ferramenta="tema" aria-pressed="false">Fundo</button>
+              <button class="ferramenta" type="button" data-ferramenta="layout" aria-pressed="false">Composição</button>
+              <button class="ferramenta" type="button" data-ferramenta="capa" aria-pressed="false">Capa</button>
+              <button class="ferramenta" type="button" data-ferramenta="marca" aria-pressed="false">Marca</button>
+              <button class="ferramenta" type="button" data-ferramenta="partes" aria-pressed="false">Partes</button>
+            </div>
+            <fieldset class="ajuste" data-grupo="cor">
+              <legend class="ajuste__titulo">Cor <span class="ajuste__valor" data-valor="cor">Violeta</span></legend>
+              <div class="cores">
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="violeta" checked /><i style="--amostra: #7b3ff2"></i><span class="opcao__nome">Violeta</span></label>
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="azul" /><i style="--amostra: #1467c8"></i><span class="opcao__nome">Azul</span></label>
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="petroleo" /><i style="--amostra: #0e6f80"></i><span class="opcao__nome">Petróleo</span></label>
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="verde" /><i style="--amostra: #0f7a55"></i><span class="opcao__nome">Verde</span></label>
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="ambar" /><i style="--amostra: #e0a326"></i><span class="opcao__nome">Âmbar</span></label>
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="terracota" /><i style="--amostra: #b8471d"></i><span class="opcao__nome">Terracota</span></label>
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="rosa" /><i style="--amostra: #c92a66"></i><span class="opcao__nome">Rosa</span></label>
+                  <label class="opcao opcao--cor"><input type="radio" name="cor" value="grafite" /><i style="--amostra: #343847"></i><span class="opcao__nome">Grafite</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="ajuste" data-grupo="tema">
+              <legend class="ajuste__titulo">Fundo</legend>
+              <div class="segmento">
+                  <label class="opcao opcao--seg"><input type="radio" name="tema" value="claro" checked /><span class="opcao__nome">Claro</span></label>
+                  <label class="opcao opcao--seg"><input type="radio" name="tema" value="escuro" /><span class="opcao__nome">Escuro</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="ajuste" data-grupo="layout">
+              <legend class="ajuste__titulo">Composição</legend>
+              <div class="layouts">
+                  <label class="opcao opcao--layout"><input type="radio" name="layout" value="letreiro" checked /><svg viewBox="0 0 52 38" width="52" height="38" aria-hidden="true"><path class="cheio" d="M6 12h15v5H6zM6 20h20v5H6z"/><circle class="tom" cx="39" cy="18" r="8"/><path class="tom" d="M6 31h9v3H6z"/></svg><span class="opcao__nome">Letreiro</span></label>
+                  <label class="opcao opcao--layout"><input type="radio" name="layout" value="vitrine" /><svg viewBox="0 0 52 38" width="52" height="38" aria-hidden="true"><path class="tom" d="M28 0h24v38H28z"/><path class="cheio" d="M5 11h17v2H5zM5 16h13v2H5z"/><path class="tom" d="M5 26h9v3H5z"/></svg><span class="opcao__nome">Vitrine</span></label>
+                  <label class="opcao opcao--layout"><input type="radio" name="layout" value="cartaz" /><svg viewBox="0 0 52 38" width="52" height="38" aria-hidden="true"><path class="tom" d="M0 0h52v38H0z"/><path class="fundo" d="M5 7h34v6H5zM5 16h26v6H5z"/><circle class="fundo" cx="43" cy="33" r="11"/></svg><span class="opcao__nome">Cartaz</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="ajuste" data-grupo="capa">
+              <legend class="ajuste__titulo">Imagem da capa</legend>
+              <div class="segmento">
+                  <label class="opcao opcao--seg"><input type="radio" name="capa" value="objeto" checked /><span class="opcao__nome">Objeto</span></label>
+                  <label class="opcao opcao--seg"><input type="radio" name="capa" value="trama" /><span class="opcao__nome">Trama</span></label>
+                  <label class="opcao opcao--seg"><input type="radio" name="capa" value="lisa" /><span class="opcao__nome">Nenhuma</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="ajuste" data-grupo="marca">
+              <legend class="ajuste__titulo">Marca</legend>
+              <div class="segmento">
+                  <label class="opcao opcao--seg"><input type="radio" name="marca" value="nome" checked /><span class="opcao__nome">Só o nome</span></label>
+                  <label class="opcao opcao--seg"><input type="radio" name="marca" value="simbolo" /><span class="opcao__nome">Com símbolo</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="ajuste" data-grupo="partes">
+              <legend class="ajuste__titulo">Partes do exemplo</legend>
+              <div class="partes" data-partes><label class="opcao opcao--parte"><input type="checkbox" name="parte" value="servicos" checked><svg class="ex-icone" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span class="opcao__nome">Serviços</span></label><label class="opcao opcao--parte"><input type="checkbox" name="parte" value="galeria" checked><svg class="ex-icone" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span class="opcao__nome">Galeria</span></label><label class="opcao opcao--parte"><input type="checkbox" name="parte" value="perguntas" checked><svg class="ex-icone" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span class="opcao__nome">Perguntas</span></label><label class="opcao opcao--parte"><input type="checkbox" name="parte" value="contato" checked><svg class="ex-icone" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span class="opcao__nome">Contato</span></label></div>
+            </fieldset>
+            <button class="painel__restaurar" type="button" data-restaurar>Voltar ao começo</button>
+          </form>
+
+          <div class="saida">
+            <p class="saida__nota">Tudo aqui é exemplo: preços, horários e clientes são inventados, e nada é enviado. O projeto real é desenhado para o seu negócio.</p>
+            <div class="saida__acoes">
+              <button class="button button--secondary button--sm" type="button" data-copiar data-com-js>Copiar resumo</button>
+              <a class="button button--action button--lg" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento." data-orcamento="" data-origem="demonstracao">Levar para o orçamento</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== COMPARADOR ==================== -->
+      <section class="section comparador" id="comparar" data-tone="paper" aria-labelledby="comparar-titulo" data-comparador>
+        <div class="container">
+          <header class="section-head">
+            <h2 class="section-title" id="comparar-titulo">Qual solução combina com o seu caso?</h2>
+            <p class="lead">Cada uma resolve um problema diferente. Marque as que quer ver lado&nbsp;a&nbsp;lado.</p>
+          </header>
+          <div class="comparador__escolha" role="group" aria-label="Soluções para comparar" data-com-js>
+            <button class="comparador__opcao" type="button" data-comparar="landing" aria-pressed="true">Landing page</button>
+            <button class="comparador__opcao" type="button" data-comparar="site" aria-pressed="true">Site profissional</button>
+            <button class="comparador__opcao" type="button" data-comparar="catalogo" aria-pressed="true">Catálogo digital</button>
+            <button class="comparador__opcao" type="button" data-comparar="sistema" aria-pressed="true">Sistema personalizado</button>
+          </div>
+          <div class="comparador__mesa">
+            <table class="comparador__tabela">
+              <caption class="visually-hidden">Comparação entre landing page, site profissional, catálogo digital e sistema personalizado</caption>
+              <thead>
+                <tr>
+                  <td></td>
+                  <th scope="col" data-col="landing">Landing page</th>
+                  <th scope="col" data-col="site">Site profissional</th>
+                  <th scope="col" data-col="catalogo">Catálogo digital</th>
+                  <th scope="col" data-col="sistema">Sistema personalizado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Serve para</th>
+                  <td data-col="landing" data-nome="Landing page">Levar quem chega a uma ação só: chamar, reservar ou comprar.</td>
+                  <td data-col="site" data-nome="Site profissional">Apresentar a empresa inteira: serviços, história, contato e endereço.</td>
+                  <td data-col="catalogo" data-nome="Catálogo digital">Mostrar produtos ou pratos e receber o pedido já montado.</td>
+                  <td data-col="sistema" data-nome="Sistema personalizado">Organizar uma rotina: agenda, cadastro, pedidos ou financeiro.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Combina com</th>
+                  <td data-col="landing" data-nome="Landing page">Campanha, lançamento ou um serviço principal.</td>
+                  <td data-col="site" data-nome="Site profissional">Quem oferece vários serviços ou precisa passar confiança.</td>
+                  <td data-col="catalogo" data-nome="Catálogo digital">Loja, restaurante e quem tem muitos itens para mostrar.</td>
+                  <td data-col="sistema" data-nome="Sistema personalizado">Quem controla tudo em caderno, planilha ou conversa.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Costuma ter</th>
+                  <td data-col="landing" data-nome="Landing page">Uma página, seções curtas e o botão de contato sempre por perto.</td>
+                  <td data-col="site" data-nome="Site profissional">Uma seção ou página por assunto, galeria, mapa e formulário.</td>
+                  <td data-col="catalogo" data-nome="Catálogo digital">Categorias, busca, carrinho e mensagem com os itens.</td>
+                  <td data-col="sistema" data-nome="Sistema personalizado">Acesso com senha, listas, registros e relatórios.</td>
+                </tr>
+                <tr>
+                  <th scope="row">O que separar antes</th>
+                  <td data-col="landing" data-nome="Landing page">O texto do serviço, fotos e o contato.</td>
+                  <td data-col="site" data-nome="Site profissional">Textos, fotos, marca e endereço.</td>
+                  <td data-col="catalogo" data-nome="Catálogo digital">A lista de itens com foto e preço.</td>
+                  <td data-col="sistema" data-nome="Sistema personalizado">Um tempo para mostrar como a rotina funciona hoje.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Depende de</th>
+                  <td data-col="landing" data-nome="Landing page">Domínio e hospedagem, para ficar no&nbsp;ar.</td>
+                  <td data-col="site" data-nome="Site profissional">Domínio, hospedagem e alguém que avise quando algo mudar.</td>
+                  <td data-col="catalogo" data-nome="Catálogo digital">Preços e itens em dia.</td>
+                  <td data-col="sistema" data-nome="Sistema personalizado">Testes com quem vai usar no dia a dia.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Projeto real</th>
+                  <td data-col="landing" data-nome="Landing page"><a href="/#studio-monique-marques">Studio Monique Marques</a></td>
+                  <td data-col="site" data-nome="Site profissional"><a href="/#trio-vilela">Trio Vilela</a> e <a href="/#tio-pet">Tio Pet</a></td>
+                  <td data-col="catalogo" data-nome="Catálogo digital"><a href="/#make-express">Make Express</a></td>
+                  <td data-col="sistema" data-nome="Sistema personalizado"><a href="/#mdn-flow">MDN Flow</a>, produto da própria MDN</td>
+                </tr>
+                <tr class="comparador__acoes" data-com-js>
+                  <th scope="row">Próximo passo</th>
+                  <td data-col="landing" data-nome="Landing page">
+                    <a class="comparador__testar" href="#bancada" data-abrir="site" data-preset="landing">Testar uma página única</a>
+                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20landing%20page." data-orcamento="landing" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: landing page</span></a>
+                  </td>
+                  <td data-col="site" data-nome="Site profissional">
+                    <a class="comparador__testar" href="#bancada" data-abrir="site">Testar um site</a>
+                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20site%20profissional." data-orcamento="site" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: site profissional</span></a>
+                  </td>
+                  <td data-col="catalogo" data-nome="Catálogo digital">
+                    <a class="comparador__testar" href="#bancada" data-abrir="catalogo">Testar um catálogo</a>
+                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20cat%C3%A1logo%20digital." data-orcamento="catalogo" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: catálogo digital</span></a>
+                  </td>
+                  <td data-col="sistema" data-nome="Sistema personalizado">
+                    <a class="comparador__testar" href="#bancada" data-abrir="painel">Testar um painel</a>
+                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20sistema%20personalizado." data-orcamento="sistema" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: sistema personalizado</span></a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="comparador__vazio" data-vazio hidden>Marque pelo menos uma solução para ver a comparação.</p>
+            <p class="visually-hidden" role="status" data-comparando></p>
+          </div>
+          <p class="comparador__nota">Isto é uma orientação, não um pacote fechado. O que entra em cada projeto é combinado no orçamento, e os valores são sob consulta.</p>
+        </div>
+      </section>
+
+      <!-- ==================== DO EXEMPLO AO PROJETO ==================== -->
+      <section class="section real" aria-labelledby="real-titulo">
+        <div class="container">
+          <div class="real__texto">
+            <h2 class="section-title" id="real-titulo">Daqui sai a conversa. O projeto nasce do seu negócio.</h2>
+            <div class="real__lados">
+              <div>
+                <h3 class="real__lado">Nesta página</h3>
+                <ul class="real__lista">
+                  <li>Textos, preços, horários e clientes inventados.</li>
+                  <li>Três composições prontas, só para você sentir a diferença.</li>
+                  <li>Tudo roda no seu navegador e some quando você fecha a aba.</li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="real__lado">No seu projeto</h3>
+                <ul class="real__lista">
+                  <li>Seus textos, suas fotos e a sua marca.</li>
+                  <li>Estrutura, recursos e identidade visual definidos para o que você precisa.</li>
+                  <li>Pedidos e contatos chegando no canal que você escolher.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="real__feitos">
+            <h3 class="real__lado">Quatro que já estão no ar</h3>
+            <ul class="feitos" role="list">
+              <li>
+                <a class="feito" href="/#trio-vilela">
+                  <img src="/assets/projects/trio-desktop-480.webp" alt="" width="480" height="300" loading="lazy" decoding="async" />
+                  <span class="feito__nome">Trio Vilela</span>
+                  <span class="feito__tipo">Site de banda</span>
+                </a>
+              </li>
+              <li>
+                <a class="feito" href="/#tio-pet">
+                  <img src="/assets/projects/tiopet-desktop-480.webp" alt="" width="480" height="300" loading="lazy" decoding="async" />
+                  <span class="feito__nome">Tio Pet</span>
+                  <span class="feito__tipo">Site de pet shop</span>
+                </a>
+              </li>
+              <li>
+                <a class="feito" href="/#studio-monique-marques">
+                  <img src="/assets/projects/monique-desktop-480.webp" alt="" width="480" height="300" loading="lazy" decoding="async" />
+                  <span class="feito__nome">Studio Monique Marques</span>
+                  <span class="feito__tipo">Landing page de salão</span>
+                </a>
+              </li>
+              <li>
+                <a class="feito" href="/#make-express">
+                  <img src="/assets/projects/makeexpress-desktop-480.webp" alt="" width="480" height="300" loading="lazy" decoding="async" />
+                  <span class="feito__nome">Make Express</span>
+                  <span class="feito__tipo">Catálogo digital</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PRÓXIMO PASSO ==================== -->
+      <section class="section proximo" aria-labelledby="proximo-titulo">
+        <div class="container proximo__caixa">
+          <h2 class="section-title" id="proximo-titulo">Vamos fazer o&nbsp;do&nbsp;seu negócio?</h2>
+          <p class="lead">Responda algumas perguntas rápidas e a mensagem do orçamento sai pronta. Você confere antes de enviar.</p>
+          <div class="proximo__acoes">
+            <a class="button button--action button--lg" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento." data-orcamento="" data-origem="fechamento">Montar meu orçamento</a>
+            <a class="button button--secondary button--lg" href="/duvidas/">Tirar dúvidas antes</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== RODAPÉ (o mesmo da página inicial) ==================== -->
+    <footer class="footer">
+      <div class="container footer__grid">
+        <div class="footer__brand-column">
+          <a class="footer__brand" href="/">
+            <span class="footer__mark">
+              <img class="logo" src="/assets/img/logo-512.webp" alt="" width="512" height="512" loading="lazy" />
+            </span>
+            <span class="footer__name">MDN Solutions</span>
+          </a>
+          <p class="footer__description">Sites e sistemas para negócios locais.</p>
+          <p class="location footer__location">
+            <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-map-pin" /></svg>
+            Olinda/Recife, Pernambuco
+          </p>
+        </div>
+
+        <nav aria-label="Rodapé">
+          <h2 class="footer__column-title">Navegação</h2>
+          <ul class="footer__links footer__links--duas">
+            <li><a class="footer__link" href="/#projetos">Projetos</a></li>
+            <li><a class="footer__link" href="/#servicos">Serviços</a></li>
+            <li><a class="footer__link" href="/catalogo/">Catálogo</a></li>
+            <li><a class="footer__link" href="/demonstracoes/">Demonstrações</a></li>
+            <li><a class="footer__link" href="/#como-funciona">Como funciona</a></li>
+            <li><a class="footer__link" href="/#sobre">Sobre</a></li>
+            <li><a class="footer__link" href="/duvidas/">Dúvidas</a></li>
+            <li><a class="footer__link" href="/#contato">Contato</a></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2 class="footer__column-title">Contato</h2>
+          <ul class="footer__links">
+            <li>
+              <a
+                class="footer__link"
+                href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto."
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
+                (81) 99857-6040
+                <span class="visually-hidden">no WhatsApp (abre em nova aba)</span>
+              </a>
+            </li>
+            <li>
+              <a
+                class="footer__link"
+                href="https://www.instagram.com/mdnsolutions/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-instagram" /></svg>
+                mdnsolutions
+                <span class="visually-hidden">no Instagram (abre em nova aba)</span>
+              </a>
+            </li>
+            <li>
+              <a class="footer__link" href="/assets/mdn-solutions.vcf" type="text/vcard">
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-user-plus" /></svg>
+                Salvar na agenda
+                <span class="visually-hidden">o contato da MDN Solutions (arquivo vCard)</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Só no computador: passa a conversa para o celular -->
+        <p class="footer__qr">
+          <img src="/assets/img/qr-whatsapp.svg" alt="QR Code que abre a conversa com a MDN Solutions no WhatsApp" width="112" height="112" loading="lazy" decoding="async" />
+          <span>Prefere falar pelo celular? Aponte a câmera.</span>
+        </p>
+      </div>
+
+      <div class="container footer__bottom">
+        <p>© <span data-year>2026</span> MDN Solutions. Todos os direitos reservados.</p>
+      </div>
+    </footer>
+  </body>
+</html>
