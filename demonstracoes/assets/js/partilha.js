@@ -28,7 +28,7 @@ function criar() {
   ui.dito = h("p", { class: "partilha__dito", role: "status" });
   const botaoCopiar = h("button", { class: "button button--primary button--sm", type: "button", async onclick() {
     const ok = await copiar(link);
-    responder(botaoCopiar, ok ? "Link copiado" : "Copie do campo ao lado", ok);
+    responder(botaoCopiar, ok ? "Link copiado" : "Copie pelo campo", ok);
     ui.dito.textContent = ok ? "Pronto. Guarde um para você também: ele abre a ideia do jeito que está, em qualquer aparelho." : "O navegador não deixou copiar. Toque no campo, selecione tudo e copie.";
     if (ok) contar("copiar"); else ui.campo.select();
   } }, "Copiar link");

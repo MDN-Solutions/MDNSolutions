@@ -3,7 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { createHash } from "node:crypto";
 import { deflateSync } from "node:zlib";
-import { caso, expect, test, abrir, larguras, lerWhatsApp, WA_NUMERO } from "../helpers.mjs";
+import { caso, expect, test, abrir, larguras, lerWhatsApp, textoSumido, WA_NUMERO } from "../helpers.mjs";
 import { CORES, RAMOS } from "../../demonstracoes/assets/js/dados.js";
 import { PADRAO, escrever, ler, nomeDeLink, validar, validarCor } from "../../demonstracoes/assets/js/ideia.js";
 import { contraste, leitura, paleta } from "../../demonstracoes/assets/js/visual.js";
@@ -466,6 +466,17 @@ caso("EST-003", { cat: est, descricao: "Tocar na aba que já está aberta não a
   r(`rolagem ${rolada} → ${a[2]}; ${JSON.stringify(a)}; ${JSON.stringify(b)}`); expect(rolada).toBeGreaterThan(20); expect(a).toEqual([1, "Marina", 0]); expect(b.slice(0, 2)).toEqual([1, "Marina"]);
 });
 
+caso("EST-004", { cat: est, descricao: "O aviso com 'Desfazer' ou 'Tentar de novo' nasce à vista, em qualquer tela", proc: "Em celular baixo, pequeno, deitado e computador: com o arquivo cortado, tocar em 'Compartilhar'; tocar em 'Voltar ao começo' e em seguida em 'Apresentar'; ver onde o aviso aparece e se algo o cobre", esperado: "Inteiro dentro da janela, com o botão por cima de tudo e sem tapar as ações da apresentação; 'Desfazer' funciona" }, async ({ browser, r }) => {
+  const base = test.info().project.use.baseURL, vistos = [], ruins = [];
+  for (const [w, h] of [[390, 664], [320, 568], [844, 390], [1440, 900]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: "pt-BR", isMobile: w < 900, hasTouch: w < 900 }), p = await ctx.newPage(); await p.route(/partilha\.js/, (rota) => rota.abort()); await p.goto(base + DEMO); await pronta(p); await p.fill("#nome-negocio", "Nita"); await p.waitForTimeout(600);
+    const onde = async (nome) => { await p.waitForTimeout(550); const v = await p.evaluate(() => { const a = document.querySelector("[data-aviso]").getBoundingClientRect(), b = document.querySelector("[data-aviso] button").getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); const acoes = document.querySelector("dialog[open] .apresenta__acoes"), q = acoes && acoes.getBoundingClientRect(); return [Math.round(a.top), Math.round(a.bottom), a.top >= 0 && a.bottom <= innerHeight && a.left >= 0 && a.right <= innerWidth && !(q && a.bottom > q.top && a.top < q.bottom && a.right > q.left && a.left < q.right), !!e && !!e.closest("[data-aviso]")]; }); vistos.push(`${w}×${h} ${nome}: ${v}`); if (!v[2] || !v[3]) ruins.push(vistos[vistos.length - 1]); };
+    for (const [nome, alvo] of [["compartilhar", ".saida [data-compartilhar]"], ["voltar ao começo", "[data-restaurar]"]]) { await p.locator(alvo).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await p.waitForTimeout(250); await p.locator(alvo).click(); await onde(nome); }
+    await p.locator("[data-apresentar]").evaluate((e) => e.click()); await p.waitForSelector("dialog.apresenta[open]"); await onde("apresentando"); await p.locator("[data-aviso] button").click(); await expect(p.locator("#nome-negocio")).toHaveValue("Nita"); await ctx.close();
+  }
+  r(vistos.join("; ")); expect(ruins).toEqual([]);
+});
+
 caso("EST-002", { cat: est, descricao: "Na abertura só desce o que a bancada usa", proc: "Listar os arquivos pedidos ao abrir em 390 px", esperado: "Compartilhar, apresentar, passo a passo, logo, comparação, QR e orçamento ficam para quando alguém usar" }, async ({ page, r }) => {
   const nomes = []; page.on("request", (q) => nomes.push(new URL(q.url()).pathname.split("/").pop())); await bancada(page, CELULAR); await page.waitForTimeout(900); const cedo = nomes.filter((n) => /^(partilha|apresentar|guia|logo|real|qr|espelho|orcamento|pedido)\.js$|^(janelas|orcamento)\.css$|gilda/.test(n)); r(`${nomes.length} arquivos; antes da hora: ${cedo.join(", ") || "nenhum"}`); expect(cedo).toEqual([]); expect(nomes.length).toBeLessThanOrEqual(46);
 });
@@ -488,24 +499,52 @@ for (const [i, [w, h]] of [[320, 568], [390, 844], [844, 390], [768, 1024], [102
 }
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// a resposta de um botão ("Link copiado") dura 2,6 s; aqui ela fica, para dar tempo de medir
+const segurar = (p) => p.evaluate(() => { const antes = window.setTimeout; window.setTimeout = (f, t, ...a) => (t === 2600 ? 0 : antes(f, t, ...a)); });
 const ESTADOS = [
   ["ideia recebida", "#ideia=1&r=pet&f=tom&c=0a8f6a&s=site,agenda", async () => {}],
-  ["compartilhar, com nome", "", async (p) => { await p.fill("#nome-negocio", "Nita"); await JANELAS.partilha[1](p); await p.locator(".partilha__nome input").check(); await p.locator(".partilha__copiar button").click(); }],
+  ["compartilhar, com nome e link copiado", "", async (p) => { await segurar(p); await p.fill("#nome-negocio", "Nita"); await JANELAS.partilha[1](p); await p.locator(".partilha__nome input").check(); await p.locator(".partilha__copiar button").click(); await p.waitForSelector(".partilha__copiar [data-resposta]"); }],
   ["apresentação", "", JANELAS.apresenta[1]],
   ["passo a passo", "", async (p) => { await p.click("[data-guia]"); await p.waitForSelector(".passeio"); await p.click(".passeio__botao"); }],
-  ["cor clara com aviso de código errado", "", async (p) => { await p.fill("[data-cor-codigo]", "#ffe600"); await p.press("[data-cor-codigo]", "Enter"); await marcar(p, "input[name=tema][value=tom]"); await p.fill("[data-cor-codigo]", "zzz"); await p.press("[data-cor-codigo]", "Enter"); }],
-  ["logo escolhido e estilo aberto", "", async (p) => { await marcar(p, "input[name=marca][value=logo]"); await porLogo(p, "l.png", comMargem([10, 143, 106])); await p.locator(p.viewportSize().width > 1000 ? "[data-abre=marca]" : "button[data-ferramenta=marca]").click(); }],
+  ["cor clara com aviso de código errado e resumo copiado", "", async (p) => { await segurar(p); await p.locator("[data-copiar]").click(); await p.waitForSelector("[data-copiar][data-resposta]"); await p.fill("[data-cor-codigo]", "#ffe600"); await p.press("[data-cor-codigo]", "Enter"); await marcar(p, "input[name=tema][value=tom]"); await p.fill("[data-cor-codigo]", "zzz"); await p.press("[data-cor-codigo]", "Enter"); }],
+  ["logo escolhido, com a cor dele aplicada", "", async (p) => { await segurar(p); await marcar(p, "input[name=marca][value=logo]"); await porLogo(p, "l.png", comMargem([10, 143, 106])); await p.locator(p.viewportSize().width > 1000 ? "[data-abre=marca]" : "button[data-ferramenta=marca]").click(); await p.locator("[data-logo-cor]").click(); await p.waitForSelector("[data-logo-cor][data-resposta]"); }],
   ["comparação com projeto real", "", async (p) => { await ateReal(p); await p.waitForTimeout(1000); }],
 ];
 let n = 0;
 for (const [nome, hash, preparar] of ESTADOS) for (const vp of [CELULAR, DESKTOP]) {
   n += 1;
   caso(`EST-0${19 + n}`, { cat: "Acessibilidade e movimento reduzido", descricao: `Demonstrações, ${nome} (${vp.width}px): sem violações automáticas WCAG 2.2 AA`, proc: "Preparar o estado e rodar o axe-core com as regras A e AA", esperado: "0 violações" }, async ({ page, r }) => {
-    await bancada(page, vp, hash); await preparar(page); await page.waitForTimeout(700); const ruins = [];
-    for (const v of (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations) { const nos = []; for (const alvo of v.nodes.map((x) => x.target.join(" "))) { if (v.id === "target-size") { await page.locator(alvo).first().evaluate((e) => e.scrollIntoView({ block: "center" })); if (!(await new AxeBuilder({ page }).include(alvo).withRules(["target-size"]).analyze()).violations.length) continue; } nos.push(alvo); } if (nos.length) ruins.push(`${v.id} (${nos.slice(0, 3).join("; ")})`); }
+    await bancada(page, vp, hash); await preparar(page); await page.waitForTimeout(700); const res = await new AxeBuilder({ page }).withTags(TAGS).analyze(), ruins = textoSumido(res);
+    for (const v of res.violations) { const nos = []; for (const alvo of v.nodes.map((x) => x.target.join(" "))) { if (v.id === "target-size") { await page.locator(alvo).first().evaluate((e) => e.scrollIntoView({ block: "center" })); if (!(await new AxeBuilder({ page }).include(alvo).withRules(["target-size"]).analyze()).violations.length) continue; } nos.push(alvo); } if (nos.length) ruins.push(`${v.id} (${nos.slice(0, 3).join("; ")})`); }
     r(ruins.join(" | ") || "0 violações"); expect(ruins).toEqual([]);
   });
 }
+
+caso("EST-041", { cat: "Acessibilidade e movimento reduzido", descricao: "Com o mouse em cima, pressionado ou com foco, nenhum texto fica ilegível", proc: "Na bancada (cor clara), em Compartilhar, na apresentação e nas etapas 1 e 5 do orçamento, forçar hover, active e focus-visible em todos os controles e medir o contraste", esperado: "Contraste de 4,5:1 ou mais em todos, e nenhum texto da cor do fundo" }, async ({ browser, r }) => {
+  const base = test.info().project.use.baseURL, ruins = []; let controles = 0, mudaram = 0;
+  const cenas = [["bancada", "#ideia=1&r=pet&c=ffe600&f=tom&l=cartaz&s=site", async () => {}], ["compartilhar", "", async (p) => { await partilhar(p); }], ["apresentação", "", async (p) => { await p.click("[data-apresentar]"); await p.waitForSelector("dialog.apresenta[open]"); }], ...[1, 5].map((n) => [`orçamento ${n}`, "", async (p) => { await p.locator(".saida [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); await p.locator(".orc__passos button").nth(n - 1).click(); }])];
+  for (const [nome, hash, preparar] of cenas) {
+    const ctx = await browser.newContext({ viewport: DESKTOP, locale: "pt-BR", reducedMotion: "reduce" }), p = await ctx.newPage(); await p.goto(base + DEMO + hash); await pronta(p); await preparar(p); await p.waitForTimeout(600);
+    const s = await ctx.newCDPSession(p), quais = "a[href], button, label, summary, input, textarea", cores = () => p.$$eval(quais, (l) => l.map((e) => { const x = getComputedStyle(e); return x.color + x.backgroundColor + x.borderColor + x.textDecorationColor; })); await s.send("DOM.enable"); await s.send("CSS.enable"); const { root } = await s.send("DOM.getDocument", { depth: 0 }), { nodeIds } = await s.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: quais }), antes = await cores(); controles += nodeIds.length;
+    for (const forcar of [["hover"], ["hover", "active"], ["focus", "focus-visible"]]) {
+      for (const nodeId of nodeIds) await s.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: forcar }); await p.waitForTimeout(350); mudaram += (await cores()).filter((x, i) => x !== antes[i]).length;
+      const res = await new AxeBuilder({ page: p }).withRules(["color-contrast"]).analyze(); ruins.push(...[...res.violations.flatMap((v) => v.nodes.map((x) => x.target.join(" "))), ...textoSumido(res)].map((x) => `${nome}, ${forcar.join("+")}: ${x}`));
+    }
+    await ctx.close();
+  }
+  r(`${controles} controles, ${mudaram} mudanças de cor; ${ruins.join(" | ") || "todos legíveis"}`); expect(mudaram).toBeGreaterThan(100); expect(ruins).toEqual([]);
+});
+
+caso("EST-042", { cat: "Acessibilidade e movimento reduzido", descricao: "Texto selecionado continua legível em todas as superfícies", proc: "No início, em Dúvidas, em Demonstrações (com cor clara) e na revisão do orçamento, ler a cor de seleção de cada texto sobre o fundo dele", esperado: "4,5:1 ou mais em todos" }, async ({ page, r }) => {
+  const medir = () => page.evaluate(() => {
+    const x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true }), rgba = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }, por = (f, t) => [0, 1, 2].map((i) => f[i] * f[3] + t[i] * (1 - f[3]));
+    const luz = (c) => { const [r1, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r1 + 0.7152 * g + 0.0722 * b; }, razao = (m, n) => { const [p, q] = [luz(m), luz(n)].sort((i, j) => j - i); return (p + 0.05) / (q + 0.05); };
+    const fundo = (e) => { const l = []; for (let n = e; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > 0) l.push(c); if (c[3] > 0.99) break; } return l.reverse().reduce((b, c) => por(c, b), [6, 6, 10]); };
+    return [...document.querySelectorAll("p, h1, h2, h3, h4, li, td, th, a, button, label, textarea, small, strong, dd, dt")].filter((e) => (e.textContent.trim() || e.value) && e.checkVisibility() && !e.closest("[inert]")).map((e) => { const s = getComputedStyle(e, "::selection"), f = por(rgba(s.backgroundColor), fundo(e)); return [razao(por(rgba(s.color), f), f), `${e.tagName}.${e.className}`]; }).sort((i, j) => i[0] - j[0]);
+  });
+  const vistos = []; for (const [nome, ir] of [["início", () => abrir(page, "/", DESKTOP)], ["dúvidas", () => abrir(page, "/duvidas/", DESKTOP)], ["demonstrações", () => bancada(page, DESKTOP, "#ideia=1&r=pet&c=ffe600&f=claro")], ["revisão", async () => { await page.locator(".saida [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]"); await page.locator(".orc__passos button").last().click(); await page.waitForSelector(".orc__papel"); }]]) { await ir(); const l = await medir(); vistos.push([nome, l.length, +l[0][0].toFixed(2), l[0][1]]); }
+  r(vistos.map((v) => `${v[0]}: ${v[1]} textos, pior ${v[2]}:1 (${v[3]})`).join("; ")); expect(vistos.every((v) => v[1] > 20 && v[2] >= 4.5)).toBe(true);
+});
 
 caso("EST-040", { cat: "Acessibilidade e movimento reduzido", descricao: "Com 'reduzir movimento', as partes novas aparecem sem animação", pre: "Chromium com prefers-reduced-motion: reduce.", proc: "Emular reduce, abrir compartilhar, apresentar, passo a passo e a comparação e procurar animações; no celular, andar os 4 passos medindo a rolagem", esperado: "Nenhuma animação em andamento, o corte já no meio e a página indo de uma vez a cada passo" }, async ({ page, r }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); await bancada(page); const v = {}, rodando = () => page.evaluate(() => document.getAnimations().filter((a) => a.effect.target && a.effect.target.closest("dialog, .passeio, .palco, .cotejo") && a.playState === "running" && a.effect.getTiming().duration > 1).length);

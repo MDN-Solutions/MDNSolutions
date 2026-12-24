@@ -141,6 +141,9 @@ export function lerWhatsApp(href) {
   return { host: url.host, numero: url.pathname.replace(/\//g, ""), texto: url.searchParams.get("text") };
 }
 
+// texto da mesma cor do fundo: o axe não reprova, devolve como "incompleto" (equalRatio). Aqui conta como falha
+export const textoSumido = (res) => { const l = res.incomplete.filter((v) => v.id === "color-contrast").flatMap((v) => v.nodes.filter((n) => n.any.some((x) => x.data && x.data.messageKey === "equalRatio")).map((n) => n.target.join(" "))); return l.length ? [`texto da cor do fundo (${l.slice(0, 3).join("; ")})`] : []; };
+
 export async function semMovimento(page) {
   return page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running"
     && (a.effect?.getComputedTiming?.().iterations === Infinity || (a.effect?.getComputedTiming?.().endTime || 0) > 1000)).length);

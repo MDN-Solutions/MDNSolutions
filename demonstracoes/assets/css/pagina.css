@@ -908,6 +908,13 @@
   display: none;
 }
 
+/* o exemplo está fora da vista: o aviso vai para o pé da janela, abaixo só do cabeçalho. Na apresentação o exemplo enche a tela, e ele volta ao lugar */
+.palco .palco__aviso[data-solto] {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+}
+
 .palco__aviso button {
   flex: none;
   min-height: 2.25rem;
@@ -979,10 +986,7 @@
 
 .roteiro__passo[data-feito]::before {
   border-color: var(--cor-no-escuro);
-  background:
-    linear-gradient(45deg, transparent 46%, #0c0b11 47% 60%, transparent 61%) 56% 42% / 0.7rem 0.7rem no-repeat,
-    linear-gradient(-45deg, transparent 46%, #0c0b11 47% 60%, transparent 61%) 0 70% / 0.42rem 0.42rem no-repeat,
-    var(--cor-no-escuro);
+  background: var(--cor-no-escuro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230c0b11' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 0.75rem no-repeat;
 }
 
 .roteiro__passo[data-feito] {
@@ -1024,8 +1028,8 @@
   color: var(--c-white);
 }
 
-/* resposta do botão: o texto muda e um fio na cor da ideia confirma */
-[data-resposta="sim"] {
+/* resposta de um botão de texto: ele muda e um fio na cor da ideia confirma. Os botões cheios só trocam o texto: neles, branco sumiria */
+[data-resposta="sim"]:not(.button) {
   color: var(--c-white);
   text-decoration-color: var(--cor-no-escuro);
 }

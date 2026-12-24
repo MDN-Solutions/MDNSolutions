@@ -1,12 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { caso, expect, abrir, larguras, semMovimento, VIEWPORTS, PAGINAS, HOME, CATALOGO } from "../helpers.mjs";
+import { caso, expect, abrir, larguras, semMovimento, textoSumido, VIEWPORTS, PAGINAS, HOME, CATALOGO } from "../helpers.mjs";
 
 const cat = "Acessibilidade e movimento reduzido";
 const CELULAR = { width: 390, height: 844 };
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 async function axe(page) {
   const res = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-  return res.violations.map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nó(s): ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join("; ")})`);
+  return [...res.violations.map((v) => `${v.id} (${v.impact}, ${v.nodes.length} nó(s): ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join("; ")})`), ...textoSumido(res)];
 }
 
 let n = 0;

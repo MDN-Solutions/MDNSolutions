@@ -161,9 +161,13 @@ let sumir = 0;
 function avisar(texto, acao) {
   window.clearTimeout(sumir);
   aviso.replaceChildren();
+  delete aviso.dataset.solto;
   if (!texto) return;
   aviso.append(h("span", {}, texto));
   if (acao) aviso.append(h("button", { type: "button", onclick: () => { avisar(""); acao[1](); } }, acao[0]));
+  // o lugar dele é o pé do exemplo. Se quem tocou está longe dali (no celular, os botões ficam embaixo), vai para o pé da janela
+  const { top, bottom } = aviso.getBoundingClientRect();
+  if (top < 132 || bottom > window.innerHeight - 8) aviso.dataset.solto = "";
   const sair = () => { if (aviso.contains(document.activeElement)) sumir = window.setTimeout(sair, 3000); else avisar(""); }; // com o foco nele, espera
   sumir = window.setTimeout(sair, 9000);
 }

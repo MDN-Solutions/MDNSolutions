@@ -1,14 +1,14 @@
 // As verificações gerais do site (tela, acessibilidade, SEO, resiliência) aplicadas a Demonstrações e Dúvidas.
 import AxeBuilder from "@axe-core/playwright";
-import { caso, expect, abrir, larguras, conteudoCortado, monitorar, semMovimento, NOVAS } from "../helpers.mjs";
+import { caso, expect, abrir, larguras, conteudoCortado, monitorar, semMovimento, textoSumido, NOVAS } from "../helpers.mjs";
 
 const CELULAR = { width: 390, height: 844 };
 const DESKTOP = { width: 1440, height: 900 };
 const TELAS = [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [844, 390], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const axe = async (page) => {
-  const ruins = [];
-  for (const v of (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations) {
+  const res = await new AxeBuilder({ page }).withTags(TAGS).analyze(), ruins = textoSumido(res);
+  for (const v of res.violations) {
     const nos = [];
     for (const alvo of v.nodes.map((n) => n.target.join(" "))) {
       // um botão cortado pela rolagem de dentro do exemplo parece pequeno: traz para o meio e mede só ele de novo
