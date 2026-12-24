@@ -53,6 +53,7 @@ function criar() {
       h("div", { class: "partilha__outros" }, ui.zap, outros, ui.verCodigo),
       h("div", { class: "partilha__mao" }, ui.codigo, h("p", {}, h("strong", {}, "Abra em outro aparelho"), " apontando a câmera para o código."))));
   caixa.addEventListener("close", () => { ui.dito.textContent = ""; ui.fone.replaceChildren(); });
+  larga.addEventListener("change", () => { if (caixa.open) desenharCodigo(); });
 }
 
 // no computador o código fica sempre à vista: é o caminho mais curto até o celular. No celular, só se a pessoa pedir

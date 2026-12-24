@@ -6,6 +6,19 @@ import { RAMOS } from "./dados.js";
 import { h } from "./util.js";
 import { vestir } from "./visual.js";
 
+// o desenho enche a caixa e acompanha quando ela muda (girou o celular, mexeu na janela), sem montar tudo de novo
+const copias = new WeakMap();
+function encher(caixa) {
+  const { base, peca, folha } = copias.get(caixa), w = caixa.clientWidth, escala = w / base;
+  if (!w || !folha.isConnected) return;
+  const medida = `--rolo-w: ${base}px; --rolo-h: ${(caixa.clientHeight / escala).toFixed(1)}px; --escala: ${escala.toFixed(5)}`;
+  if (medida === folha.dataset.medida) return;
+  folha.dataset.medida = medida;
+  folha.style.cssText = medida;
+  if (peca.compor) peca.compor();
+}
+const olho = "ResizeObserver" in window ? new ResizeObserver((l) => l.forEach((x) => encher(x.target))) : null;
+
 export function espelhar(api, caixa, { exemplo = api.estado.exemplo, nome = api.nomeAtual(), base = 390, logo = null } = {}) {
   const estado = { ...api.estado, exemplo, marca: api.estado.marca === "logo" && !logo ? "nome" : api.estado.marca }, nada = () => {};
   const peca = api.modulos[exemplo].montar({
@@ -16,10 +29,10 @@ export function espelhar(api, caixa, { exemplo = api.estado.exemplo, nome = api.
   const folha = h("div", { class: "tela__rolo espelho" }, peca.el);
   caixa.replaceChildren(folha);
   caixa.inert = true;
-  const w = caixa.clientWidth, alt = caixa.clientHeight, escala = w / base;
-  if (w) folha.style.cssText = `--rolo-w: ${base}px; --rolo-h: ${(alt / escala).toFixed(1)}px; --escala: ${escala.toFixed(5)}`;
   peca.atualizar();
-  if (peca.compor) peca.compor();
+  copias.set(caixa, { base, peca, folha });
+  encher(caixa);
+  if (olho) olho.observe(caixa);
   peca.el.querySelectorAll("[id], [for], [aria-describedby]").forEach((n) => ["id", "for", "aria-describedby"].forEach((a) => n.removeAttribute(a)));
   return peca;
 }

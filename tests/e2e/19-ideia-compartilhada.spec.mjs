@@ -477,6 +477,33 @@ caso("EST-004", { cat: est, descricao: "O aviso com 'Desfazer' ou 'Tentar de nov
   r(vistos.join("; ")); expect(ruins).toEqual([]);
 });
 
+caso("EST-005", { cat: est, descricao: "Outra ideia chega com uma janela aberta: a janela fecha e a faixa aparece", proc: "Em 390 e 1440 px, com Compartilhar, a apresentação, o orçamento ou o passo a passo abertos, abrir outro link na mesma aba", esperado: "Nada aberto falando da ideia de antes, a faixa à vista, a tela de volta ao lugar e, ao tocar em 'Voltar à minha', o que já estava marcado no orçamento" }, async ({ browser, r }) => {
+  const base = test.info().project.use.baseURL, vistos = [], ruins = [];
+  const janelas = { ...JANELAS, orçamento: [, async (p) => { await p.locator(".saida [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); await p.locator("[name=orc-hoje][value=redes]").evaluate((e) => e.click()); }], "passo a passo": [, async (p) => { await p.click("[data-guia]"); await p.waitForSelector(".passeio"); }] };
+  for (const vp of [CELULAR, DESKTOP]) for (const nome of ["partilha", "apresenta", "orçamento", "passo a passo"]) {
+    const ctx = await browser.newContext({ viewport: vp, locale: "pt-BR" }), p = await ctx.newPage(); await p.goto(base + DEMO); await pronta(p); await p.fill("#nome-negocio", "Nita"); await p.waitForTimeout(600); await janelas[nome][1](p); await p.waitForTimeout(400);
+    await p.evaluate(() => { location.hash = "#ideia=1&r=loja&n=Loja%20da%20Ana"; }); await expect(p.locator("[data-rolo] .ex-marca").first()).toHaveText("Loja da Ana"); await p.waitForTimeout(900);
+    const v = await p.evaluate(() => { const f = document.querySelector("[data-chegada]").getBoundingClientRect(), e = document.elementFromPoint(f.left + 24, f.top + 24); return { abertas: document.querySelectorAll("dialog[open], .passeio").length, faixa: f.top >= 0 && f.bottom <= innerHeight && !!e && !!e.closest("[data-chegada]"), tela: !!document.querySelector(".palco > .palco__area [data-rolo]"), presa: /janela-aberta|orc-aberto|lenis-stopped/.test(document.documentElement.className) }; });
+    if (v.abertas || !v.faixa || !v.tela || v.presa) { ruins.push(`${vp.width} ${nome}: ${JSON.stringify(v)}`); await ctx.close(); continue; }
+    if (nome === "orçamento") { await p.locator("[data-minha]").click(); await expect(p.locator("#nome-negocio")).toHaveValue("Nita"); await p.locator(".saida [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); await p.locator(".orc__passos button").last().click(); v.marcado = (await p.inputValue(".orc__papel")).includes("Hoje: só no Instagram ou WhatsApp"); }
+    else { await p.locator(".saida [data-compartilhar]").click(); await p.waitForSelector("dialog.partilha[open]"); v.link = /[&]r=loja/.test(await p.inputValue(".partilha__link")); }
+    vistos.push(`${vp.width} ${nome}: ${JSON.stringify(v)}`); if (v.marcado === false || v.link === false) ruins.push(vistos[vistos.length - 1]); await ctx.close();
+  }
+  r(vistos.join("; ")); expect(ruins).toEqual([]);
+});
+
+caso("EST-006", { cat: est, descricao: "Girar o celular ou mudar o tamanho da janela com algo aberto: o desenho acompanha", proc: "Abrir Compartilhar e a apresentação num tamanho e mudar para outro, nos dois sentidos; medir se cada cópia do exemplo enche a moldura", esperado: "Cópia do tamanho da moldura (até 1 px), sem sobra lateral, e o QR Code só fica sozinho à vista em tela larga" }, async ({ browser, r }) => {
+  const base = test.info().project.use.baseURL, vistos = [], ruins = [];
+  const voltas = [["partilha", [844, 390], [390, 844]], ["partilha", [390, 844], [844, 390]], ["partilha", [1440, 900], [700, 900]], ["apresenta", [844, 390], [390, 844]], ["apresenta", [390, 844], [844, 390]], ["apresenta", [1600, 1000], [1300, 700]]];
+  for (const [nome, de, para] of voltas) {
+    const toque = de[0] < 900, ctx = await browser.newContext({ viewport: { width: de[0], height: de[1] }, locale: "pt-BR", isMobile: toque, hasTouch: toque }), p = await ctx.newPage(); await p.goto(base + DEMO); await pronta(p); await JANELAS[nome][1](p); await p.waitForTimeout(500);
+    await p.setViewportSize({ width: para[0], height: para[1] }); await p.waitForTimeout(700);
+    const v = await p.evaluate(() => { const d = document.querySelector("dialog[open]"), folgas = [...d.querySelectorAll(".tela__rolo")].filter((e) => e.checkVisibility()).map((e) => { const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect(); return [Math.round(a.width - b.width), Math.round(a.height - b.height)]; }), qr = d.querySelector(".partilha__codigo"); return { folgas, sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth, qr: qr ? qr.checkVisibility() : null, larga: matchMedia("(width >= 52em)").matches }; });
+    const linha = `${nome} ${de.join("×")} → ${para.join("×")}: ${JSON.stringify(v)}`; vistos.push(linha); if (!v.folgas.length || v.folgas.flat().some((x) => Math.abs(x) > 1) || v.sobra > 0 || (v.qr !== null && v.qr !== v.larga)) ruins.push(linha); await ctx.close();
+  }
+  r(vistos.join("; ")); expect(ruins).toEqual([]);
+});
+
 caso("EST-002", { cat: est, descricao: "Na abertura só desce o que a bancada usa", proc: "Listar os arquivos pedidos ao abrir em 390 px", esperado: "Compartilhar, apresentar, passo a passo, logo, comparação, QR e orçamento ficam para quando alguém usar" }, async ({ page, r }) => {
   const nomes = []; page.on("request", (q) => nomes.push(new URL(q.url()).pathname.split("/").pop())); await bancada(page, CELULAR); await page.waitForTimeout(900); const cedo = nomes.filter((n) => /^(partilha|apresentar|guia|logo|real|qr|espelho|orcamento|pedido)\.js$|^(janelas|orcamento)\.css$|gilda/.test(n)); r(`${nomes.length} arquivos; antes da hora: ${cedo.join(", ") || "nenhum"}`); expect(cedo).toEqual([]); expect(nomes.length).toBeLessThanOrEqual(46);
 });

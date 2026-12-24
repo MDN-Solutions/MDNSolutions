@@ -507,8 +507,12 @@ function ligar() {
     if (e.detail === "fechado") pintarConvite();
   });
 
-  window.addEventListener("hashchange", () => {
-    const id = location.hash.slice(1);
+  // uma janela aberta continuaria falando do que havia antes (o link antigo, por exemplo): fecha, e a apresentação devolve a tela ao lugar
+  const fecharJanelas = () => Promise.all([...document.querySelectorAll("dialog[open]")].map((d) => new Promise((ok) => { d.addEventListener("close", ok, { once: true }); d.close(); })));
+  window.addEventListener("hashchange", async () => {
+    await fecharJanelas();
+    const id = location.hash.slice(1), passeio = noEndereco() && $(".passeio__fechar");
+    if (passeio) passeio.click();
     if (Object.keys(EXEMPLOS).includes(id)) tocar(id);
     else if (receber() === "nova") { por({ estado: { ...estado }, ...extra }); chegada.scrollIntoView({ block: "center" }); } // outro link colado na mesma aba, ou de volta a um anterior
   });
