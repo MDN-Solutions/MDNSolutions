@@ -147,12 +147,25 @@ function geometria() {
   return { w: Math.round(LARGURA.celular * escala) + borda * 2, h: Math.round(vh * escala) + borda * 2, barra: 0, borda, raio: 46 * escala, escala, vw: LARGURA.celular, vh };
 }
 
+// a barra de rolagem do site fica para fora da moldura (no Windows ela é larga e branca; no Mac e no celular não ocupa lugar)
+let sobra = -1;
+function barraDoSistema() {
+  if (sobra < 0) {
+    const teste = document.createElement("div");
+    teste.style.cssText = "position:absolute;visibility:hidden;width:60px;height:60px;overflow:scroll;scrollbar-width:auto";
+    document.body.appendChild(teste);
+    sobra = teste.offsetWidth - teste.clientWidth;
+    teste.remove();
+  }
+  return sobra;
+}
+
 function medir() {
   const g = geometria();
   Object.assign(ui.aparelho.style, { width: `${g.w}px`, height: `${g.h}px`, borderRadius: `${g.raio}px`, padding: `${g.borda}px` });
   ui.barra.style.height = `${g.barra}px`;
   ui.tela.style.borderRadius = g.borda ? `${Math.max(0, g.raio - g.borda)}px` : "0";
-  if (ui.site) Object.assign(ui.site.style, { width: `${g.vw}px`, height: `${Math.ceil(g.vh)}px`, transform: `scale(${g.escala})` });
+  if (ui.site) Object.assign(ui.site.style, { width: `${g.vw + barraDoSistema()}px`, height: `${Math.ceil(g.vh)}px`, transform: `scale(${g.escala})` });
   return g;
 }
 

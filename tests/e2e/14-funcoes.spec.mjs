@@ -27,11 +27,13 @@ for (const [id, rota, cartao, nome, url] of [["VIS-001", HOME, "#make-express", 
     await expect(page.locator(".visor__site")).toHaveCount(1);
     const a = await page.evaluate(() => { const f = document.querySelector(".visor__site"); return { src: f.src, sandbox: f.getAttribute("sandbox"), nome: document.querySelector(".visor__nome").textContent, foco: document.querySelector("dialog.visor").contains(document.activeElement), largura: f.style.width }; });
     await page.locator(".visor [data-modo='celular']").click();
-    await expect(page.locator(".visor__site")).toHaveCSS("width", "390px");
+    // a barra de rolagem do sistema, quando ocupa lugar, fica para fora da moldura
+    const barra = await page.evaluate(() => { const d = document.createElement("div"); d.style.cssText = "position:absolute;width:60px;height:60px;overflow:scroll"; document.body.append(d); const w = d.offsetWidth - d.clientWidth; d.remove(); return w; });
+    await expect(page.locator(".visor__site")).toHaveCSS("width", `${390 + barra}px`);
     await page.keyboard.press("Escape"); await expect(visor(page)).toBeHidden();
     const b = await page.evaluate(() => ({ iframes: document.querySelectorAll("iframe").length, foco: document.activeElement.textContent.replace(/\s+/g, " ").trim(), trava: document.documentElement.classList.contains("com-visor") }));
     r(`${JSON.stringify(a)}; ao fechar ${JSON.stringify(b)}`);
-    expect(a).toMatchObject({ src: url, nome, foco: true, largura: "1440px" });
+    expect(a).toMatchObject({ src: url, nome, foco: true, largura: `${1440 + barra}px` });
     expect(a.sandbox).not.toMatch(/allow-top-navigation|allow-downloads|allow-modals/);
     expect(b).toMatchObject({ iframes: 0, trava: false }); expect(b.foco).toContain("Explorar aqui");
   });
