@@ -1,5 +1,6 @@
 /*
- * "Veja o que acontece no toque": simulação da placa NFC (catálogo). Baixada quando a seção chega perto da tela.
+ * "Veja o que acontece no toque": simulação da placa NFC (catálogo). O texto e os botões estão no HTML; a placa e o
+ * celular são desenhados aqui, quando a seção chega perto da tela.
  *
  * A pessoa escolhe a placa e encosta o celular nela, pelo botão ou arrastando o aparelho. A tela mostra o que a placa
  * abre: avaliação no Google, conversa no WhatsApp ou perfil no Instagram. Tudo é desenho, com uma empresa sem nome:
@@ -40,27 +41,15 @@ const QR = (() => {
 
 export function iniciar(raiz) {
   const gsap = window.gsap;
-  if (!raiz || raiz.childElementCount || !gsap) return;
-  raiz.innerHTML = `
-    <div class="toque__texto">
-      <h3 class="toque__titulo" id="toque-titulo">Veja o que acontece no toque</h3>
-      <p class="toque__desc">Escolha a placa e encoste o celular nela. É uma simulação: na placa de verdade abre a página da sua empresa.</p>
-      <div class="toque__modelos" role="group" aria-label="Modelo da placa">
-        ${Object.entries(MODELOS).map(([id, m]) => `<button type="button" data-modelo="${id}" aria-pressed="false">${m.icone}${m.nome}</button>`).join("")}
-      </div>
-      <button type="button" class="button button--ghost toque__acao">${uso("i-smartphone-nfc")}<span>Encostar o celular</span></button>
-      <p class="toque__estado" role="status"></p>
-    </div>
-    <div class="toque__palco" aria-hidden="true">
+  if (!raiz || !gsap || raiz.querySelector(".placa")) return;
+  const $ = (s) => raiz.querySelector(s);
+  const palco = $(".toque__palco");
+  palco.innerHTML = `
       <div class="placa"><div class="placa__faixa"><span></span><b></b></div><div class="placa__pe"><span class="placa__nfc">${uso("i-smartphone-nfc")}aproxime o celular</span><span class="placa__qr">${QR}</span></div></div>
       <div class="toque__ondas"><i></i><i></i><i></i></div>
       <div class="fone" data-cursor="Arraste"><div class="fone__tela"><div class="fone__bloqueio"><b>09:30</b><span>quinta, 24 de dezembro</span></div><div class="fone__app"></div></div></div>
-    </div>`;
-  raiz.setAttribute("role", "group");
-  raiz.setAttribute("aria-labelledby", "toque-titulo");
-  raiz.hidden = false;
-  const $ = (s) => raiz.querySelector(s);
-  const palco = $(".toque__palco"), placa = $(".placa"), fone = $(".fone"), app = $(".fone__app"), bloqueio = $(".fone__bloqueio");
+  `;
+  const placa = $(".placa"), fone = $(".fone"), app = $(".fone__app"), bloqueio = $(".fone__bloqueio");
   const ondas = raiz.querySelectorAll(".toque__ondas i"), estado = $(".toque__estado"), acao = $(".toque__acao"), botoes = raiz.querySelectorAll("[data-modelo]");
   bloqueio.lastChild.textContent = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   let modelo = "google", linha = null, arraste = null;

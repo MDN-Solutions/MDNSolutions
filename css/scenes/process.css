@@ -182,6 +182,11 @@ html[data-scenes="pin"] .process__frame {
 html[data-scenes="pin"] .process__step:nth-child(odd) .process__frame { bottom: calc(100% + 1.25rem); }
 html[data-scenes="pin"] .process__step:nth-child(even) .process__frame { top: calc(100% + 1.25rem); }
 
+/* com as cenas ligadas, os desenhos esperam o módulo que os traça (js/motion/process-art.js) */
+html[data-engine].com-funcoes .process-section:not([data-art]) .process__art {
+  opacity: 0;
+}
+
 /* haste que liga o nó ao texto */
 html[data-scenes="pin"] .process__step::after {
   content: "";

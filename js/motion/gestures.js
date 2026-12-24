@@ -6,11 +6,10 @@
  *  2. Arrastar o trilho com o mouse, ou deslizar para o lado no trackpad, passa de um projeto para outro.
  *  3. Setas ← e → com Projetos na tela.
  *
- * Precisa de js/motion/core.js. A rolagem é sempre a da página (o trilho não tem posição própria), então o endereço, o
+ * Baixado por assets/premium/funcoes.js só em telas largas com mouse. A rolagem é sempre a da página (o trilho não tem posição própria), então o endereço, o
  * Voltar e a navegação do trilho continuam valendo. Fora do modo "pin" (celular, movimento reduzido) nada disso roda.
  */
-(function () {
-  "use strict";
+export function iniciar() {
   const core = window.MDNMotion && window.MDNMotion.core;
   if (!core) return;
 
@@ -126,4 +125,4 @@
     event.preventDefault();
     go(current() + (event.key === "ArrowRight" ? 1 : -1));
   });
-})();
+}

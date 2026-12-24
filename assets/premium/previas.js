@@ -41,29 +41,28 @@ export function iniciar() {
   if (traco) gsap.registerPlugin(window.DrawSVGPlugin);
 
   areas.forEach((area) => {
-    const cabeca = area.querySelector(".area__head"), linhas = Array.from(area.querySelectorAll("[data-solucao]"));
-    const caixa = document.createElement("div");
-    caixa.className = "previa";
-    caixa.setAttribute("aria-hidden", "true");
-    cabeca.appendChild(caixa);
-    let atual = "", preso = false, linha = null, meio = linhas[0], visivel = false;
+    const caixa = area.querySelector(".previa"), linhas = Array.from(area.querySelectorAll("[data-solucao]"));
+    if (!caixa) return;
+    let atual = "", preso = false, linha = null, alvo = linhas[0], visivel = false;
 
     function mostrar(li) {
+      alvo = li; // se a prévia ainda não está à vista, fica combinado para quando estiver
       const id = li.dataset.solucao.split(" ")[0];
       if (!DESENHOS[id] || !larga.matches || !visivel) return;
       linhas.forEach((x) => x.classList.toggle("is-foco", x === li));
       if (id === atual) return;
       atual = id;
-      const antigo = caixa.firstElementChild;
+      if (linha) linha.progress(1).kill(); // troca rápida: termina a anterior antes de olhar o que está na caixa
+      const antigos = Array.from(caixa.children);
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 240 150");
       svg.innerHTML = DESENHOS[id];
       caixa.appendChild(svg);
-      if (!traco) { if (antigo) antigo.remove(); return; }
-      if (linha) linha.progress(1).kill();
+      const limpar = () => antigos.forEach((el) => el.remove());
+      if (!traco) { limpar(); return; }
       const cheios = svg.querySelectorAll(".a"), textos = svg.querySelectorAll("text, .w"), riscos = svg.querySelectorAll(":not(.a):not(.w):not(text):not(g)");
       linha = gsap.timeline();
-      if (antigo) linha.to(antigo, { opacity: 0, duration: 0.18, onComplete: () => antigo.remove() }, 0);
+      if (antigos.length) linha.to(antigos, { opacity: 0, duration: 0.18, onComplete: limpar }, 0);
       linha.from(riscos, { drawSVG: 0, duration: 0.6, stagger: { amount: 0.4 }, ease: "power2.inOut" }, 0.05)
         .from(cheios, { scale: 0.4, opacity: 0, transformOrigin: "50% 50%", duration: 0.45, stagger: 0.05, ease: "back.out(2)" }, 0.45)
         .from(textos, { opacity: 0, duration: 0.3, stagger: 0.05 }, 0.6);
@@ -79,14 +78,12 @@ export function iniciar() {
     // sem mouse em cima, vale a linha que está perto do meio da tela
     const faixa = new IntersectionObserver((itens) => {
       const li = itens.filter((i) => i.isIntersecting).map((i) => i.target).pop();
-      if (!li) return;
-      meio = li;
-      if (!preso) mostrar(li);
+      if (li && !preso) mostrar(li);
     }, { rootMargin: "-42% 0px -46% 0px" });
     linhas.forEach((li) => faixa.observe(li));
     new IntersectionObserver((itens) => {
       visivel = itens[itens.length - 1].isIntersecting;
-      if (visivel && !preso) mostrar(meio);
+      if (visivel) mostrar(alvo);
     }, { threshold: 0.35 }).observe(caixa);
   });
 }

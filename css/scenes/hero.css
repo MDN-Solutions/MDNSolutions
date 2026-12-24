@@ -15,6 +15,16 @@ html[data-scenes="pin"] .hero {
   height: calc(100svh * 3.45);
 }
 
+/* A seção continua por cima de Projetos por quase uma tela depois do pouso, já transparente: sem isto ela ficava com os
+   cliques do primeiro projeto. Só o palco recebe o mouse, e js/motion/hero.js o desliga quando o texto sai. */
+html[data-scenes] .hero {
+  pointer-events: none;
+}
+
+html[data-scenes] .hero__stage {
+  pointer-events: auto;
+}
+
 html[data-scenes] .hero__stage {
   position: sticky;
   top: 0;

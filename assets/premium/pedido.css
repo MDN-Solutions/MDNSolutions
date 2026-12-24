@@ -1,4 +1,5 @@
-/* Pedido de orçamento montado pela pessoa (assets/premium/pedido.js). Baixado junto com o módulo, perto da lista. */
+/* Pedido de orçamento montado pela pessoa (assets/premium/pedido.js). O estilo vem com a página, antes do módulo, para a
+   guia, a coluna do "+" e a folha já ocuparem o lugar delas: nada empurra o conteúdo quando o JavaScript assume. */
 
 :root {
   --pd-text: var(--mdn-text);
@@ -93,6 +94,15 @@
 
 /* ---------- Itens que se marcam ---------- */
 
+/* lugar do "+" enquanto o botão não chega */
+.com-pedido [data-solucao]:not([data-solucao-ao-lado]):not(:has(> .pick)) {
+  padding-right: 2.5rem;
+}
+
+.com-pedido [data-solucao-ao-lado] {
+  grid-template-columns: minmax(0, 1fr) 3.25rem;
+}
+
 .pick {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -175,7 +185,7 @@
 }
 
 /* os três convites avulsos para o WhatsApp dão lugar a um só, na folha do pedido */
-[data-pedido="on"] .solution-group__cta {
+.com-pedido .solution-group__cta {
   display: none;
 }
 
@@ -193,7 +203,8 @@
   color: var(--pd-text);
 }
 
-.bandeja[hidden] {
+/* se o módulo não chegar, voltam a lista e os convites de antes */
+html:not(.com-pedido) :is(.guia, .bandeja) {
   display: none;
 }
 

@@ -8,10 +8,15 @@
  *  - Caixa de exemplo   [data-caixa] no cartão do MDN Flow              → caixa.js (no clique)
  *  - Prévias            .area__grid do catálogo, em telas largas        → previas.js (idem)
  *  - Profundidade       catálogo                                        → profundidade.js (no primeiro gesto de rolagem)
- * Sem JavaScript os botões não aparecem (atributo hidden) e ficam os links normais.
+ *  - Gestos e desenhos  cenas da página inicial                         → /js/motion/gestures.js e process-art.js
+ * Sem JavaScript os botões não aparecem (data-com-js) e ficam os links normais. Com ele, tudo já está no HTML com o tamanho
+ * final: os módulos chegam depois sem empurrar a página.
  */
 (function () {
   "use strict";
+  const raiz = document.documentElement;
+  const lista = document.querySelector("[data-solucao]");
+
   const modulo = (nome) => import(`/assets/premium/${nome}.js`);
   const falha = (erro) => { if (window.console) console.warn("[MDN] Uma função extra não carregou; a página segue sem ela.", erro); };
   const estilo = (nome) => new Promise((ok) => {
@@ -40,7 +45,6 @@
   /* ---------- Visor de projetos ---------- */
   const perto = (evento) => (evento.target.closest ? evento.target.closest("[data-visor]") : null);
 
-  document.querySelectorAll("[data-visor]").forEach((botao) => { botao.hidden = false; });
   ["pointerover", "focusin"].forEach((tipo) => document.addEventListener(tipo, (evento) => { if (perto(evento)) modulo("visor").catch(() => {}); /* só adianta o download */ }, { passive: true }));
   document.addEventListener("click", (evento) => {
     const botao = perto(evento);
@@ -54,31 +58,35 @@
   });
 
   /* ---------- Pedido ---------- */
-  const lista = document.querySelector("[data-solucao]");
   let pediu = false;
   const ligarPedido = () => {
     if (pediu) return;
     pediu = true;
-    Promise.all([modulo("pedido"), estilo("pedido")]).then(([m]) => m.iniciar()).catch(falha);
+    modulo("pedido").then((m) => m.iniciar()).catch((erro) => { falha(erro); raiz.classList.remove("com-pedido"); }); // voltam a lista e os convites de antes
   };
   let guardado = false;
   try { guardado = !!sessionStorage.getItem("mdn-pedido"); } catch (e) { /* sem armazenamento */ }
   if (lista && guardado) ligarPedido(); // veio da outra página com soluções marcadas
   else aoChegarPerto(lista && lista.closest("section"), ligarPedido); // a seção toda: quem chega por baixo também
 
+  /* ---------- Cenas da página inicial: gestos e desenhos do processo ---------- */
+  const processo = document.getElementById("como-funciona");
+  if (processo) {
+    if (matchMedia("(min-width: 60em) and (hover: hover) and (pointer: fine)").matches) window.addEventListener("load", () => import("/js/motion/gestures.js").then((m) => m.iniciar()).catch(falha), { once: true });
+    // até o módulo assumir, só o lugar de cada desenho aparece (css/scenes/process.css); se ele faltar, os desenhos vêm completos
+    aoChegarPerto(processo, () => plugin("DrawSVGPlugin").then(() => import("/js/motion/process-art.js")).then((m) => m.iniciar()).catch(falha).then(() => { processo.dataset.art = ""; }));
+  }
+
   /* ---------- Profundidade na rolagem do catálogo ---------- */
-  if (document.querySelector(".areas")) window.addEventListener("scroll", () => {
-    plugin("ScrollTrigger").then(() => window.ScrollTrigger && modulo("profundidade").then((m) => m.iniciar())).catch(falha);
-  }, { passive: true, once: true });
+  if (document.querySelector(".areas")) window.addEventListener("scroll", () => modulo("profundidade").then((m) => m.iniciar()).catch(falha), { passive: true, once: true });
 
   /* ---------- Prévias das soluções ---------- */
   if (matchMedia("(min-width: 1024px)").matches) aoChegarPerto(document.querySelector(".area__grid"), () => Promise.all([modulo("previas"), plugin("DrawSVGPlugin")]).then(([m]) => m.iniciar()).catch(falha));
 
   /* ---------- Caixa de exemplo do MDN Flow ---------- */
   document.querySelectorAll("[data-caixa]").forEach((botao) => {
-    botao.hidden = false;
     let folha = null; // o estilo, uma vez só
-    botao.addEventListener("click", () => Promise.all([modulo("caixa"), (folha = folha || estilo("caixa"))]).then(([m]) => m.abrir(botao.closest("figure"), botao)).catch(falha));
+    botao.addEventListener("click", () => Promise.all([modulo("caixa"), (folha = folha || estilo("caixa"))]).then(([m]) => m.abrir(botao.closest(".flow__shots"), botao)).catch(falha));
   });
 
   /* ---------- Simulação da placa NFC ---------- */

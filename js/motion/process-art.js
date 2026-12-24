@@ -3,19 +3,19 @@
  *   1. rascunho  traçado à mão, na ordem em que alguém desenharia (GSAP DrawSVG)
  *   2. planta    guias, blocos e medidas
  *   3. pronto    a página é revelada por uma varredura de luz e recebe o primeiro clique
- * Voltando a rolagem, o desenho se desfaz. O DrawSVG só é baixado quando a seção está perto; se ele faltar, ou com
- * movimento reduzido, os desenhos ficam completos, que é como estão no HTML.
+ * Voltando a rolagem, o desenho se desfaz. Baixado com o DrawSVG por assets/premium/funcoes.js quando a seção está perto;
+ * se algo faltar, ou com movimento reduzido, os desenhos ficam completos, que é como estão no HTML.
  */
-(function () {
-  "use strict";
+export function iniciar() {
   const core = window.MDNMotion && window.MDNMotion.core;
   const section = document.getElementById("como-funciona");
   const scene = core && core.list.find((s) => s.name === "process");
-  if (!scene || !section || !("IntersectionObserver" in window)) return;
+  const gsap = window.gsap;
+  if (!scene || !section || !gsap || !window.DrawSVGPlugin || !core.state().mode) return;
+  gsap.registerPlugin(window.DrawSVGPlugin);
   const art = (name) => section.querySelector(".process__art--" + name);
-  let lines = null;
 
-  function build(gsap) {
+  function build() {
     const all = (el, sel) => gsap.utils.toArray(el.querySelectorAll(sel));
     const sketch = art("rascunho"), plan = art("planta"), done = art("pronta");
     const timeline = () => gsap.timeline({ paused: true });
@@ -24,8 +24,8 @@
         .from(all(sketch, "path:not(.nota)"), { drawSVG: 0, duration: 0.8, stagger: 0.12, ease: "power1.inOut" })
         .from(all(sketch, ".nota"), { drawSVG: 0, duration: 0.7, ease: "power2.inOut" }, "-=0.25"),
       timeline()
-        .from(all(plan, ".guia"), { autoAlpha: 0, duration: 0.4 })
-        .from(all(plan, "rect:not(.etiqueta), path:not(.guia):not(.cota)"), { drawSVG: 0, duration: 0.7, stagger: 0.07, ease: "power2.inOut" }, 0.1)
+        .from(all(plan, ".eixo"), { autoAlpha: 0, duration: 0.4 })
+        .from(all(plan, "rect:not(.etiqueta), path:not(.eixo):not(.cota)"), { drawSVG: 0, duration: 0.7, stagger: 0.07, ease: "power2.inOut" }, 0.1)
         .from(all(plan, ".cota"), { drawSVG: "50% 50%", duration: 0.6, ease: "power2.out" }, "-=0.35")
         .from(all(plan, ".etiqueta, text"), { autoAlpha: 0, duration: 0.35, stagger: 0.1 }, "-=0.3"),
       timeline()
@@ -40,34 +40,14 @@
     ];
   }
 
-  function show(i, on) {
-    if (on) lines[i].timeScale(1).play();
-    else lines[i].timeScale(2.4).reverse();
+  const lines = build();
+  const show = (i, on) => (on ? lines[i].timeScale(1).play() : lines[i].timeScale(2.4).reverse());
+  function sync() {
+    const mode = core.state().mode;
+    lines.forEach((line, i) => (mode && !scene.lit[i] ? line.progress(0).pause() : line.progress(1).pause()));
+    scene.onStep = mode ? show : null;
   }
-
-  function start() {
-    const gsap = window.gsap;
-    if (!gsap || !window.DrawSVGPlugin || lines) return;
-    gsap.registerPlugin(window.DrawSVGPlugin);
-    lines = build(gsap);
-    const sync = () => {
-      const mode = core.state().mode;
-      lines.forEach((line, i) => (mode && !scene.lit[i] ? line.progress(0).pause() : line.progress(1).pause()));
-      scene.onStep = mode ? show : null;
-    };
-    sync();
-    let mode = core.state().mode;
-    core.onMeasure((state) => { if (state.mode !== mode) { mode = state.mode; sync(); } }); // passou a "reduzir movimento": desenhos completos
-  }
-
-  const near = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    near.disconnect();
-    if (!core.state().mode || !window.gsap) return;
-    const script = document.createElement("script");
-    script.src = "/assets/vendor/DrawSVGPlugin.min.js";
-    script.onload = start;
-    document.head.appendChild(script);
-  }, { rootMargin: "120% 0px" });
-  near.observe(section);
-})();
+  sync();
+  let mode = core.state().mode;
+  core.onMeasure((state) => { if (state.mode !== mode) { mode = state.mode; sync(); } }); // passou a "reduzir movimento": desenhos completos
+}

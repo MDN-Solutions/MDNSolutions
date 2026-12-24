@@ -127,7 +127,7 @@ caso("HERO-008", { cat, descricao: "Movimento reduzido: hero completo e parado, 
   const res = [];
   for (const vp of [DESKTOP, CELULAR]) { await abrir(page, HOME, vp); res.push(await page.evaluate(() => ({ modo: document.documentElement.getAttribute("data-scenes"), altura: Math.round(document.querySelector(".hero").offsetHeight / innerHeight * 100) / 100, canvas: document.querySelectorAll("main canvas").length, texto: getComputedStyle(document.querySelector(".hero__copy")).opacity, previas: document.querySelectorAll(".hero__recent-link").length, captura: getComputedStyle(document.querySelector("#trio-vilela .case__main img")).opacity }))); }
   r(res.map((x) => JSON.stringify(x)).join(" | "));
-  for (const x of res) { expect(x).toMatchObject({ modo: null, canvas: 0, texto: "1", previas: 3, captura: "1" }); expect(x.altura).toBeLessThanOrEqual(1.1); }
+  for (const x of res) { expect(x).toMatchObject({ modo: null, canvas: 0, texto: "1", previas: 4, captura: "1" }); expect(x.altura).toBeLessThanOrEqual(1.1); }
 });
 
 caso("HERO-009", { cat, descricao: "Menu, orçamento e links do hero usam os destinos reais", proc: "Ler os links do cabeçalho e do hero em 1440×900", esperado: "Seções existentes, /catalogo/ e WhatsApp oficial" }, async ({ page, r }) => {

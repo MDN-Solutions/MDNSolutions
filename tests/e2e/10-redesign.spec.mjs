@@ -82,11 +82,11 @@ for (const vp of [BAIXA, NOTEBOOK, DESKTOP, { width: 1920, height: 1080 }]) {
 
 // ---------- Hero ----------
 
-caso("RED-006", { cat, descricao: "Faixa 'Projetos recentes' leva a cada case", proc: "Em 1440×900, ler os 3 links da faixa e clicar no do Tio Pet", esperado: "Links para #trio-vilela, #tio-pet e #studio-monique-marques com miniaturas carregadas; o clique leva ao case" }, async ({ page, r }) => {
+caso("RED-006", { cat, descricao: "Faixa 'Projetos recentes' leva a cada case", proc: "Em 1440×900, ler os 4 links da faixa e clicar no do Tio Pet", esperado: "Links para #trio-vilela, #tio-pet, #studio-monique-marques e #make-express com miniaturas carregadas; o clique leva ao case" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
   const links = await page.locator(".hero__recent-link").evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href"), nome: a.textContent.trim(), img: a.querySelector("img").naturalWidth })));
   r(JSON.stringify(links));
-  expect(links.map((l) => l.href)).toEqual(["#trio-vilela", "#tio-pet", "#studio-monique-marques"]);
+  expect(links.map((l) => l.href)).toEqual(["#trio-vilela", "#tio-pet", "#studio-monique-marques", "#make-express"]);
   for (const l of links) expect(l.img).toBeGreaterThan(0);
   await page.locator('.hero__recent-link[href="#tio-pet"]').click();
   await page.waitForTimeout(1500);
@@ -123,8 +123,12 @@ caso("RED-008", { cat, descricao: "'Todas as soluções' organiza os serviços e
   }
 });
 
-caso("RED-009", { cat, descricao: "Orçamento de uma frente abre o WhatsApp (até a abertura, sem enviar)", proc: "Clicar em 'Pedir orçamento' de Sistemas e gestão e ler a aba aberta (interceptada)", esperado: "Nova aba em wa.me/5581998576040 com o texto da frente" }, async ({ page, context, r }) => {
+caso("RED-009", { cat, descricao: "Sem o montador de pedido, os botões de orçamento de cada frente voltam e abrem o WhatsApp", pre: "assets/premium/pedido.js bloqueado (como se o arquivo falhasse).", proc: "Ir até as soluções, clicar em 'Pedir orçamento' de Sistemas e gestão e ler a aba aberta (interceptada)", esperado: "Guia e folha do pedido somem, os botões aparecem e a aba abre em wa.me/5581998576040 com o texto da frente" }, async ({ page, context, r }) => {
+  await page.route("**/assets/premium/pedido.js", (rota) => rota.abort());
   await abrir(page, HOME, DESKTOP);
+  await page.locator("#solucoes").scrollIntoViewIfNeeded();
+  await expect(page.locator("#solucoes-sistemas .solution-group__cta")).toBeVisible();
+  await expect(page.locator(".guia")).toBeHidden(); await expect(page.locator(".bandeja")).toBeHidden();
   const [aba] = await Promise.all([context.waitForEvent("page"), page.locator("#solucoes-sistemas .solution-group__cta").click()]);
   await aba.waitForLoadState();
   const u = new URL(aba.url());

@@ -132,7 +132,7 @@ caso("NAV-014", { cat, descricao: 'Página inicial: "Ver todas as soluções" le
   await atalho.click();
   await aguardarRolagem(page);
   const naHome = await posicaoDoAlvo(page, "solucoes");
-  await Promise.all([page.waitForURL("**/catalogo/#solucoes", { timeout: 15000 }), page.locator(".solutions__more a").click()]);
+  await Promise.all([page.waitForURL("**/catalogo/#solucoes", { timeout: 15000 }), page.locator(".solutions__more a[href='/catalogo/#solucoes']").click()]);
   await aguardarRolagem(page);
   const p = await posicaoDoAlvo(page, "solucoes");
   r(`home: #solucoes a ${naHome.topo}px; catálogo: url ${new URL(page.url()).pathname}${p.hash}, topo de #solucoes a ${p.topo}px`);

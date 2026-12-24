@@ -1,72 +1,4 @@
-/* Simulação da placa NFC (assets/premium/nfc.js). Baixada junto com o módulo. */
-
-.toque {
-  display: grid;
-  gap: var(--s6);
-  margin-top: var(--s8);
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-xl);
-  background: var(--bg);
-}
-
-.toque[hidden] { display: none; }
-
-.toque__texto {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: var(--s4);
-  padding: 0 var(--s5) var(--s6);
-}
-
-.toque__titulo { font-size: var(--t-h3); }
-.toque__desc { max-width: 34rem; color: var(--muted); }
-
-.toque__modelos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-}
-
-.toque__modelos button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: none;
-  color: var(--text);
-  font: 600 0.9375rem / 1 var(--font-body);
-  cursor: pointer;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.toque__modelos button:hover { border-color: var(--white); }
-.toque__modelos button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #0b0a10; }
-.toque__modelos svg { width: 1.125rem; height: 1.125rem; }
-.toque__modelos svg:not(.icon) { fill: currentColor; }
-
-.toque__acao { min-height: 3rem; }
-.toque__estado { min-height: 3.2em; color: var(--accent); font-size: var(--t-small); font-weight: 600; }
-
-/* ---------- Palco ---------- */
-
-.toque__palco {
-  position: relative;
-  height: 21rem;
-  overflow: hidden;
-  background:
-    radial-gradient(55% 60% at 50% 110%, rgb(123 63 242 / 0.42), transparent 75%),
-    linear-gradient(var(--mdn-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
-    linear-gradient(90deg, var(--mdn-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
-    #0a0910;
-  perspective: 900px;
-  user-select: none;
-  -webkit-user-select: none;
-}
+/* Placa, celular e telas da simulação (assets/premium/nfc.js). Baixado junto com o módulo; o quadro e o texto estão no catalogo.css. */
 
 .placa {
   --faixa: #1f5fe0;
@@ -171,9 +103,6 @@
 .tl__grade i:nth-child(4n + 3) { background: linear-gradient(135deg, #cbbcff, #6a3fe0); }
 
 @media (width >= 48em) {
-  .toque { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; }
-  .toque__texto { padding: var(--s8); }
-  .toque__palco { order: 2; height: 25rem; }
   .placa { left: 9%; width: 12.5rem; height: 13.75rem; margin-top: -7rem; }
   .placa__faixa { padding: 0 1.25rem; font-size: 0.9375rem; }
   .placa__faixa b { font-size: 1.5rem; }

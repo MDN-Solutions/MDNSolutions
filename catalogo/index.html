@@ -66,18 +66,21 @@
   </script>
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/catalogo/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- O que só funciona com JavaScript ([data-com-js]) já nasce visível, com o tamanho final. Sem JS, ou se o arquivo das funções falhar, some (assets/premium/premium.css) -->
+  <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { if (/\/funcoes\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes", "com-pedido"); }, true); })(document.documentElement);</script>
   <link rel="stylesheet" href="/assets/shared/tokens.css">
   <link rel="stylesheet" href="/catalogo/assets/css/catalogo.css">
   <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");</script>
   <link rel="stylesheet" href="/assets/premium/premium.css">
+  <link rel="stylesheet" href="/assets/premium/pedido.css">
   <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
   <script src="/catalogo/assets/js/catalogo.js" defer></script>
   <script src="/assets/vendor/gsap.min.js" defer></script>
   <script src="/assets/vendor/SplitText.min.js" defer></script>
   <script src="/assets/vendor/lenis.min.js" defer></script>
   <script src="/assets/premium/premium.js" defer></script>
-  <script src="/assets/premium/funcoes.js" defer></script>
   <script src="/assets/premium/apresentacao.js" defer></script>
+  <script src="/assets/premium/funcoes.js" defer></script>
 </head>
 <body>
   <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
@@ -167,9 +170,21 @@
       <div class="container">
         <div class="section-head">
           <h2 class="section-head__title" id="solucoes-titulo">Soluções</h2>
-          <p class="section-head__desc">Toque em uma solução para pedir orçamento pelo WhatsApp. <span data-com-pedido hidden>Quer mais de uma? Use o + e monte um pedido só. </span>Valores sob consulta.</p>
-          <!-- "Qual é o seu negócio?" e a folha do pedido: montados por assets/premium/pedido.js. Sem JS ficam os links. -->
-          <div class="guia" data-guia hidden></div>
+          <p class="section-head__desc">Toque em uma solução para pedir orçamento pelo WhatsApp. <span data-com-js>Quer mais de uma? Use o + e monte um pedido só. </span>Valores sob consulta.</p>
+          <!-- Escondido até o JavaScript assumir (data-com-js); quem marca as sugestões é assets/premium/pedido.js. -->
+          <div class="guia" data-guia data-com-js>
+            <p class="guia__pergunta" id="guia-pergunta">Qual é o seu negócio?</p>
+            <div class="guia__opcoes" role="group" aria-labelledby="guia-pergunta">
+              <button type="button" class="guia__opcao" data-negocio="salao" aria-pressed="false">Salão ou estética</button>
+              <button type="button" class="guia__opcao" data-negocio="loja" aria-pressed="false">Loja</button>
+              <button type="button" class="guia__opcao" data-negocio="comida" aria-pressed="false">Restaurante ou lanchonete</button>
+              <button type="button" class="guia__opcao" data-negocio="pet" aria-pressed="false">Pet shop</button>
+              <button type="button" class="guia__opcao" data-negocio="eventos" aria-pressed="false">Banda ou eventos</button>
+              <button type="button" class="guia__opcao" data-negocio="saude" aria-pressed="false">Clínica ou consultório</button>
+              <button type="button" class="guia__opcao" data-negocio="servicos" aria-pressed="false">Prestador de serviço</button>
+            </div>
+            <p class="guia__dica" role="status"></p>
+          </div>
         </div>
 
         <div class="areas">
@@ -181,6 +196,7 @@
               <h3 class="area__title" id="presenca-titulo">Presença digital</h3>
               <p class="area__desc">Sua empresa encontrada, bem apresentada e fácil de contatar.</p>
               <a class="link-arrow" href="#projetos"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg><span>Ver sites que já fizemos</span></a>
+              <div class="previa" aria-hidden="true"></div>
             </div>
             <div class="area__body">
               <ul class="svc-list" role="list">
@@ -228,6 +244,7 @@
               <p class="area__letter" aria-hidden="true">B</p>
               <h3 class="area__title" id="sistemas-titulo">Sistemas e gestão</h3>
               <p class="area__desc">Ferramentas sob medida para organizar a rotina e os números do negócio.</p>
+              <div class="previa" aria-hidden="true"></div>
             </div>
             <ul class="svc-list" role="list">
               <li data-solucao="sistema" data-nome="Sistema personalizado" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20sistema%20personalizado." target="_blank" rel="noopener">
@@ -274,7 +291,8 @@
                   Solicitar demonstração<span class="sr-only"> do MDN Flow (abre o WhatsApp em nova aba)</span>
                 </a>
               </div>
-              <figure class="flow__shots">
+              <div class="flow__shots">
+              <figure class="flow__figura">
                 <div class="screen">
                   <img src="/catalogo/assets/img/portfolio/flow-800.webp" srcset="/catalogo/assets/img/portfolio/flow-800.webp 800w, /catalogo/assets/img/portfolio/flow-1600.webp 1600w" sizes="(min-width: 1024px) 620px, 92vw" width="1600" height="742" loading="lazy" decoding="async" alt="Tela de receitas e despesas do MDN Flow, com filtros, totais do período e exportação em Excel e CSV">
                 </div>
@@ -282,8 +300,9 @@
                   <img src="/catalogo/assets/img/flow-totais.webp" width="1078" height="103" loading="lazy" decoding="async" alt="Totais do MDN Flow: receitas realizadas, despesas realizadas, resultado, a receber e a pagar">
                 </div>
                 <figcaption class="caption">Capturas reais do MDN Flow.</figcaption>
-                <button class="button button--ghost button--sm flow__teste" type="button" data-caixa hidden>Testar com valores de exemplo</button>
               </figure>
+              <button class="button button--ghost button--sm flow__teste" type="button" data-caixa data-com-js>Testar com valores de exemplo</button>
+              </div>
             </article>
           </section>
 
@@ -294,6 +313,7 @@
               <p class="area__letter" aria-hidden="true">C</p>
               <h3 class="area__title" id="comunicacao-titulo">Comunicação e conexão</h3>
               <p class="area__desc">Menos passos entre o cliente e a sua empresa: ele toca, escaneia ou clica e já está falando com você.</p>
+              <div class="previa" aria-hidden="true"></div>
             </div>
             <ul class="svc-list" role="list">
               <li data-solucao="whatsapp" data-nome="Integração com WhatsApp" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20integra%C3%A7%C3%A3o%20com%20WhatsApp." target="_blank" rel="noopener">
@@ -335,7 +355,10 @@
             </div>
           </section>
         </div>
-        <div class="bandeja" data-bandeja="#orcamento" data-botao="button button--primary button--sm" hidden></div>
+        <div class="bandeja" data-bandeja="#orcamento" data-botao="button button--primary button--sm" data-com-js>
+          <p class="bandeja__titulo"><span>Seu pedido</span> <b class="bandeja__n" aria-hidden="true"></b></p>
+          <p class="bandeja__vazio">Marque as soluções que fazem sentido. O pedido se monta aqui.</p>
+        </div>
       </div>
     </section>
 
@@ -351,14 +374,14 @@
             <div class="project__media">
               <img src="/assets/projects/monique-desktop-960.webp" srcset="/assets/projects/monique-desktop-720.webp 720w, /assets/projects/monique-desktop-960.webp 960w, /assets/projects/monique-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Studio Monique Marques no computador">
               <div class="project__phone"><img src="/assets/projects/monique-mobile-390.webp" srcset="/assets/projects/monique-mobile-200.webp 200w, /assets/projects/monique-mobile-390.webp 390w, /assets/projects/monique-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
-              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
             <div class="project__body">
               <p class="project__cat">Landing page de salão</p>
               <h3 class="project__name" id="p-monique">Studio Monique Marques</h3>
               <p class="project__desc">Serviços, galeria, antes e depois e agendamento pelo WhatsApp, com domínio próprio.</p>
               <div class="project__actions">
-                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site do Studio Monique Marques</span></button>
+                <button class="button button--ghost button--sm" type="button" data-visor data-com-js>Explorar aqui<span class="sr-only"> o site do Studio Monique Marques</span></button>
                 <a class="link-arrow" href="https://www.estudiomoniquemarques.com.br/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Studio Monique Marques (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
               </div>
             </div>
@@ -367,14 +390,14 @@
             <div class="project__media">
               <img src="/assets/projects/tiopet-desktop-960.webp" srcset="/assets/projects/tiopet-desktop-720.webp 720w, /assets/projects/tiopet-desktop-960.webp 960w, /assets/projects/tiopet-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Tio Pet no computador">
               <div class="project__phone"><img src="/assets/projects/tiopet-mobile-390.webp" srcset="/assets/projects/tiopet-mobile-200.webp 200w, /assets/projects/tiopet-mobile-390.webp 390w, /assets/projects/tiopet-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
-              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
             <div class="project__body">
               <p class="project__cat">Site de pet shop</p>
               <h3 class="project__name" id="p-tiopet">Tio Pet</h3>
               <p class="project__desc">Banho e tosa, MotoDog e atalhos de agendamento pelo celular.</p>
               <div class="project__actions">
-                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site do Tio Pet</span></button>
+                <button class="button button--ghost button--sm" type="button" data-visor data-com-js>Explorar aqui<span class="sr-only"> o site do Tio Pet</span></button>
                 <a class="link-arrow" href="https://tio-pet.vercel.app/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Tio Pet (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
               </div>
             </div>
@@ -383,14 +406,14 @@
             <div class="project__media">
               <img src="/assets/projects/trio-desktop-960.webp" srcset="/assets/projects/trio-desktop-720.webp 720w, /assets/projects/trio-desktop-960.webp 960w, /assets/projects/trio-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Trio Vilela no computador">
               <div class="project__phone"><img src="/assets/projects/trio-mobile-390.webp" srcset="/assets/projects/trio-mobile-200.webp 200w, /assets/projects/trio-mobile-390.webp 390w, /assets/projects/trio-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
-              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
             <div class="project__body">
               <p class="project__cat">Site de banda</p>
               <h3 class="project__name" id="p-trio">Trio Vilela</h3>
               <p class="project__desc">Apresentação, galeria, vídeos, eventos e contato pelo WhatsApp.</p>
               <div class="project__actions">
-                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site do Trio Vilela</span></button>
+                <button class="button button--ghost button--sm" type="button" data-visor data-com-js>Explorar aqui<span class="sr-only"> o site do Trio Vilela</span></button>
                 <a class="link-arrow" href="https://trio-vilela.vercel.app/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Trio Vilela (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
               </div>
             </div>
@@ -399,14 +422,14 @@
             <div class="project__media">
               <img src="/assets/projects/makeexpress-desktop-960.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w, /assets/projects/makeexpress-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Loja online da Make Express no computador">
               <div class="project__phone"><img src="/assets/projects/makeexpress-mobile-390.webp" srcset="/assets/projects/makeexpress-mobile-200.webp 200w, /assets/projects/makeexpress-mobile-390.webp 390w, /assets/projects/makeexpress-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
-              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
             <div class="project__body">
               <p class="project__cat">Catálogo digital</p>
               <h3 class="project__name" id="p-make">Make Express</h3>
               <p class="project__desc">Produtos por categoria, busca e pedido enviado pronto para o WhatsApp.</p>
               <div class="project__actions">
-                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site da Make Express</span></button>
+                <button class="button button--ghost button--sm" type="button" data-visor data-com-js>Explorar aqui<span class="sr-only"> o site da Make Express</span></button>
                 <a class="link-arrow" href="https://make-express.vercel.app/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Make Express (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
               </div>
             </div>
@@ -472,8 +495,21 @@
         </ul>
         <p class="models__hint" aria-hidden="true">Deslize para ver os três modelos.</p>
 
-        <!-- Simulação do toque: montada por assets/premium/nfc.js quando a seção chega perto. Sem JS ela não aparece. -->
-        <div class="toque" data-toque hidden></div>
+        <!-- Simulação do toque: a placa e o celular são desenhados por assets/premium/nfc.js quando a seção chega perto. -->
+        <div class="toque" data-toque data-com-js role="group" aria-labelledby="toque-titulo">
+          <div class="toque__texto">
+            <h3 class="toque__titulo" id="toque-titulo">Veja o que acontece no toque</h3>
+            <p class="toque__desc">Escolha a placa e encoste o celular nela. É uma simulação: na placa de verdade abre a página da sua empresa.</p>
+            <div class="toque__modelos" role="group" aria-label="Modelo da placa">
+              <button type="button" data-modelo="google" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg>Google</button>
+              <button type="button" data-modelo="whatsapp" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg>WhatsApp</button>
+              <button type="button" data-modelo="instagram" aria-pressed="false"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg>Instagram</button>
+            </div>
+            <button type="button" class="button button--ghost toque__acao"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-smartphone-nfc"></use></svg><span>Encostar o celular</span></button>
+            <p class="toque__estado" role="status"></p>
+          </div>
+          <div class="toque__palco" aria-hidden="true"></div>
+        </div>
 
         <div class="buy">
           <p class="price"><span class="price__label">Valor</span><span class="price__value">R$ 79,90</span></p>

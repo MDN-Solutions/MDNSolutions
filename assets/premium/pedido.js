@@ -4,6 +4,7 @@
  *  - [data-solucao="id"]    item que pode entrar no pedido (aceita mais de um id, separados por espaço)
  *  - [data-guia]            "Qual é o seu negócio?": marca uma sugestão de partida, que a pessoa ajusta
  *  - [data-bandeja]         a folha do pedido, com o que foi marcado e o botão que leva ao WhatsApp
+ * O HTML já traz os dois, com a altura final: quando este arquivo chega, nada muda de lugar na página.
  * A seleção vale para as duas páginas na mesma aba (sessionStorage) e guarda só os ids das soluções e do tipo de
  * negócio: nenhum dado pessoal. Sem nada marcado, nada é guardado. Sem JavaScript ficam a lista e os links de antes.
  * Quem precisa saber da seleção escuta "mdn:pedido" no document (o formulário do catálogo faz isso).
@@ -19,16 +20,17 @@ export const SOLUCOES = {
   qr: "QR Code", nfc: "Placa NFC",
 };
 
-// Ponto de partida por tipo de negócio. "projeto" é um trabalho real da MDN no mesmo ramo (id do cartão), quando existe.
-export const NEGOCIOS = [
-  { id: "salao", nome: "Salão ou estética", itens: ["landing", "agenda", "whatsapp", "instagram", "nfc"], projeto: "studio-monique-marques" },
-  { id: "loja", nome: "Loja", itens: ["catalogo", "whatsapp", "instagram", "qr", "flow"], projeto: "make-express" },
-  { id: "comida", nome: "Restaurante ou lanchonete", itens: ["catalogo", "qr", "whatsapp", "instagram", "flow"] },
-  { id: "pet", nome: "Pet shop", itens: ["site", "agenda", "whatsapp", "instagram", "flow"], projeto: "tio-pet" },
-  { id: "eventos", nome: "Banda ou eventos", itens: ["site", "links", "formulario", "whatsapp", "instagram"], projeto: "trio-vilela" },
-  { id: "saude", nome: "Clínica ou consultório", itens: ["site", "agenda", "formulario", "cadastro"] },
-  { id: "servicos", nome: "Prestador de serviço", itens: ["landing", "formulario", "whatsapp", "instagram", "flow"] },
-];
+// Ponto de partida por tipo de negócio (os botões [data-negocio] estão no HTML). "projeto" é um trabalho real da MDN no
+// mesmo ramo (id do cartão), quando existe.
+export const NEGOCIOS = {
+  salao: { itens: ["landing", "agenda", "whatsapp", "instagram", "nfc"], projeto: "studio-monique-marques" },
+  loja: { itens: ["catalogo", "whatsapp", "instagram", "qr", "flow"], projeto: "make-express" },
+  comida: { itens: ["catalogo", "qr", "whatsapp", "instagram", "flow"] },
+  pet: { itens: ["site", "agenda", "whatsapp", "instagram", "flow"], projeto: "tio-pet" },
+  eventos: { itens: ["site", "links", "formulario", "whatsapp", "instagram"], projeto: "trio-vilela" },
+  saude: { itens: ["site", "agenda", "formulario", "cadastro"] },
+  servicos: { itens: ["landing", "formulario", "whatsapp", "instagram", "flow"] },
+};
 
 /* ---------- Seleção ---------- */
 const itens = new Set();
@@ -39,7 +41,7 @@ let negocio = "";
     const salvo = JSON.parse(sessionStorage.getItem(CHAVE) || "null");
     if (!salvo) return;
     (salvo.itens || []).forEach((id) => { if (SOLUCOES[id]) itens.add(id); });
-    if (NEGOCIOS.some((n) => n.id === salvo.negocio)) negocio = salvo.negocio;
+    if (NEGOCIOS[salvo.negocio]) negocio = salvo.negocio;
   } catch (e) { /* sem armazenamento: a seleção vale só para esta página */ }
 })();
 
@@ -63,7 +65,7 @@ export function linhas() {
   itens.forEach((id) => { if (!cobertos.has(id)) lista.push({ ids: [id], nome: SOLUCOES[id] }); });
   return lista;
 }
-export const nomeNegocio = () => (NEGOCIOS.find((n) => n.id === negocio) || {}).nome || "";
+export const nomeNegocio = () => { const b = negocio && document.querySelector(`[data-negocio="${negocio}"]`); return b ? b.textContent.trim() : ""; };
 
 export function mensagem() {
   const partes = ["Olá! Vim pelo site da MDN Solutions e quero um orçamento.", ""];
@@ -107,33 +109,27 @@ let ui = {};
 
 function prepararGuia() {
   if (!guia) return;
-  guia.innerHTML = `<p class="guia__pergunta" id="guia-pergunta">Qual é o seu negócio?</p>
-    <div class="guia__opcoes" role="group" aria-labelledby="guia-pergunta">${NEGOCIOS.map((n) => `<button type="button" class="guia__opcao" data-negocio="${n.id}" aria-pressed="false">${n.nome}</button>`).join("")}</div>
-    <p class="guia__dica" role="status"></p>`;
   ui.opcoes = [...guia.querySelectorAll("[data-negocio]")];
   ui.dica = guia.querySelector(".guia__dica");
   guia.addEventListener("click", (e) => {
     const b = e.target.closest("[data-negocio]");
     if (!b) return;
-    const novo = NEGOCIOS.find((n) => n.id === b.dataset.negocio), antes = NEGOCIOS.find((n) => n.id === negocio);
-    if (antes) antes.itens.forEach((id) => itens.delete(id)); // troca a sugestão, sem mexer no que a pessoa marcou à parte
+    const novo = b.dataset.negocio, antes = negocio;
+    if (antes) NEGOCIOS[antes].itens.forEach((id) => itens.delete(id)); // troca a sugestão, sem mexer no que a pessoa marcou à parte
     if (novo === antes) { negocio = ""; atualizar(); return; }
-    negocio = novo.id;
-    novo.itens.forEach((id) => itens.add(id));
+    negocio = novo;
+    NEGOCIOS[novo].itens.forEach((id) => itens.add(id));
     atualizar(b);
   });
-  guia.hidden = false;
 }
 
 function prepararBandeja() {
   if (!bandeja) return;
   const destino = bandeja.dataset.bandeja; // vazio: vai direto ao WhatsApp; "#id": leva ao formulário da página
-  bandeja.innerHTML = `<p class="bandeja__titulo"><span>Seu pedido</span> <b class="bandeja__n" aria-hidden="true"></b></p>
-    <p class="bandeja__vazio">Marque as soluções que fazem sentido. O pedido se monta aqui.</p>
-    <ul class="bandeja__lista" aria-label="Soluções no pedido"></ul>
+  bandeja.insertAdjacentHTML("beforeend", `<ul class="bandeja__lista" aria-label="Soluções no pedido"></ul>
     <div class="bandeja__acoes"><button type="button" class="bandeja__limpar">Limpar</button>
       ${destino ? `<a class="${bandeja.dataset.botao}" href="${destino}">Revisar pedido</a>` : `<a class="${bandeja.dataset.botao}" target="_blank" rel="noopener noreferrer">${ZAP}<span>Pedir orçamento</span><span class="visually-hidden sr-only"> pelo WhatsApp (abre em nova aba)</span></a>`}</div>
-    <p class="visually-hidden sr-only" role="status"></p>`;
+    <p class="visually-hidden sr-only" role="status"></p>`);
   const $ = (s) => bandeja.querySelector(s);
   Object.assign(ui, { n: $(".bandeja__n"), lista: $(".bandeja__lista"), enviar: $(".bandeja__acoes a"), aviso: $("[role='status']"), destino });
   $(".bandeja__limpar").addEventListener("click", () => {
@@ -142,7 +138,6 @@ function prepararBandeja() {
     if (alvos[0]) alvos[0].botao.focus({ preventScroll: true });
   });
   ui.lista.addEventListener("click", (e) => { const b = e.target.closest("[data-tirar]"); if (b) mudar(b.dataset.tirar.split(" "), false); });
-  bandeja.hidden = false;
   // com a folha à vista, os botões flutuantes da página saem do caminho dela (CSS)
   if ("IntersectionObserver" in window) new IntersectionObserver((r) => { ui.vista = r[r.length - 1].isIntersecting; vistaBandeja(); }).observe(bandeja);
 }
@@ -188,7 +183,7 @@ function atualizar(de) {
   const total = linhas().length;
   alvos.forEach((a) => { const on = marcado(a); a.botao.setAttribute("aria-pressed", String(on)); a.el.classList.toggle("is-on", on); });
   if (guia) {
-    const n = NEGOCIOS.find((x) => x.id === negocio);
+    const n = NEGOCIOS[negocio];
     ui.opcoes.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.negocio === negocio)));
     ui.dica.textContent = n ? "Marcamos um ponto de partida. Tire ou inclua o que quiser." : "";
     const cartao = n && n.projeto && document.querySelector(`[data-project]#${n.projeto}, [data-project][data-id="${n.projeto}"]`);
@@ -239,7 +234,5 @@ export function iniciar() {
   prepararItens();
   prepararGuia();
   prepararBandeja();
-  document.querySelectorAll("[data-com-pedido]").forEach((el) => { el.hidden = false; });
-  document.documentElement.setAttribute("data-pedido", "on"); // troca os botões avulsos pela folha do pedido (CSS)
   atualizar();
 }

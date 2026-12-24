@@ -4,6 +4,9 @@
  * rolagem automática e faixa de serviços. Tudo some com "reduzir movimento" (veja o fim do arquivo).
  */
 
+/* Partes que só existem com JavaScript (a classe é posta no <head>, antes da primeira pintura) */
+html:not(.com-funcoes) [data-com-js] { display: none !important; }
+
 /* Rolagem suave (Lenis): a suavização é do script, não do CSS */
 html.lenis, html.lenis body { height: auto; }
 html.lenis.lenis-smooth { scroll-behavior: auto !important; }

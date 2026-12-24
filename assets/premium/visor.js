@@ -140,11 +140,15 @@ function medir() {
 /* ---------- Conteúdo ---------- */
 const semSite = () => { window.clearTimeout(espera); if (ui.site) { ui.site.remove(); ui.site = null; } caixa.removeAttribute("data-pronto"); };
 
+let vezDaCapa = 0;
 function capa(p) {
-  const img = p[modo];
-  ui.capa.srcset = img.srcset;
-  ui.capa.sizes = modo === "computador" ? "min(100vw, 1500px)" : "400px";
-  ui.capa.src = img.src;
+  const img = p[modo], vez = ++vezDaCapa;
+  ui.capa.src = img.currentSrc || img.src; // a que já está na página aparece na hora, até sem internet
+  if (navigator.onLine === false) return;
+  const nitida = new Image(); // a do tamanho do visor entra por cima quando chega
+  nitida.onload = () => { if (vez === vezDaCapa) ui.capa.src = nitida.currentSrc; };
+  nitida.sizes = modo === "computador" ? "min(100vw, 1500px)" : "400px";
+  nitida.srcset = img.srcset;
 }
 
 function carregarSite(p) {

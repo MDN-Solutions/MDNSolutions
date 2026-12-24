@@ -126,7 +126,7 @@
   stroke-width: 1.1;
 }
 
-.process__art--planta .guia { stroke-width: 0.7; stroke-dasharray: 2 4; opacity: 0.55; }
+.process__art--planta .eixo { stroke-width: 0.7; stroke-dasharray: 2 4; opacity: 0.55; }
 .process__art--planta .fino { stroke-width: 0.7; opacity: 0.55; }
 .process__art--planta .cota { stroke: rgb(244 243 248 / 0.75); stroke-width: 0.8; }
 

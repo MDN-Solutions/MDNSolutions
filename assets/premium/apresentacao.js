@@ -133,7 +133,7 @@
           ate = cena.stations > 1 && i ? de : b;
         } else {
           const r = el.getBoundingClientRect(), t = r.top + y;
-          if (r.height <= livre) de = ate = t - topo - (livre - r.height) / 2;
+          if (r.height <= livre * 1.12) de = ate = t - topo - Math.max(0, livre - r.height) / 2; // passa pouco da tela: não vale descer
           else { de = t - topo - 12; ate = t + r.height - vh + pe + 12; }
         }
         lista.push({ nome: el.dataset.parada, de: limitar(Math.round(de), 0, max), ate: limitar(Math.round(ate), 0, max), palavras: contar(el) });

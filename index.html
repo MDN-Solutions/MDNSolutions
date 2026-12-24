@@ -116,6 +116,8 @@
     </script>
 
     <!-- Estilos -->
+    <!-- O que só funciona com JavaScript ([data-com-js]) já nasce visível, com o tamanho final. Sem JS, ou se o arquivo das funções falhar, some (assets/premium/premium.css) -->
+    <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { if (/\/funcoes\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes", "com-pedido"); }, true); })(document.documentElement);</script>
     <link rel="stylesheet" href="/assets/shared/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/components.css" />
@@ -215,20 +217,19 @@
     </script>
 
     <link rel="stylesheet" href="/assets/premium/premium.css" />
+    <link rel="stylesheet" href="/assets/premium/pedido.css" />
     <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
     <script src="js/motion/core.js" defer></script>
     <script src="js/motion/scenes.js" defer></script>
     <script src="js/motion/hero.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/extras.js" defer></script>
-    <script src="/assets/premium/apresentacao.js" defer></script>
-    <script src="/assets/premium/funcoes.js" defer></script>
     <script src="/assets/vendor/gsap.min.js" defer></script>
     <script src="/assets/vendor/SplitText.min.js" defer></script>
     <script src="/assets/vendor/lenis.min.js" defer></script>
     <script src="/assets/premium/premium.js" defer></script>
-    <script src="js/motion/gestures.js" defer></script>
-    <script src="js/motion/process-art.js" defer></script>
+    <script src="/assets/premium/apresentacao.js" defer></script>
+    <script src="/assets/premium/funcoes.js" defer></script>
   </head>
 
   <body>
@@ -487,7 +488,7 @@
                   <li style="--k: 0"><b aria-hidden="true">1</b>Contratação pelo WhatsApp</li>
                   <li style="--k: 1"><b aria-hidden="true">2</b>Foto real da banda</li>
                 </ul>
-                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
               </div>
               <div class="case__body">
                 <p class="case__kicker" data-reveal="up">Site de banda</p>
@@ -501,7 +502,7 @@
                   <div><dt>Seções</dt><dd>Sobre, Cultura, Galeria, Vídeos, Eventos, Contato</dd></div>
                 </dl>
                 <div class="case__actions" data-reveal="up">
-                  <button class="button button--secondary button--sm" type="button" data-visor hidden>
+                  <button class="button button--secondary button--sm" type="button" data-visor data-com-js>
                     <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-devices" /></svg>
                     <span>Explorar aqui</span>
                     <span class="visually-hidden">o site do Trio Vilela</span>
@@ -533,7 +534,7 @@
                   <li style="--k: 0"><b aria-hidden="true">1</b>Agendamento com mensagem pronta</li>
                   <li style="--k: 1"><b aria-hidden="true">2</b>MotoDog, o busca e entrega</li>
                 </ul>
-                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
               </div>
               <div class="case__body">
                 <p class="case__kicker" data-reveal="up">Site de pet shop</p>
@@ -549,7 +550,7 @@
                   <div><dt>Destaque</dt><dd>MotoDog e botão “Como chegar”</dd></div>
                 </dl>
                 <div class="case__actions" data-reveal="up">
-                  <button class="button button--secondary button--sm" type="button" data-visor hidden>
+                  <button class="button button--secondary button--sm" type="button" data-visor data-com-js>
                     <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-devices" /></svg>
                     <span>Explorar aqui</span>
                     <span class="visually-hidden">o site do Tio Pet</span>
@@ -581,7 +582,7 @@
                   <li style="--k: 0"><b aria-hidden="true">1</b>Agendamento sempre à vista</li>
                   <li style="--k: 1"><b aria-hidden="true">2</b>Foto da própria Monique</li>
                 </ul>
-                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
               </div>
               <div class="case__body">
                 <p class="case__kicker" data-reveal="up">Landing page de salão</p>
@@ -596,7 +597,7 @@
                   <div><dt>Estado</dt><dd>No ar, com domínio próprio</dd></div>
                 </dl>
                 <div class="case__actions" data-reveal="up">
-                  <button class="button button--secondary button--sm" type="button" data-visor hidden>
+                  <button class="button button--secondary button--sm" type="button" data-visor data-com-js>
                     <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-devices" /></svg>
                     <span>Explorar aqui</span>
                     <span class="visually-hidden">o site do Studio Monique Marques</span>
@@ -630,10 +631,10 @@
                   <li style="--k: 1"><b aria-hidden="true">2</b>Carrinho com subtotal</li>
                   <li style="--k: 2"><b aria-hidden="true">3</b>Compra por categoria</li>
                 </ul>
-                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+                <button class="case__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
               </div>
               <div class="case__body">
-                <p class="case__kicker" data-reveal="up">Loja online</p>
+                <p class="case__kicker" data-reveal="up">Catálogo digital</p>
                 <h3 class="case__title" data-reveal="up">Make Express</h3>
                 <p class="case__text" data-reveal="up">
                   Loja de maquiagem com busca, categorias, favoritos e carrinho. O pedido chega montado
@@ -645,7 +646,7 @@
                   <div><dt>Destaque</dt><dd>Carrinho que fecha o pedido no WhatsApp</dd></div>
                 </dl>
                 <div class="case__actions" data-reveal="up">
-                  <button class="button button--secondary button--sm" type="button" data-visor hidden>
+                  <button class="button button--secondary button--sm" type="button" data-visor data-com-js>
                     <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-devices" /></svg>
                     <span>Explorar aqui</span>
                     <span class="visually-hidden">o site da Make Express</span>
@@ -830,8 +831,20 @@
             <h2 class="section-title" id="solucoes-title">Escolha por onde começar.</h2>
             <p class="lead">O que a MDN faz, em três frentes. Peça orçamento da que faz sentido agora; as outras podem vir depois.</p>
           </header>
-          <!-- "Qual é o seu negócio?" e a folha do pedido: montados por assets/premium/pedido.js. Sem JS ficam a lista e os botões. -->
-          <div class="guia" data-guia hidden></div>
+          <!-- Escondido até o JavaScript assumir (data-com-js); quem marca as sugestões é assets/premium/pedido.js. -->
+          <div class="guia" data-guia data-com-js>
+            <p class="guia__pergunta" id="guia-pergunta">Qual é o seu negócio?</p>
+            <div class="guia__opcoes" role="group" aria-labelledby="guia-pergunta">
+              <button type="button" class="guia__opcao" data-negocio="salao" aria-pressed="false">Salão ou estética</button>
+              <button type="button" class="guia__opcao" data-negocio="loja" aria-pressed="false">Loja</button>
+              <button type="button" class="guia__opcao" data-negocio="comida" aria-pressed="false">Restaurante ou lanchonete</button>
+              <button type="button" class="guia__opcao" data-negocio="pet" aria-pressed="false">Pet shop</button>
+              <button type="button" class="guia__opcao" data-negocio="eventos" aria-pressed="false">Banda ou eventos</button>
+              <button type="button" class="guia__opcao" data-negocio="saude" aria-pressed="false">Clínica ou consultório</button>
+              <button type="button" class="guia__opcao" data-negocio="servicos" aria-pressed="false">Prestador de serviço</button>
+            </div>
+            <p class="guia__dica" role="status"></p>
+          </div>
           <ul class="solutions__grid" role="list">
             <li class="solution-group" id="solucoes-presenca" data-reveal="up" style="--i: 0">
               <div class="solution-group__top">
@@ -890,7 +903,10 @@
               </a>
             </li>
           </ul>
-          <div class="bandeja" data-bandeja="" data-botao="button button--action button--sm" hidden></div>
+          <div class="bandeja" data-bandeja="" data-botao="button button--action button--sm" data-com-js>
+            <p class="bandeja__titulo"><span>Seu pedido</span> <b class="bandeja__n" aria-hidden="true"></b></p>
+            <p class="bandeja__vazio">Marque as soluções que fazem sentido. O pedido se monta aqui.</p>
+          </div>
           <p class="solutions__more" data-reveal="up">
             <a href="/catalogo/#solucoes">Ver as soluções em detalhe no catálogo</a>
             <a href="/catalogo/#nfc">Simular o toque de uma placa NFC</a>
@@ -947,7 +963,7 @@
                   Definimos a estrutura, os recursos e a identidade visual mais adequados ao projeto.
                 </p>
                 <div class="process__frame"><svg class="process__art process__art--planta" viewBox="0 0 320 196" width="320" height="196" aria-hidden="true" focusable="false">
-                    <path class="guia" d="M26 2V194M168 2V194M296 2V194M2 66H318M2 142H318"/>
+                    <path class="eixo" d="M26 2V194M168 2V194M296 2V194M2 66H318M2 142H318"/>
                     <rect x="10" y="12" width="300" height="172" rx="9"/><path d="M10 34H310"/>
                     <rect x="26" y="45" width="16" height="10" rx="2"/><path d="M206 50H230M238 50H262M270 50H296"/>
                     <rect x="168" y="66" width="128" height="76" rx="6"/><path class="fino" d="M168 66L296 142M296 66L168 142"/>

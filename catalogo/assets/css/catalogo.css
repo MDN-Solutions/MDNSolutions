@@ -243,8 +243,8 @@ a:hover { color: var(--white); }
 .flow__copy { display: grid; gap: var(--s4); justify-items: start; }
 .flow__title { font-size: var(--t-h3); }
 .flow__desc { color: var(--muted); }
-.flow__shots { display: grid; gap: var(--s4); min-width: 0; }
-.flow__shots > [hidden] { display: none; }
+.flow__shots, .flow__figura { display: grid; gap: var(--s4); min-width: 0; }
+.flow__shots [hidden], .flow__shots > [hidden] { display: none; }
 .flow__teste { justify-self: start; }
 .screen { overflow: hidden; border: 1px solid rgb(245 245 247 / 0.14); border-radius: var(--r-md); background: #000; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 50px -20px var(--glow); }
 .screen img { width: 100%; height: auto; }
@@ -273,6 +273,77 @@ a:hover { color: var(--white); }
 .price__value { font-family: var(--font-display); font-size: clamp(2rem, 1.7rem + 1.2vw, 2.75rem); font-weight: 700; letter-spacing: -0.02em; }
 .buy .button { flex: 1 1 240px; max-width: 22rem; }
 .buy__note { flex-basis: 100%; color: var(--muted); font-size: var(--t-caption); }
+
+/* Simulação do toque: quadro, texto e botões (a placa e o celular são de assets/premium/nfc.css) */
+.toque {
+  display: grid;
+  gap: var(--s6);
+  margin-top: var(--s8);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  background: var(--bg);
+}
+
+.toque__texto {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--s4);
+  padding: 0 var(--s5) var(--s6);
+}
+
+.toque__titulo { font-size: var(--t-h3); }
+.toque__desc { max-width: 34rem; color: var(--muted); }
+
+.toque__modelos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.toque__modelos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 600 0.9375rem / 1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.toque__modelos button:hover { border-color: var(--white); }
+.toque__modelos button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #0b0a10; }
+.toque__modelos svg { width: 1.125rem; height: 1.125rem; }
+.toque__modelos svg:not(.icon) { fill: currentColor; }
+
+.toque__acao { min-height: 3rem; }
+.toque__estado { min-height: 3.2em; color: var(--accent); font-size: var(--t-small); font-weight: 600; }
+
+.toque__palco {
+  position: relative;
+  height: 21rem;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 60% at 50% 110%, rgb(123 63 242 / 0.42), transparent 75%),
+    linear-gradient(var(--mdn-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    linear-gradient(90deg, var(--mdn-grid) 1px, transparent 1px) 0 0 / 2.5rem 2.5rem,
+    #0a0910;
+  perspective: 900px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (width >= 48em) {
+  .toque { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; }
+  .toque__texto { padding: var(--s8); }
+  .toque__palco { order: 2; height: 25rem; }
+}
 
 /* Projetos */
 .projects { display: grid; gap: var(--s5); padding: 0; list-style: none; }

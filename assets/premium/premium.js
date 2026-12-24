@@ -57,11 +57,19 @@
     if (!alvo) return;
     event.preventDefault();
     // o destino é o mesmo da âncora nativa (respeita scroll-padding, scroll-margin e as cenas presas)
-    const antes = window.scrollY;
-    if (id) alvo.scrollIntoView({ behavior: "instant", block: "start" });
-    const topo = id ? window.scrollY : 0;
-    window.scrollTo({ top: antes, behavior: "instant" });
-    lenis.scrollTo(topo, { duration: 1.15, force: true });
+    const medir = () => {
+      const antes = window.scrollY;
+      if (id) alvo.scrollIntoView({ behavior: "instant", block: "start" });
+      const topo = id ? window.scrollY : 0;
+      window.scrollTo({ top: antes, behavior: "instant" });
+      return topo;
+    };
+    const topo = medir();
+    lenis.scrollTo(topo, {
+      duration: 1.15, force: true,
+      // se algo mudou de altura no caminho (imagem, aviso), termina no lugar certo
+      onComplete: () => { const agora = medir(); if (Math.abs(agora - topo) > 4 && Math.abs(window.scrollY - topo) < 4) lenis.scrollTo(agora, { duration: 0.45, force: true }); }
+    });
     if (nucleo) nucleo.request();
     if (location.hash !== "#" + id) history.pushState(null, "", id ? "#" + id : location.pathname);
   });
