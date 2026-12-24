@@ -33,16 +33,19 @@ const ICONES = {
   depois: '<path d="m9 18 6-6-6-6"/>',
 };
 
+let folha = null; // o estilo, uma vez só
 function estilo() {
-  if (document.querySelector(`link[href="${CSS}"]`)) return Promise.resolve();
-  return new Promise((ok) => {
+  folha = folha || new Promise((ok, falhou) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = CSS;
-    link.onload = link.onerror = ok;
+    link.onload = ok;
+    link.onerror = () => { link.remove(); folha = null; falhou(new Error("visor.css não carregou")); }; // quem chamou abre o link normal
     document.head.appendChild(link);
   });
+  return folha;
 }
+estilo().catch(() => {}); // já vem junto com o módulo, quando o ponteiro chega perto do botão
 
 function criar() {
   caixa = document.createElement("dialog");
@@ -82,6 +85,7 @@ function criar() {
   ui.modos.forEach((b) => b.addEventListener("click", () => trocarModo(b.dataset.modo)));
   ui.passos.forEach((b) => b.addEventListener("click", () => passar(Number(b.dataset.passo))));
   caixa.addEventListener("cancel", (e) => { e.preventDefault(); fechar(); }); // Esc e o gesto de voltar do Android
+  caixa.addEventListener("close", arrumar); // o navegador pode fechar sozinho, sem passar por fechar()
   caixa.addEventListener("click", (e) => { if (e.target === ui.palco) fechar(); }); // fora da moldura
   caixa.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); passar(e.key === "ArrowRight" ? 1 : -1); }
@@ -235,12 +239,19 @@ async function fechar() {
   const volta = projetos[atual] === origem ? daCaptura(origem) : null;
   await animar(ui.aparelho, [{ transform: "none", opacity: 1 }, { transform: volta || "translateY(3%) scale(0.95)", opacity: volta ? 1 : 0 }], { duration: volta ? 420 : 240, fill: "forwards" });
   caixa.close();
+  arrumar();
+  fechando = false;
+}
+
+// devolve a página como estava
+function arrumar() {
+  if (caixa.open || !document.documentElement.classList.contains("com-visor")) return;
+  semSite();
   caixa.classList.remove("is-saindo");
   document.documentElement.classList.remove("com-visor");
   ui.aparelho.getAnimations().forEach((a) => a.cancel());
   if (window.MDNLenis) window.MDNLenis.start();
   document.dispatchEvent(new CustomEvent("mdn:modal", { detail: { aberto: false } }));
-  fechando = false;
 }
 
 async function trocarModo(novo) {

@@ -376,8 +376,8 @@ a:hover { color: var(--white); }
 .project__all::after { content: ""; position: absolute; inset: 0; }
 
 /* Mock conceitual de cadastro (dados fictícios) */
-.mock { display: grid; gap: 8px; height: 100%; padding: 14px; font-size: 0.875rem; line-height: 1.25; color: var(--text); background: #0E0E15; }
-.mock__row { display: flex; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid rgb(245 245 247 / 0.14); border-radius: 6px; }
+.mock { display: grid; grid-template-rows: auto 1fr 1fr auto; gap: 8px; height: 100%; padding: 14px; font-size: 0.875rem; line-height: 1.25; color: var(--text); background: #0E0E15; }
+.mock__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid rgb(245 245 247 / 0.14); border-radius: 6px; }
 .mock__row span { color: var(--muted); }
 .mock__btn { padding: 7px; border-radius: 6px; background: var(--purple); font-weight: 700; text-align: center; }
 .mock__title { font-weight: 700; }

@@ -86,6 +86,7 @@ export function iniciar() {
   });
   window.addEventListener("pointermove", (event) => {
     if (!drag || event.pointerId !== drag.id) return;
+    if (!(event.buttons & 1)) { drop(event); return; } // soltou fora da janela
     const dx = event.clientX - drag.x;
     if (!drag.on) {
       if (Math.abs(dx) < 8) return;

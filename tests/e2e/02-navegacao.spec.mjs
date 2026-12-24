@@ -281,6 +281,19 @@ for (const [id, rota, alvo, nome] of [["NAV-033", CATALOGO + "#nfc", "nfc", "Cat
   });
 }
 
+caso("NAV-036", { cat, descricao: "Endereço com âncora acerta o lugar mesmo se um título mudar de altura no caminho", pre: "Simula a fonte que chega com a página já rolando até a âncora.", proc: "Abrir /#contato, /#sobre e /catalogo/#nfc direto, no celular e no computador, e aumentar um título acima em 60 px assim que a rolagem começa", esperado: "A seção termina no lugar em que o próprio navegador a poria (até 4 px)" }, async ({ page, r }) => {
+  const res = [];
+  await page.addInitScript(() => window.addEventListener("scroll", () => { document.querySelector("#solucoes h2").style.paddingBottom = "60px"; }, { once: true }));
+  for (const tela of [CELULAR, { width: 1440, height: 900 }]) for (const [rota, alvo] of [[HOME, "contato"], [HOME, "sobre"], [CATALOGO, "nfc"]]) {
+    await page.setViewportSize(tela);
+    await page.goto("about:blank"); await page.goto(`${rota}#${alvo}`, { waitUntil: "load" }); await aguardarRolagem(page);
+    const [topo, certo, mudou] = await page.evaluate((id) => { const el = document.getElementById(id), y = window.scrollY, a = el.getBoundingClientRect().top; el.scrollIntoView({ block: "start", behavior: "instant" }); const b = el.getBoundingClientRect().top; window.scrollTo({ top: y, behavior: "instant" }); return [Math.round(a), Math.round(b), document.querySelector("#solucoes h2").style.paddingBottom]; }, alvo);
+    res.push({ onde: `${tela.width}px ${rota}#${alvo}`, topo, certo, mudou });
+  }
+  r(res.map((x) => `${x.onde}: ${x.topo}px (certo ${x.certo})`).join("; "));
+  for (const x of res) { expect(x.mudou, x.onde).toBe("60px"); expect(Math.abs(x.topo - x.certo), x.onde).toBeLessThanOrEqual(4); }
+});
+
 caso("NAV-035", { cat, descricao: "Celular: ida e volta entre página inicial e catálogo pelos menus", proc: "Em 390×844: inicial → menu → Catálogo → marca MDN → inicial", esperado: "Os dois trajetos funcionam e terminam em /" }, async ({ page, r }) => {
   await abrir(page, HOME, CELULAR);
   await page.locator(".header__menu-button").click();

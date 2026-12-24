@@ -192,7 +192,7 @@ function atualizar(de) {
       b.type = "button";
       b.className = "guia__projeto";
       b.textContent = `Ver um projeto do ramo: ${cartao.querySelector("h3").textContent.replace(/\s+/g, " ").trim()}`;
-      b.addEventListener("click", () => import("/assets/premium/visor.js").then((m) => m.abrir(cartao)));
+      b.addEventListener("click", () => cartao.querySelector("[data-visor]").click()); // o mesmo caminho do botão do cartão
       ui.dica.append(" ", b);
     }
   }

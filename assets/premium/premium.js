@@ -9,10 +9,45 @@
  *  4. Cursor que segue o mouse e botões magnéticos (só mouse). O rótulo vem do HTML: data-cursor="Explorar" no que abre algo.
  *  5. Títulos revelados linha a linha ao entrar na tela.
  * O hero 3D da página inicial fica em js/motion/hero.js.
- * Com "reduzir movimento" nada disso roda e o site fica como antes.
+ * Com "reduzir movimento" nada disso roda e o site fica como antes (só a conferência da chegada por âncora continua).
  */
 (function () {
   "use strict";
+
+  // Chegada por um endereço com âncora (/#contato): se uma fonte ou imagem muda a altura de algo com a página já a caminho,
+  // o navegador para no lugar antigo. No fim do caminho confere e acerta, desde que a pessoa ainda não tenha mexido.
+  (function conferirChegada() {
+    const visita = performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    let alvo = null;
+    try { alvo = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch (e) { /* endereço malformado */ }
+    // os projetos do trilho têm posição própria (js/motion/core.js); recarregar e voltar mantêm a rolagem que a pessoa deixou
+    if (!alvo || alvo.hasAttribute("data-rail-panel") || (visita && visita.type !== "navigate")) return;
+    const gestos = ["wheel", "touchstart", "keydown", "pointerdown"];
+    let espera = 0, quadro = 0;
+    // só com a página parada de verdade (quatro quadros no mesmo lugar): acertar no meio do caminho somaria os dois movimentos
+    const parou = (y, n) => { quadro = window.requestAnimationFrame(() => { if (window.scrollY !== y) adiar(); else if (n) parou(y, n - 1); else conferir(); }); };
+    const adiar = () => {
+      window.clearTimeout(espera);
+      window.cancelAnimationFrame(quadro);
+      espera = window.setTimeout(() => parou(window.scrollY, 4), 220);
+    };
+    const largar = () => {
+      window.clearTimeout(espera);
+      window.cancelAnimationFrame(quadro);
+      window.removeEventListener("scroll", adiar);
+      window.removeEventListener("load", adiar);
+      gestos.forEach((g) => window.removeEventListener(g, largar, true));
+    };
+    function conferir() {
+      largar();
+      const antes = window.scrollY;
+      alvo.scrollIntoView({ behavior: "instant", block: "start" });
+      if (Math.abs(window.scrollY - antes) < 3) window.scrollTo({ top: antes, behavior: "instant" });
+    }
+    gestos.forEach((g) => window.addEventListener(g, largar, { passive: true, capture: true }));
+    window.addEventListener("scroll", adiar, { passive: true });
+    window.addEventListener("load", adiar);
+  })();
 
   const root = document.documentElement;
   const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)");
