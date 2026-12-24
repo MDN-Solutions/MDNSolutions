@@ -96,7 +96,7 @@ const fluxos = [
     await page.locator(".toque").scrollIntoViewIfNeeded(); await page.locator(".placa").waitFor({ timeout: 10000 });
     await page.locator('.toque__modelos [data-modelo="instagram"]').click();
     await page.locator(".toque__estado", { hasText: "Instagram" }).waitFor({ timeout: 15000 });
-    const tela = await page.locator(".tl--instagram").isVisible();
+    const tela = await page.locator(".tl--instagram").waitFor({ timeout: 5000 }).then(() => true, () => false); // a tela abre 0,12 s depois do texto
     return { real: `saldo do caixa ${saldo}; placa: "${await page.locator(".toque__estado").textContent()}"; tela visível ${tela}; erros: ${erros.join(" | ") || "nenhum"}`, ok: tela && !erros.length };
   }]
 ];

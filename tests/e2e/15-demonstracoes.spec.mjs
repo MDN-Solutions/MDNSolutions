@@ -174,8 +174,9 @@ caso("DEMO-014", { cat, descricao: "Painel: avançar pedido até o caixa, cadast
   expect(s1 - s0).toBeCloseTo(valor, 2); expect(s2 - s1).toBeCloseTo(1250.5, 2); expect(erro).toContain("maior que zero"); expect(achados).toEqual(["Zuleide"]); expect(feitos).toBe(3);
 });
 
-caso("DEMO-015", { cat, descricao: "Site de exemplo: formulário valida aqui e não envia nada", proc: "Enviar vazio e depois com nome, contando os pedidos de rede", esperado: "Erro no campo; depois a explicação de para onde iria; nenhum pedido de rede" }, async ({ page, r }) => {
-  await bancada(page); const m = monitorar(page); m.respostas.length = 0; const pedidos = []; page.on("request", (q) => pedidos.push(q.url()));
+caso("DEMO-015", { cat, descricao: "Site de exemplo: formulário valida aqui e não envia nada", proc: "Enviar vazio e depois com nome, com o rodapé na tela, contando os pedidos de rede", esperado: "Erro no campo; depois a explicação de para onde iria; nenhum pedido além das imagens do próprio site, que chegam com a rolagem" }, async ({ page, r }) => {
+  await bancada(page); const pedidos = [], imagem = (q) => q.method() === "GET" && q.resourceType() === "image" && new URL(q.url()).origin === new URL(page.url()).origin;
+  page.on("request", (q) => imagem(q) || pedidos.push(`${q.method()} ${q.url()}`)); await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   const enviar = page.locator(".ex-form [type=submit]");
   await enviar.click(); await expect(page.locator("#ex-erro-nome")).toBeVisible();
   await page.fill("#ex-nome", "Marina"); await enviar.click(); const resposta = await page.locator(".ex-form__resposta").textContent();
