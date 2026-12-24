@@ -221,6 +221,28 @@ caso("PRE-001", { cat, descricao: "Prévia das soluções acompanha a linha em f
   expect(vistos).toEqual(["landing", "site", "catalogo", "dominio"]); expect(celular).toBe(false);
 });
 
+caso("FUN-001", { cat, descricao: "Console limpo usando todas as funções das duas páginas", proc: "Em 1440×900, rolar cada página inteira, montar um pedido, abrir o visor, o caixa e a placa NFC, iniciar e pausar a rolagem automática", esperado: "Nenhum erro, aviso, exceção ou arquivo que falhou" }, async ({ page, r }) => {
+  const ditos = [];
+  page.on("pageerror", (e) => ditos.push(`exceção: ${e.message}`)); page.on("console", (m) => { if (["error", "warning"].includes(m.type())) ditos.push(`${m.type()}: ${m.text()}`); });
+  page.on("response", (res) => { if (res.status() >= 400) ditos.push(`${res.status()} ${res.url()}`); });
+  for (const rota of [HOME, CATALOGO]) {
+    await solucoes(page, rota, DESKTOP);
+    const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < altura; y += 450) { await page.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y); await page.waitForTimeout(90); }
+    await page.locator('[data-negocio="loja"]').click(); await marcar(page, "agenda"); await page.locator(".bandeja__limpar").click();
+    if (rota === CATALOGO) {
+      await page.locator("[data-caixa]").click(); await page.locator('[data-pronto="0"]').click(); await page.locator(".caixa__sair").click();
+      await page.locator('.toque__modelos [data-modelo="whatsapp"]').click(); await expect(page.locator(".toque__estado")).toHaveText(/WhatsApp/, { timeout: 12000 });
+    }
+    const cartao = rota === HOME ? "#tio-pet" : "[data-id='tio-pet']";
+    await irPara(page, cartao); await page.locator(`${cartao} :is(.case__actions, .project__actions) [data-visor]`).click(); await expect(visor(page)).toBeVisible();
+    await page.keyboard.press("Escape"); await expect(visor(page)).toBeHidden();
+    await page.locator("button.autoplay").click(); await page.waitForTimeout(1200); await page.locator("button.autoplay").click();
+  }
+  r(ditos.length ? [...new Set(ditos)].join(" | ") : "nada no console");
+  expect(ditos).toEqual([]);
+});
+
 caso("CTT-001", { cat, descricao: "Cartão de contato e QR Code com os dados oficiais", proc: "Baixar o vCard dos dois rodapés, ler os campos e conferir o QR Code no computador e no celular", esperado: "Telefone, site e Instagram da MDN no cartão; QR Code visível só no computador" }, async ({ page, request, r }) => {
   const res = [];
   for (const rota of [HOME, CATALOGO]) {

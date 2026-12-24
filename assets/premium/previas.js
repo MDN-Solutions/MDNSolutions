@@ -64,9 +64,9 @@ export function iniciar() {
       const cheios = svg.querySelectorAll(".a"), textos = svg.querySelectorAll("text, .w"), riscos = svg.querySelectorAll(":not(.a):not(.w):not(text):not(g)");
       linha = gsap.timeline();
       if (antigos.length) linha.to(antigos, { opacity: 0, duration: 0.18, onComplete: limpar }, 0);
-      linha.from(riscos, { drawSVG: 0, duration: 0.6, stagger: { amount: 0.4 }, ease: "power2.inOut" }, 0.05)
-        .from(cheios, { scale: 0.4, opacity: 0, transformOrigin: "50% 50%", duration: 0.45, stagger: 0.05, ease: "back.out(2)" }, 0.45)
-        .from(textos, { opacity: 0, duration: 0.3, stagger: 0.05 }, 0.6);
+      linha.from(riscos, { drawSVG: 0, duration: 0.6, stagger: { amount: 0.4 }, ease: "power2.inOut" }, 0.05);
+      if (cheios.length) linha.from(cheios, { scale: 0.4, opacity: 0, transformOrigin: "50% 50%", duration: 0.45, stagger: 0.05, ease: "back.out(2)" }, 0.45);
+      if (textos.length) linha.from(textos, { opacity: 0, duration: 0.3, stagger: 0.05 }, 0.6);
       const luz = svg.querySelector(".luz");
       if (luz) linha.fromTo(luz, { y: -50 }, { y: 50, duration: 1.1, repeat: 1, yoyo: true, ease: "sine.inOut" }, 0.6);
     }
