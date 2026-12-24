@@ -1,0 +1,14 @@
+{
+  "name": "mdn-objetos",
+  "private": true,
+  "description": "Gera os objetos-monumento da página Demonstrações. Não faz parte do site publicado.",
+  "type": "module",
+  "scripts": {
+    "build": "node gerar.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.61.1",
+    "three": "^0.187.0"
+  }
+}
