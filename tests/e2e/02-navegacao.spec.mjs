@@ -8,7 +8,9 @@ async function posicaoDoAlvo(page, id) {
   return page.evaluate((alvo) => {
     const el = document.getElementById(alvo);
     if (!el) return null;
-    const box = el.getBoundingClientRect();
+    // Projetos espera embaixo do hero e o trilho dele começa antes: o que a pessoa vê é o palco preso à tela
+    const palco = document.documentElement.dataset.scenes === "pin" && el.hasAttribute("data-lead") ? el.querySelector("[data-pinbox]") : null;
+    const box = (palco || el).getBoundingClientRect();
     return { topo: Math.round(box.top), fim: Math.round(box.bottom), altura: innerHeight, hash: location.hash, y: Math.round(scrollY) };
   }, id);
 }

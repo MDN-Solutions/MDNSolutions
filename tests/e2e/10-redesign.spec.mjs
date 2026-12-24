@@ -93,14 +93,14 @@ caso("RED-006", { cat, descricao: "Faixa 'Projetos recentes' leva a cada case", 
   expect(page.url()).toContain("#tio-pet");
 });
 
-caso("RED-007", { cat, descricao: "Hero não passa por baixo do cabeçalho em telas baixas", proc: "Em 1024×768 e 1280×800, comparar o topo do rótulo do hero com a base do cabeçalho", esperado: "Rótulo abaixo do cabeçalho; faixa escondida em 1024×768 e visível em 1280×800" }, async ({ page, r }) => {
-  const medir = () => page.evaluate(() => ({ cab: Math.round(document.querySelector(".header").getBoundingClientRect().bottom), rotulo: Math.round(document.querySelector(".hero__eyebrow").getBoundingClientRect().top), faixa: getComputedStyle(document.querySelector(".hero__recent")).display !== "none" }));
+caso("RED-007", { cat, descricao: "Hero não passa por baixo do cabeçalho em telas baixas", proc: "Em 1024×768 e 1280×800, comparar o topo do título do hero com a base do cabeçalho", esperado: "Título abaixo do cabeçalho e prévias dos projetos visíveis nas duas telas" }, async ({ page, r }) => {
+  const medir = () => page.evaluate(() => ({ cab: Math.round(document.querySelector(".header").getBoundingClientRect().bottom), rotulo: Math.round(document.querySelector(".hero__title").getBoundingClientRect().top), faixa: getComputedStyle(document.querySelector(".hero__recent")).display !== "none" }));
   await abrir(page, HOME, BAIXA); await page.waitForTimeout(500); const a = await medir();
   await abrir(page, HOME, NOTEBOOK); await page.waitForTimeout(500); const b = await medir();
   r(`1024×768 ${JSON.stringify(a)}; 1280×800 ${JSON.stringify(b)}`);
   expect(a.rotulo).toBeGreaterThanOrEqual(a.cab);
   expect(b.rotulo).toBeGreaterThanOrEqual(b.cab);
-  expect([a.faixa, b.faixa]).toEqual([false, true]);
+  expect([a.faixa, b.faixa]).toEqual([true, true]);
 });
 
 // ---------- Todas as soluções ----------

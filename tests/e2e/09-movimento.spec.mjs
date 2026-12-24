@@ -29,7 +29,7 @@ caso("MOT-003", { cat, descricao: "Com 'reduzir movimento' o site volta ao compo
   const res = [];
   for (const rota of [CATALOGO, HOME]) {
     await abrir(page, rota, DESKTOP); await page.mouse.move(400, 300); await page.waitForTimeout(400);
-    res.push(await page.evaluate(() => ({ lenis: !!window.MDNLenis, cursor: !!document.querySelector(".cursor"), linhas: document.querySelectorAll(".split-line").length, cortina: getComputedStyle(document.querySelector(".curtain")).display, faixa: document.querySelector(".ticker__track") ? getComputedStyle(document.querySelector(".ticker__track")).animationName : "none", hero3d: !!document.querySelector(".hero3d") })));
+    res.push(await page.evaluate(() => ({ lenis: !!window.MDNLenis, cursor: !!document.querySelector(".cursor"), linhas: document.querySelectorAll(".split-line").length, cortina: getComputedStyle(document.querySelector(".curtain")).display, faixa: document.querySelector(".ticker__track") ? getComputedStyle(document.querySelector(".ticker__track")).animationName : "none", hero3d: !!document.querySelector(".hero canvas") })));
   }
   r(res.map((x) => JSON.stringify(x)).join(" | "));
   for (const x of res) expect([x.lenis, x.cursor, x.linhas, x.cortina, x.faixa, x.hero3d]).toEqual([false, false, 0, "none", "none", false]);
@@ -116,43 +116,45 @@ caso("MOT-011", { cat, descricao: "Faixa de serviços do catálogo anda, é deco
   expect([f.aria, f.rodando]).toEqual(["true", true]); expect(f.fora).toEqual([]);
 });
 
-caso("MOT-012", { cat, descricao: "Hero 3D com o monograma MDN carrega no computador e substitui a ilustração", pre: "Chromium com WebGL por software (SwiftShader), 1440×900, mouse.", proc: "Abrir a página inicial, mover o mouse e esperar o 3D", esperado: "Canvas WebGL no hero, classe hero--3d e ilustração SVG escondida" }, async ({ r }) => {
+// O WebGL do teste é por software (SwiftShader). O site recusa esse caso de propósito; o sinalizador libera.
+const liberar3d = (page) => page.addInitScript(() => { window.MDN_WEBGL_POR_SOFTWARE = true; });
+
+caso("MOT-012", { cat, descricao: "Hero 3D com o monograma MDN carrega no computador e substitui a imagem parada", pre: "Chromium com WebGL por software (SwiftShader) liberado, 1440×900, mouse.", proc: "Abrir a página inicial e esperar o 3D", esperado: "Canvas WebGL no hero, classe hero--3d e imagem de reserva escondida" }, async ({ r }) => {
   const b = await comWebGL();
   try {
-    const page = await b.newPage({ viewport: DESKTOP });
-    await page.goto(BASE + HOME, { waitUntil: "load" }); await page.mouse.move(900, 300);
-    await page.waitForSelector(".hero--3d", { timeout: 15000 });
-    // a ilustração some numa transição de 0,6 s; no runner do CI, com WebGL por software, ela ainda estava
-    // no meio do caminho (0,17) depois de 1,2 s fixos: espera o fim da transição em vez de um tempo fixo
-    await page.waitForFunction(() => getComputedStyle(document.querySelector(".hero-visual")).opacity === "0", null, { timeout: 8000 }).catch(() => {});
-    const res = await page.evaluate(() => ({ canvas: !!document.querySelector(".hero3d canvas"), svg: getComputedStyle(document.querySelector(".hero-visual")).opacity, contexto: !!document.querySelector(".hero3d canvas").getContext("webgl2") || true }));
-    r(`canvas ${res.canvas}, opacidade da ilustração SVG ${res.svg}`);
-    expect(res.canvas).toBe(true); expect(Number(res.svg)).toBe(0);
+    const page = await b.newPage({ viewport: DESKTOP }); await liberar3d(page);
+    await page.goto(BASE + HOME, { waitUntil: "load" });
+    await page.waitForSelector(".hero--3d", { timeout: 20000 });
+    // a imagem some numa transição: espera o fim dela em vez de um tempo fixo
+    await page.waitForFunction(() => getComputedStyle(document.querySelector(".hero__poster")).opacity === "0", null, { timeout: 8000 }).catch(() => {});
+    const res = await page.evaluate(() => ({ canvas: document.querySelectorAll(".hero__scene canvas").length, imagem: getComputedStyle(document.querySelector(".hero__poster")).opacity }));
+    r(`canvas ${res.canvas}, opacidade da imagem de reserva ${res.imagem}`);
+    expect(res.canvas).toBe(1); expect(Number(res.imagem)).toBe(0);
   } finally { await b.close(); }
 });
 
-caso("MOT-013", { cat, descricao: "Hero 3D só é baixado depois do carregamento da página", pre: "Chromium com WebGL por software, 1440×900.", proc: "Comparar o instante do evento load com o início da requisição de hero3d.min.js", esperado: "Requisição começa depois do load (não atrasa a primeira tela)" }, async ({ r }) => {
+caso("MOT-013", { cat, descricao: "Hero 3D só é baixado depois do carregamento da página", pre: "Chromium com WebGL por software liberado, 1440×900.", proc: "Comparar o instante do evento load com o início da requisição de hero3d.min.js", esperado: "Requisição começa depois do load (não atrasa a primeira tela)" }, async ({ r }) => {
   const b = await comWebGL();
   try {
-    const page = await b.newPage({ viewport: DESKTOP });
-    await page.goto(BASE + HOME, { waitUntil: "load" }); await page.mouse.move(900, 300);
-    await page.waitForSelector(".hero--3d", { timeout: 15000 });
+    const page = await b.newPage({ viewport: DESKTOP }); await liberar3d(page);
+    await page.goto(BASE + HOME, { waitUntil: "load" });
+    await page.waitForSelector(".hero--3d", { timeout: 20000 });
     const t = await page.evaluate(() => ({ load: performance.getEntriesByType("navigation")[0].loadEventEnd, req: performance.getEntriesByType("resource").find((e) => e.name.includes("hero3d"))?.startTime, kb: Math.round((performance.getEntriesByType("resource").find((e) => e.name.includes("hero3d"))?.encodedBodySize || 0) / 1024) }));
     r(`load em ${Math.round(t.load)} ms; hero3d pedido em ${Math.round(t.req)} ms (${t.kb} KB)`);
     expect(t.req).toBeGreaterThan(t.load);
   } finally { await b.close(); }
 });
 
-for (const [id, nome, preparar] of [["MOT-014", "no celular", (page) => page.setViewportSize({ width: 390, height: 844 })], ["MOT-015", "com 'reduzir movimento'", async (page) => { await page.setViewportSize(DESKTOP); await page.emulateMedia({ reducedMotion: "reduce" }); }]]) {
-  caso(id, { cat, descricao: `Hero 3D não é baixado ${nome}`, pre: "Chromium com WebGL por software.", proc: `Abrir a página inicial ${nome}, mover o mouse e esperar 4 s`, esperado: "Nenhuma requisição de hero3d.min.js e ilustração SVG visível" }, async ({ r }) => {
+for (const [id, nome, preparar] of [["MOT-014", "sem aceleração de vídeo", async (page) => page.setViewportSize(DESKTOP)], ["MOT-015", "com 'reduzir movimento'", async (page) => { await liberar3d(page); await page.setViewportSize(DESKTOP); await page.emulateMedia({ reducedMotion: "reduce" }); }]]) {
+  caso(id, { cat, descricao: `Hero 3D não é baixado ${nome}`, pre: "Chromium com WebGL por software.", proc: `Abrir a página inicial ${nome} e esperar 4 s`, esperado: "Nenhuma requisição de hero3d.min.js e imagem de reserva visível" }, async ({ r }) => {
     const b = await comWebGL();
     try {
       const page = await b.newPage(); await preparar(page);
       const pedidos = []; page.on("request", (q) => q.url().includes("hero3d") && pedidos.push(q.url()));
-      await page.goto(BASE + HOME, { waitUntil: "load" }); await page.mouse.move(300, 300); await page.waitForTimeout(4000);
-      const svg = await page.evaluate(() => getComputedStyle(document.querySelector(".hero-visual")).opacity);
-      r(`requisições do 3D: ${pedidos.length}; opacidade da ilustração ${svg}`);
-      expect(pedidos).toEqual([]); expect(Number(svg)).toBeGreaterThan(0);
+      await page.goto(BASE + HOME, { waitUntil: "load" }); await page.waitForTimeout(4000);
+      const imagem = await page.evaluate(() => ({ o: getComputedStyle(document.querySelector(".hero__poster")).opacity, w: document.querySelector(".hero__poster img").naturalWidth }));
+      r(`requisições do 3D: ${pedidos.length}; imagem de reserva com opacidade ${imagem.o} e ${imagem.w} px`);
+      expect(pedidos).toEqual([]); expect(Number(imagem.o)).toBe(1); expect(imagem.w).toBeGreaterThan(0);
     } finally { await b.close(); }
   });
 }
