@@ -228,16 +228,17 @@
           </div>
           <div class="bancada__lado" data-com-js>
             <p class="convite" data-convite>Primeira vez aqui? <button class="convite__botao" type="button" data-guia>Veja em 4 passos</button></p>
-            <!-- quem chega por um link compartilhado (#ideia=…); o texto é de receber(), em bancada.js -->
-            <section class="chegada" data-chegada aria-labelledby="chegada-titulo" hidden>
+            <!-- quem chega por um link compartilhado (#ideia=…); o texto vem de bancada.js. data-titulo e data-texto: para quem já tinha
+                 uma ideia, recebeu outra e voltou à página sem o link -->
+            <section class="chegada" data-chegada data-titulo="A sua ideia está guardada" data-texto="Na tela está a que você recebeu. Continue nela ou volte à sua." aria-labelledby="chegada-titulo" hidden>
               <h2 class="chegada__titulo" id="chegada-titulo">Você recebeu uma ideia</h2>
               <p class="chegada__texto" data-chegada-texto>Abrindo as escolhas que vieram no link.</p>
               <div class="chegada__acoes">
                 <a class="button button--action button--sm" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento." data-orcamento="" data-origem="demonstracao">Levar para o orçamento</a>
-                <button class="button button--secondary button--sm" type="button" data-minha>Começar a minha</button>
+                <button class="button button--secondary button--sm" type="button" data-minha>Montar a minha</button>
               </div>
             </section>
-            <script>if(/^#ideia=/.test(location.hash)){document.querySelector("[data-convite]").hidden=true;document.querySelector("[data-chegada]").hidden=false}</script>
+            <script>(function(){var c=document.querySelector("[data-chegada]"),g=null;try{g=sessionStorage.getItem("mdn-demo-minha")}catch(x){}if(!/^#ideia=/.test(location.hash)){if(!g)return;c.querySelector("h2").textContent=c.dataset.titulo;c.querySelector("p").textContent=c.dataset.texto;c.querySelector("button").textContent="Voltar à minha"}document.querySelector("[data-convite]").hidden=true;c.hidden=false})()</script>
           </div>
         </div>
 

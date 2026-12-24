@@ -144,11 +144,16 @@ caso("IDE-014", { cat: link, descricao: "Voltar ao começo limpa tudo, inclusive
   expect(volta).toEqual(antes); await expect.poll(async () => (await sessao(page))["mdn-demo-logo"] || "").toContain("data:image/");
 });
 
-caso("IDE-015", { cat: link, descricao: "Prévia e comparação são cópias paradas: sem foco, sem ids repetidos e fora do leitor de tela", proc: "Abrir Compartilhar com a comparação já montada; procurar ids repetidos e foco dentro das cópias com 40 Tabs", esperado: "Nenhum id repetido; o Tab nunca entra numa cópia" }, async ({ page, r }) => {
-  await bancada(page, DESKTOP, "", { exemplo: "agenda", nome: "Nita" }); await page.locator("[data-cotejo-quadro]").scrollIntoViewIfNeeded(); await page.waitForSelector("[data-cotejo-teste] .ex"); await partilhar(page); await page.waitForSelector(".partilha__tela .ex");
-  const ids = await page.evaluate(() => { const l = [...document.querySelectorAll("[id]")].map((e) => e.id); return l.filter((x, i) => l.indexOf(x) !== i); }); let dentro = 0;
-  for (let i = 0; i < 40; i += 1) { await page.keyboard.press("Tab"); dentro += await page.evaluate(() => (document.activeElement.closest(".espelho") ? 1 : 0)); }
-  const escondidas = await page.$$eval(".espelho", (l) => l.map((e) => !!e.closest("[inert]") && !!e.closest("[aria-hidden=true]"))); r(`ids repetidos: ${ids}; foco em cópia: ${dentro}; cópias: ${escondidas.length}`); expect(ids).toEqual([]); expect(dentro).toBe(0); expect(escondidas).toEqual([true, true]);
+caso("IDE-015", { cat: link, descricao: "Prévia e comparação são cópias paradas: sem foco, sem ids repetidos e fora do leitor de tela", proc: "Com a comparação já montada, abrir Compartilhar na agenda com um horário escolhido e depois no site, que têm formulário; procurar ids repetidos; passar 40 Tabs", esperado: "Nenhum id repetido; o Tab nunca entra numa cópia" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "", { exemplo: "agenda", nome: "Nita" }); await page.locator("[data-cotejo-quadro]").scrollIntoViewIfNeeded(); await page.waitForSelector("[data-cotejo-teste] .ex"); await page.locator(".ex-hora input:not(:disabled)").first().evaluate((e) => e.click());
+  const repetidos = [], comId = []; let dentro = 0, escondidas = [];
+  for (const aba of ["agenda", "site"]) {
+    await page.locator(`#aba-${aba}`).click(); await page.waitForSelector(`[data-rolo] > .ex-${aba}`); await partilhar(page); await page.waitForSelector(`.partilha__tela .ex-${aba}`); comId.push(await page.locator("[data-rolo] [id]").count());
+    repetidos.push(...await page.evaluate(() => { const l = [...document.querySelectorAll("[id]")].map((e) => e.id); return l.filter((x, i) => l.indexOf(x) !== i); }));
+    if (aba === "agenda") for (let i = 0; i < 40; i += 1) { await page.keyboard.press("Tab"); dentro += await page.evaluate(() => (document.activeElement.closest(".espelho") ? 1 : 0)); }
+    escondidas = await page.$$eval(".espelho", (l) => l.map((e) => !!e.closest("[inert]") && !!e.closest("[aria-hidden=true]"))); await page.keyboard.press("Escape"); expect(escondidas).toEqual([true, true]);
+  }
+  r(`ids no exemplo: ${comId}; repetidos: ${repetidos}; foco em cópia: ${dentro}; cópias: ${escondidas.length}`); expect(Math.min(...comId)).toBeGreaterThan(0); expect(repetidos).toEqual([]); expect(dentro).toBe(0);
 });
 
 // impressões digitais de códigos gerados pelo pacote "qrcode" (Python), nível L, máscara 2, e lidos pelo zxing-cpp
@@ -164,6 +169,89 @@ caso("IDE-017", { cat: link, descricao: "Sem armazenamento no navegador, abrir e
   const erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.addInitScript(() => { Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("bloqueado", "SecurityError"); } }); });
   await bancada(page, DESKTOP, "#ideia=1&r=pet&l=cartaz"); const a = await naTela(page); await marcar(page, "input[name=cor][value=rosa]"); const nota = await page.locator("[data-guardado]").textContent(), url = await partilhar(page); await page.keyboard.press("Escape"); await page.locator(".saida [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]");
   r(`${JSON.stringify(a)}; ${nota}; ${url.split("#")[1]}; erros: ${erros.join(" | ") || "nenhum"}`); expect(a).toMatchObject({ ramo: "pet", layout: "cartaz" }); expect(nota).toBe("Vale até recarregar"); expect(url).toContain("c=rosa"); expect(erros).toEqual([]);
+});
+
+// a pessoa tem uma ideia na aba e abre a de outra: nada do que ela montou pode se perder nem se misturar
+const daAna = "#ideia=1&r=loja&l=vitrine&n=Loja%20da%20Ana&s=agenda", colar = (page, hash) => page.evaluate((h) => { location.hash = h; }, hash);
+caso("IDE-018", { cat: link, descricao: "Com uma ideia recebida na tela, voltar ao começo limpa também a que esperava, e 'Desfazer' devolve as duas", proc: "Em 1440 e 390 px: montar uma ideia com logo e nome e, com o cursor ainda no nome, abrir o link de outra pessoa; voltar ao começo; olhar o que ficou na aba; desfazer; tocar em 'Voltar à minha'", esperado: "Limpa: nada guardado e nenhuma faixa. Desfeita: a recebida, com o que veio marcado, e 'Voltar à minha' traz nome, cantos e logo" }, async ({ page, r }) => {
+  const vistos = [];
+  for (const vp of [DESKTOP, CELULAR]) {
+    await bancada(page, vp); await page.evaluate(() => sessionStorage.clear()); await page.reload(); await pronta(page); await porLogo(page, "l.png", comMargem([20, 90, 200])); await marcar(page, "input[name=cantos][value=redondos]"); await page.click("#nome-negocio"); await page.keyboard.type("Meu Salão"); await page.waitForTimeout(600); const minha = await naTela(page), { prop } = await verLogo(page);
+    await colar(page, daAna); await expect(page.locator("[data-rolo] .ex-marca")).toHaveText("Loja da Ana"); const campo = await page.inputValue("#nome-negocio"), dela = await naTela(page); await expect.poll(() => faixa(page)).toContain("Voltar à minha"); const recebida = await faixa(page);
+    await page.click("[data-restaurar]"); await expect(page.locator("[data-aviso]")).toContainText("Tudo de volta ao começo."); const guardado = await sessao(page), limpa = [Object.keys(guardado), JSON.stringify(guardado).includes("Salão"), await faixa(page)];
+    await page.getByRole("button", { name: "Desfazer" }).click(); await expect(page.locator("[data-rolo] .ex-marca")).toHaveText("Loja da Ana"); const desfeita = await naTela(page), faixaDeVolta = await faixa(page);
+    vistos.push(`${vp.width}px: campo ${campo}; ${recebida}; limpa: ${JSON.stringify(limpa)}; desfeita: ${faixaDeVolta}`); expect(campo).toBe("Loja da Ana"); expect(recebida).toContain("Você recebeu uma ideia"); expect(limpa).toEqual([["mdn-demo"], false, ""]); expect(desfeita).toEqual(dela); expect(faixaDeVolta).toContain("Continuar o pedido"); expect(faixaDeVolta).toContain("Voltar à minha");
+    await page.click("[data-minha]"); await expect(page.locator("#nome-negocio")).toHaveValue("Meu Salão"); expect(await naTela(page)).toEqual(minha); expect(await verLogo(page)).toMatchObject({ marca: "logo", prop }); expect(await faixa(page)).toBe("");
+  }
+  r(vistos.join(" | "));
+});
+
+caso("IDE-019", { cat: link, descricao: "Dois links seguidos não tomam o lugar da ideia da pessoa, nem o logo posto numa recebida", proc: "Montar uma ideia com logo; abrir dois links, um depois do outro: colando na mesma página, trocando de página, e voltando pelo menu, com outra aba do exemplo aberta, antes do segundo; pôr outro logo no segundo; tocar em 'Voltar à minha'", esperado: "Nas três vezes volta a ideia da pessoa, com o logo dela" }, async ({ page, r }) => {
+  const vistos = [];
+  for (const jeito of ["colando", "trocando de página", "voltando pelo menu"]) {
+    await bancada(page); await page.evaluate(() => sessionStorage.clear()); await page.reload(); await pronta(page); await porLogo(page, "l.png", comMargem([20, 90, 200])); await page.fill("#nome-negocio", "Meu Salão"); await page.waitForTimeout(600); const minha = await naTela(page), { prop } = await verLogo(page);
+    for (const h of [daAna, "#ideia=1&r=pet&f=escuro&n=Patas"]) {
+      if (jeito === "voltando pelo menu" && h !== daAna) { await page.goto("/duvidas/"); await page.goto(DEMO); await pronta(page); await page.locator("#aba-catalogo").click(); await page.waitForSelector("[data-rolo] > .ex-loja"); await page.locator("#aba-site").click(); await page.waitForSelector("[data-rolo] > .ex-site"); }
+      if (jeito !== "trocando de página") await colar(page, h); else { await page.goto("/duvidas/"); await page.goto(DEMO + h); await pronta(page); }
+      await expect(page.locator("[data-rolo] .ex-marca")).toHaveText(h === daAna ? "Loja da Ana" : "Patas");
+    }
+    await porLogo(page, "outro.png", png(90, 90, () => [200, 30, 30, 255])); const outro = (await verLogo(page)).prop; await page.click("[data-minha]"); await expect(page.locator("#nome-negocio")).not.toHaveValue("Patas"); const volta = await naTela(page), logo = await verLogo(page);
+    vistos.push(`${jeito}: ${volta.nome}, logo ${logo.prop} (o outro era ${outro})`); expect(volta).toEqual(minha); expect(logo.prop).toBe(prop); expect(outro).not.toBe(prop);
+  }
+  r(vistos.join("; "));
+});
+
+caso("IDE-020", { cat: link, descricao: "'Montar a minha' começa do zero, e dá para voltar atrás sem perder o que veio marcado", proc: "Sem nada montado, abrir um link com uma solução marcada; tocar em 'Montar a minha'; desfazer; levar para o orçamento", esperado: "Página do começo e sem faixa; depois a ideia recebida de volta, e o orçamento com a solução que veio no link" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, daAna); await expect.poll(() => faixa(page)).toContain("Montar a minha"); const dela = await naTela(page);
+  await page.click("[data-minha]"); await expect(page.locator("#nome-negocio")).toHaveValue(""); const zero = [await naTela(page), await faixa(page), await page.locator(".saida [data-orcamento]").textContent()];
+  await page.getByRole("button", { name: "Desfazer" }).click(); await expect(page.locator("#nome-negocio")).toHaveValue("Loja da Ana"); const volta = await naTela(page), convite = await page.locator(".saida [data-orcamento]").textContent();
+  await page.locator(".saida [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]"); const itens = await page.evaluate(() => JSON.parse(sessionStorage.getItem("mdn-pedido") || "{}").itens);
+  r(`${JSON.stringify(zero)}; ${convite}; no orçamento: ${itens}`); expect(zero[0]).toMatchObject({ ramo: "salao", nome: "", layout: "letreiro" }); expect(zero.slice(1)).toEqual(["", "Levar para o orçamento"]); expect(volta).toEqual(dela); expect(convite).toBe("Continuar o pedido"); expect(itens).toEqual(["agenda"]);
+});
+
+caso("IDE-021", { cat: link, descricao: "Sair e voltar pelo menu, ou mudar algo e recarregar, não esconde o caminho de volta para a própria ideia", proc: "Montar uma ideia; abrir o link de outra pessoa; ir a Dúvidas e voltar por /demonstracoes/ sem o link; mudar o fundo e recarregar; tocar em 'Voltar à minha'; recarregar. Em 1440 e 390 px, medindo se a página pula", esperado: "A faixa diz que a ideia está guardada até a pessoa escolher; some depois de voltar; a página não pula" }, async ({ page, r }) => {
+  const vistos = []; await page.addInitScript(() => { window.__pulos = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__pulos += e.value; })).observe({ type: "layout-shift", buffered: true }); });
+  for (const vp of [DESKTOP, CELULAR]) {
+    await bancada(page, vp); await page.evaluate(() => sessionStorage.clear()); await page.reload(); await pronta(page); await page.fill("#nome-negocio", "Meu Salão"); await marcar(page, "input[name=layout][value=cartaz]"); await page.waitForTimeout(600); const minha = await naTela(page);
+    await page.goto("/duvidas/"); await page.goto(DEMO + daAna); await pronta(page); await page.goto("/duvidas/"); await page.goto(DEMO); await pronta(page); await page.waitForTimeout(500); const voltou = await faixa(page), pulo = await page.evaluate(() => window.__pulos); await expect(page.locator("#nome-negocio")).toHaveValue("Loja da Ana");
+    await marcar(page, "input[name=tema][value=escuro]"); await page.waitForTimeout(200); await page.reload(); await pronta(page); const recarregou = await faixa(page), convite = await page.locator("[data-convite]").isVisible();
+    await page.click("[data-minha]"); await expect(page.locator("#nome-negocio")).toHaveValue("Meu Salão"); const volta = await naTela(page); await page.reload(); await pronta(page); const fim = await faixa(page);
+    vistos.push(`${vp.width}px: ${voltou}; pulo ${pulo.toFixed(3)}`); for (const f of [voltou, recarregou]) { expect(f).toContain("A sua ideia está guardada"); expect(f).toContain("Voltar à minha"); expect(f).not.toContain("Você recebeu"); } expect(convite).toBe(false); expect(volta).toEqual(minha); expect(fim).toBe(""); expect(pulo).toBeLessThan(0.05);
+  }
+  r(vistos.join(" | "));
+});
+
+caso("IDE-022", { cat: link, descricao: "Um link quebrado não mexe no que a pessoa já montou", proc: "Montar uma ideia; abrir um link de outra versão na mesma aba; tocar no botão da faixa. Repetir com uma ideia recebida na tela e a da pessoa guardada", esperado: "O aviso diz que nada mudou; o botão só fecha o aviso; com a ideia da pessoa guardada, volta a faixa que leva até ela" }, async ({ page, r }) => {
+  await bancada(page); await page.fill("#nome-negocio", "Meu Salão"); await page.waitForTimeout(600); const minha = await naTela(page);
+  await colar(page, "#ideia=9&r=pet"); await expect.poll(() => faixa(page)).toContain("Este link não abriu a ideia"); const aviso = await faixa(page); await page.click("[data-minha]"); await page.waitForTimeout(300); const depois = [await naTela(page), await faixa(page), await page.evaluate(() => [document.activeElement.id, location.hash])];
+  await colar(page, daAna); await expect(page.locator("[data-rolo] .ex-marca")).toHaveText("Loja da Ana"); const dela = await naTela(page); await colar(page, "#ideia=9&r=pet"); await expect.poll(() => faixa(page)).toContain("Este link não abriu a ideia"); await page.click("[data-minha]"); await page.waitForTimeout(300); const comGuardada = [await naTela(page), await faixa(page)];
+  r(`${aviso} → ${JSON.stringify(depois.slice(1))}; com uma guardada: ${comGuardada[1]}`); expect(aviso).toContain("continua"); expect(aviso).not.toContain("monte a sua"); expect(depois).toEqual([minha, "", ["nome-negocio", ""]]); expect(comGuardada[0]).toEqual(dela); expect(comGuardada[1]).toContain("A sua ideia está guardada"); expect(comGuardada[1]).toContain("Voltar à minha");
+});
+
+caso("IDE-023", { cat: link, descricao: "Com internet lenta, a conferência atrasada de um link não escreve por cima do que a faixa já diz", pre: "O arquivo que confere as soluções (pedido.js) leva 1,5 s.", proc: "Abrir um link com solução marcada e, antes de a conferência chegar, mudar o fundo; repetir abrindo outro link, quebrado; repetir tocando em 'Montar a minha'", esperado: "Depois da resposta: 'Esta versão agora é sua', o aviso do link quebrado e a faixa fechada; o convite do orçamento conta a solução nos dois primeiros" }, async ({ browser, r }) => {
+  const vistos = [], base = test.info().project.use.baseURL;
+  for (const agir of [(p) => marcar(p, "input[name=tema][value=escuro]"), (p) => colar(p, "#ideia=9&r=pet"), (p) => p.click("[data-minha]")]) {
+    const ctx = await browser.newContext({ viewport: DESKTOP, locale: "pt-BR" }), p = await ctx.newPage(); let pedidos = 0; await p.route("**/assets/premium/pedido.js", async (rota) => { pedidos += 1; await new Promise((ok) => setTimeout(ok, 1500)); await rota.continue(); });
+    await p.goto(base + DEMO + daAna); await pronta(p); const primeira = await faixa(p); await agir(p); await p.waitForTimeout(2400); vistos.push([primeira, await faixa(p), await p.locator(".saida [data-orcamento]").textContent(), pedidos]); await ctx.close();
+  }
+  r(vistos.map((v) => v.join(" → ")).join(" | ")); expect(vistos.every((v) => v[0].includes("Você recebeu uma ideia") && v[0].includes("Site de loja") && v[3] > 0)).toBe(true);
+  expect(vistos[0][1]).toMatch(/Esta versão agora é sua.*O link que você recebeu continua como era/); expect(vistos[1][1]).toMatch(/Este link não abriu a ideia.*O que já estava aqui continua igual/); expect(vistos[2][1]).toBe(""); expect(vistos.map((v) => v[2])).toEqual(["Continuar o pedido", "Continuar o pedido", "Levar para o orçamento"]);
+});
+
+caso("IDE-024", { cat: link, descricao: "O endereço e a tela nunca mostram ideias diferentes, nem com voltar e avançar do navegador", proc: "Abrir dois links seguidos; voltar e avançar; sair da página e voltar; ir a uma seção, mudar a cor e voltar; recarregar", esperado: "Voltar e avançar trocam a ideia junto com o endereço; depois de uma mudança, ela fica e o endereço perde o link antigo; um horário marcado não se perde ao ir a uma seção e voltar" }, async ({ page, r }) => {
+  const ver = () => page.evaluate(() => [document.querySelector("#nome-negocio").value, document.querySelector("[data-rolo] .ex-marca").textContent, decodeURIComponent((location.hash.match(/n=([^&]+)/) || [])[1] || location.hash)]), vistos = [], olhar = async (q) => { await page.waitForTimeout(450); vistos.push([q, ...await ver()]); };
+  await bancada(page, DESKTOP, daAna); await colar(page, "#ideia=1&r=pet&f=escuro&n=Patas"); await olhar("segundo"); await page.goBack(); await olhar("voltar"); await page.goForward(); await olhar("avançar");
+  await page.goto("/duvidas/"); await page.goBack(); await pronta(page); await olhar("de Dúvidas"); await page.goBack(); await olhar("voltar de novo"); await page.goForward(); await olhar("avançar de novo");
+  await page.locator("#aba-agenda").click(); await page.waitForSelector("[data-rolo] > .ex-agenda"); await page.locator(".ex-hora input:not(:disabled)").first().evaluate((e) => e.click()); await colar(page, "#comparar"); await page.goBack(); await page.waitForTimeout(450); const marcados = await page.locator(".ex-hora input:checked").count();
+  await colar(page, "#comparar"); await marcar(page, "input[name=cor][value=azul]"); await page.goBack(); await page.waitForTimeout(450); const mudada = [await naTela(page), await page.evaluate(() => location.hash)], novo = await partilhar(page); await page.keyboard.press("Escape"); await page.reload(); await pronta(page); const depois = await naTela(page);
+  r(`${vistos.map((v) => v.join(": ")).join(" | ")}; horário: ${marcados}; mudada: ${mudada[0].cor}, endereço "${mudada[1]}"`);
+  expect(vistos.map((v) => v.slice(1))).toEqual(["Patas", "Loja da Ana", "Patas", "Patas", "Loja da Ana", "Patas"].map((n) => [n, n, n])); expect(marcados).toBe(1); expect(mudada).toMatchObject([{ ramo: "pet", nome: "Patas", cor: CORES.azul.cor }, ""]); expect(novo).toContain("c=azul"); expect(depois).toMatchObject({ ramo: "pet", nome: "Patas", cor: CORES.azul.cor });
+});
+
+caso("IDE-025", { cat: link, descricao: "Soluções e respostas que não existem não entram na conta nem no pedido", proc: "Abrir um link com um id certo e outros inventados em soluções, objetivos, atendimento e prazo; ler a faixa; continuar até a mensagem", esperado: "A faixa conta 1; o orçamento guarda só o que existe; a mensagem não traz nada inventado" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "#ideia=1&r=pet&n=Patas&s=agenda,inventada,gratis&q=horarios,ricos&h=redes,fax&p=ontem"); await expect.poll(() => faixa(page)).toContain("1 solução já marcada"); const aviso = await faixa(page);
+  await page.locator(".chegada [data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]"); const g = await sessao(page), guardado = [JSON.parse(g["mdn-pedido"]).itens, JSON.parse(g["mdn-orcamento"])]; await page.locator(".orc__passos button").last().click(); const texto = await page.inputValue(".orc__papel");
+  r(`${aviso} | ${JSON.stringify(guardado)} | ${texto.replace(/\n+/g, " / ")}`); expect(guardado).toEqual([["agenda"], { hoje: ["redes"], quero: ["horarios"], prazo: "" }]); expect(texto).toContain("Quero: organizar horários"); expect(texto).not.toMatch(/undefined|inventada|gratis|ricos|fax|ontem/i);
 });
 
 /* ==================== Personalização e contraste ==================== */
@@ -371,6 +459,13 @@ caso("EST-001", { cat: est, descricao: "Se uma parte não baixar, a página avis
   r(v.map((x) => x.replace(/\n/g, " ")).join(" | ")); expect(v).toHaveLength(3);
 });
 
+caso("EST-003", { cat: est, descricao: "Tocar na aba que já está aberta não apaga o que foi marcado nela", proc: "Na agenda, marcar um horário e escrever o nome; rolar; tocar de novo em Agenda; abrir o link /demonstracoes/#agenda na mesma página", esperado: "Horário e nome continuam; a tela volta ao alto" }, async ({ page, r }) => {
+  await bancada(page, DESKTOP, "#agenda"); await page.waitForSelector("[data-rolo] > .ex-agenda"); await page.locator(".ex-hora input:not(:disabled)").first().evaluate((e) => e.click()); await page.fill("[data-rolo] [name=nome]", "Marina"); await page.locator("[data-rolo]").evaluate((e) => { e.scrollTop = 200; });
+  const ver = () => page.evaluate(() => [document.querySelectorAll(".ex-hora input:checked").length, (document.querySelector("[data-rolo] [name=nome]") || {}).value, document.querySelector("[data-rolo]").scrollTop]); const rolada = (await ver())[2];
+  await page.locator("#aba-agenda").click(); await expect.poll(async () => (await ver())[2]).toBe(0); const a = await ver(); await colar(page, "#comparar"); await colar(page, "#agenda"); await page.waitForTimeout(400); const b = await ver();
+  r(`rolagem ${rolada} → ${a[2]}; ${JSON.stringify(a)}; ${JSON.stringify(b)}`); expect(rolada).toBeGreaterThan(20); expect(a).toEqual([1, "Marina", 0]); expect(b.slice(0, 2)).toEqual([1, "Marina"]);
+});
+
 caso("EST-002", { cat: est, descricao: "Na abertura só desce o que a bancada usa", proc: "Listar os arquivos pedidos ao abrir em 390 px", esperado: "Compartilhar, apresentar, passo a passo, logo, comparação, QR e orçamento ficam para quando alguém usar" }, async ({ page, r }) => {
   const nomes = []; page.on("request", (q) => nomes.push(new URL(q.url()).pathname.split("/").pop())); await bancada(page, CELULAR); await page.waitForTimeout(900); const cedo = nomes.filter((n) => /^(partilha|apresentar|guia|logo|real|qr|espelho|orcamento|pedido)\.js$|^(janelas|orcamento)\.css$|gilda/.test(n)); r(`${nomes.length} arquivos; antes da hora: ${cedo.join(", ") || "nenhum"}`); expect(cedo).toEqual([]); expect(nomes.length).toBeLessThanOrEqual(46);
 });
@@ -412,7 +507,10 @@ for (const [nome, hash, preparar] of ESTADOS) for (const vp of [CELULAR, DESKTOP
   });
 }
 
-caso("EST-040", { cat: "Acessibilidade e movimento reduzido", descricao: "Com 'reduzir movimento', as partes novas aparecem sem animação", pre: "Chromium com prefers-reduced-motion: reduce.", proc: "Emular reduce, abrir compartilhar, apresentar, passo a passo e a comparação e procurar animações", esperado: "Nenhuma animação em andamento e o corte já no meio" }, async ({ page, r }) => {
+caso("EST-040", { cat: "Acessibilidade e movimento reduzido", descricao: "Com 'reduzir movimento', as partes novas aparecem sem animação", pre: "Chromium com prefers-reduced-motion: reduce.", proc: "Emular reduce, abrir compartilhar, apresentar, passo a passo e a comparação e procurar animações; no celular, andar os 4 passos medindo a rolagem", esperado: "Nenhuma animação em andamento, o corte já no meio e a página indo de uma vez a cada passo" }, async ({ page, r }) => {
   await page.emulateMedia({ reducedMotion: "reduce" }); await bancada(page); const v = {}, rodando = () => page.evaluate(() => document.getAnimations().filter((a) => a.effect.target && a.effect.target.closest("dialog, .passeio, .palco, .cotejo") && a.playState === "running" && a.effect.getTiming().duration > 1).length);
   await partilhar(page); v.partilha = await rodando(); await page.keyboard.press("Escape"); await page.click("[data-apresentar]"); await page.waitForSelector("dialog.apresenta[open]"); v.apresenta = await rodando(); await page.keyboard.press("Escape"); await page.click("[data-guia]"); await page.waitForSelector(".passeio"); v.passeio = await rodando(); await page.keyboard.press("Escape"); await ateReal(page); await page.waitForTimeout(300); v.cotejo = await rodando(); const corte = await page.locator("[data-cotejo-quadro]").evaluate((q) => q.style.getPropertyValue("--corte")); r(`${JSON.stringify(v)}; corte ${corte}`); expect(Object.values(v)).toEqual([0, 0, 0, 0]); expect(corte).toBe("50%");
+  await page.setViewportSize(CELULAR); await page.evaluate(() => scrollTo(0, 0)); await page.click("[data-guia]"); await page.waitForSelector(".passeio"); const alturas = [];
+  for (let i = 0; i < 3; i += 1) alturas.push(await page.evaluate(async () => { const antes = scrollY; document.querySelector(".passeio__botao").click(); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); const logo = Math.round(scrollY); await new Promise((ok) => setTimeout(ok, 700)); return [Math.round(antes), logo, Math.round(scrollY)]; }));
+  r(`${JSON.stringify(v)}; corte ${corte}; rolagem [antes, logo, depois]: ${JSON.stringify(alturas)}`); expect(alturas.every(([, logo, fim]) => Math.abs(logo - fim) <= 1)).toBe(true); expect(alturas.some(([antes, , fim]) => Math.abs(fim - antes) > 100)).toBe(true);
 });

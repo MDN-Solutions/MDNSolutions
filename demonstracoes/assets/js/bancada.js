@@ -19,7 +19,7 @@ import { DA_COMPOSICAO, LETRAS, cantosDe, corDe, hexDaCor, leitura, letraDe, nom
 import { copiar, h, icone, responder } from "./util.js";
 import * as site from "./site.js";
 
-const CHAVE = "mdn-demo", MINHA = "mdn-demo-minha";
+const CHAVE = "mdn-demo", MINHA = "mdn-demo-minha", DO_LOGO = "mdn-demo-logo"; // o logo é gravado por logo.js; aqui ele só sai ou acompanha a ideia
 const EXEMPLOS = { site: "Site", catalogo: "Catálogo", agenda: "Agenda", painel: "Painel" };
 const CAPAS = { objeto: "com objeto na capa", trama: "com trama na capa", lisa: "sem imagem na capa" };
 const FUNDOS = { claro: "claro", tom: "colorido", escuro: "escuro" };
@@ -33,7 +33,7 @@ const estreita = window.matchMedia("(width < 40em)");
 
 /* ---------- Escolhas ---------- */
 const estado = { ...PADRAO };
-const extra = { pedido: null }; // o que veio marcado num link, até o orçamento buscar
+const extra = { pedido: null, recebida: false }; // pedido: o que veio marcado num link, até o orçamento buscar; recebida: na tela está a ideia de outra pessoa, sem mudança
 let logo = null, atrasDoLogo = "";
 const registrar = (nome, dados) => { if (window.MDNEventos) window.MDNEventos.registrar(nome, dados); };
 const sessao = {
@@ -46,11 +46,12 @@ const salvo = sessao.ler(CHAVE) || {};
   const antes = sessao.ler("mdn-pedido"); // já disse o ramo em outra página
   Object.assign(estado, validar({ ramo: antes && antes.negocio, ...salvo }));
   extra.pedido = salvo.pedido || null;
+  extra.recebida = salvo.recebida === true;
   if (Object.keys(EXEMPLOS).includes(location.hash.slice(1))) estado.exemplo = location.hash.slice(1); // /demonstracoes/#agenda abre direto nesse exemplo
 }
 
 const mudou = () => Object.keys(PADRAO).some((k) => k !== "exemplo" && k !== "aparelho" && String(estado[k]) !== String(PADRAO[k]));
-const guardar = (mais) => sessao.por(CHAVE, { ...estado, pedido: extra.pedido, resumo: resumo(), link: escrever(estado), ...mais });
+const guardar = (mais) => sessao.por(CHAVE, { ...estado, ...extra, resumo: resumo(), link: escrever(estado), ...mais });
 
 const nomeAtual = () => estado.nome.trim() || RAMOS[estado.ramo].nome;
 // nomes curtos: em 320 px as quatro abas precisam caber numa linha
@@ -243,7 +244,7 @@ function anotar(salvou) {
 
 // depois de cada escolha: controles, armazenamento e (se houver) medição, sem levar nenhum texto digitado
 function depois(campo) {
-  limparEndereco();
+  assumir();
   pintarControles();
   anotar(guardar());
   registrar("change_demo_customization", { campo, exemplo: estado.exemplo });
@@ -302,20 +303,28 @@ async function porLogo(arquivo) {
 async function tirarLogo() { (await baixar("logo")).esquecer(); logo = null; }
 
 /* ---------- Voltar ao começo, com volta ---------- */
-const foto = () => ({ estado: { ...estado }, logo, pedido: extra.pedido });
-async function por({ estado: novo, logo: imagem = null, pedido = null }) {
+const foto = () => ({ estado: { ...estado }, logo, ...extra });
+async function por({ estado: novo, logo: imagem = null, pedido = null, recebida = false }) {
   Object.assign(estado, PADRAO, { fora: [] }, novo);
-  logo = imagem; extra.pedido = pedido;
+  Object.assign(extra, { pedido, recebida });
+  logo = imagem;
   montar(await carregar(estado.exemplo));
+  campoNome.value = estado.nome; // mesmo com o cursor nele
   pintarAbas(); desenharPartes(); desenharRoteiro(); escreverNome(); fonteDosTitulos(); pintarControles(); centrarRamo(); guardar();
 }
 async function restaurar(texto = "Tudo de volta ao começo.") {
-  const antes = foto(), { exemplo, aparelho: qual } = estado;
-  if (logo) await tirarLogo();
-  sessao.por(MINHA, null);
+  const antes = foto(), { exemplo, aparelho: qual } = estado, comFaixa = !chegada.hidden && !chegada.hasAttribute("data-erro");
+  const naAba = [MINHA, DO_LOGO].map((chave) => [chave, sessao.ler(chave)]); // também a ideia que esperava atrás de uma recebida
+  naAba.forEach(([chave]) => sessao.por(chave, null));
   await por({ estado: { exemplo, aparelho: qual } });
   depois("restaurar");
-  avisar(texto, ["Desfazer", async () => { await por(antes); if (antes.logo) (await baixar("logo")).lembrar(antes.logo); $("[data-restaurar]").focus({ preventScroll: true }); }]);
+  fecharChegada();
+  avisar(texto, ["Desfazer", async () => {
+    naAba.forEach(([chave, valor]) => sessao.por(chave, valor));
+    await por(antes);
+    if (comFaixa) { chegada.hidden = false; convite.hidden = true; }
+    $("[data-restaurar]").focus({ preventScroll: true });
+  }]);
   $("button", aviso).focus({ preventScroll: true }); // o botão que a pessoa apertou se desliga; o foco vai para o "Desfazer"
 }
 
@@ -328,47 +337,66 @@ function limparEndereco() {
   if (!noEndereco()) return;
   history.replaceState(history.state, "", location.pathname + location.search);
   if (chegada.hidden || !atual) return;
+  daFaixa += 1;
   $("#chegada-titulo").textContent = "Esta versão agora é sua";
   $("[data-chegada-texto]").textContent = "O link que você recebeu continua como era. Para mostrar o que mudou, gere outro em Compartilhar.";
 }
 
+// a pessoa mudou alguma coisa: o que está na tela passa a ser dela
+function assumir() { extra.recebida = false; limparEndereco(); }
+
+// Devolve "nova" quando a ideia do endereço entrou agora, "mesma" quando já era a da tela e "" quando não entrou nada. O endereço e
+// a tela nunca ficam com ideias diferentes, nem com voltar e avançar do navegador
 function receber() {
-  if (!noEndereco()) return false;
-  const lido = ler(location.hash), jaAberto = history.state && history.state.ideia && sessao.ler(CHAVE); // recarregou ou voltou: vale o que está na aba
-  if (lido.erro) { limparEndereco(); pintarChegada(lido); return false; }
-  if (!jaAberto) {
-    if (mudou()) sessao.por(MINHA, { estado: { ...estado }, pedido: extra.pedido }); // a que já estava nesta aba não se perde
+  if (!noEndereco()) return "";
+  const lido = ler(location.hash), jaAberto = history.state && history.state.ideia && sessao.ler(CHAVE); // recarregou ou voltou no histórico
+  if (lido.erro) { limparEndereco(); pintarChegada(lido); return ""; }
+  if (jaAberto && !extra.recebida) { limparEndereco(); return ""; } // a pessoa já tinha mudado algo: vale o que está nesta aba
+  const mesma = jaAberto && Object.keys(PADRAO).every((k) => k === "exemplo" || k === "aparelho" || String(estado[k]) === String(lido.ideia[k]));
+  if (!mesma) {
+    // a que a pessoa montou nesta aba não se perde, e leva o logo junto. Se o que está na tela é só outro link, a dela continua guardada
+    if (mudou() && !extra.recebida) sessao.por(MINHA, { estado: { ...estado }, pedido: extra.pedido, logo: sessao.ler(DO_LOGO) });
+    sessao.por(DO_LOGO, null);
     Object.assign(estado, lido.ideia, { aparelho: estado.aparelho });
+    Object.assign(extra, { pedido: lido.pedido, recebida: true });
     logo = null;
-    extra.pedido = lido.pedido;
     try { history.replaceState({ ...history.state, ideia: true }, ""); } catch (e) { /* o link seria lido de novo ao recarregar; nada se perde */ }
     registrar("open_shared_demo", { exemplo: estado.exemplo, ramo: estado.ramo, pedido: !!lido.pedido });
   }
   pintarChegada(lido);
-  return true;
+  return mesma ? "mesma" : "nova";
 }
 
+let daFaixa = 0; // com internet lenta, a conferência de um link pode terminar depois de a faixa já ter mudado
 async function pintarChegada({ erro, trocados = [] }) {
-  const partesDoTexto = [];
-  let n = 0;
-  if (!erro && extra.pedido) { // só conta o que existe: o link pode ter sido mexido
-    try { const { conferir } = await import("/assets/premium/pedido.js"); extra.pedido = conferir(extra.pedido); } catch (e) { /* o orçamento confere de novo */ }
-    n = extra.pedido ? extra.pedido.itens.length : 0;
-    pintarConvite();
-  }
+  const agora = ++daFaixa, montou = mudou();
   chegada.hidden = false; convite.hidden = true;
+  chegada.toggleAttribute("data-erro", !!erro);
   $("#chegada-titulo").textContent = erro ? "Este link não abriu a ideia" : "Você recebeu uma ideia";
-  if (erro) partesDoTexto.push("Ele pode ter sido cortado na hora de copiar. Peça de novo a quem mandou, ou monte a sua aqui.");
-  else {
-    partesDoTexto.push(`${nomeExemplo(estado.exemplo)} de ${RAMOS[estado.ramo].rotulo.toLowerCase()}, ${CORES[corDe(estado)] ? nomeDaCor(estado).toLowerCase() : `cor ${hexDaCor(estado).toUpperCase()}`}, com fundo ${FUNDOS[estado.tema]}${n ? ` e ${n} ${n === 1 ? "solução já marcada" : "soluções já marcadas"} para o orçamento` : ""}.`);
-    if (!estado.nome) partesDoTexto.push("Falta só o nome: escreva o do negócio para ver no exemplo.");
-    if (trocados.length) partesDoTexto.push("Uma parte do link não deu para ler e ficou no padrão.");
-  }
-  $("[data-chegada-texto]").textContent = partesDoTexto.join(" ");
   $("[data-orcamento]", chegada).hidden = !!erro;
-  $("[data-minha]").textContent = !erro && sessao.ler(MINHA) ? "Voltar à minha" : "Montar a minha";
+  $("[data-minha]").textContent = erro && montou ? "Continuar" : !erro && sessao.ler(MINHA) ? "Voltar à minha" : "Montar a minha";
+  const dizer = (n) => { $("[data-chegada-texto]").textContent = erro
+    ? `Ele pode ter sido cortado na hora de copiar. Peça de novo a quem mandou${montou ? ". O que já estava aqui continua igual." : ", ou monte a sua aqui."}`
+    : [`${nomeExemplo(estado.exemplo)} de ${RAMOS[estado.ramo].rotulo.toLowerCase()}, ${CORES[corDe(estado)] ? nomeDaCor(estado).toLowerCase() : `cor ${hexDaCor(estado).toUpperCase()}`}, com fundo ${FUNDOS[estado.tema]}${n ? ` e ${n} ${n === 1 ? "solução já marcada" : "soluções já marcadas"} para o orçamento` : ""}.`,
+      !estado.nome && "Falta só o nome: escreva o do negócio para ver no exemplo.", trocados.length > 0 && "Uma parte do link não deu para ler e ficou no padrão."].filter(Boolean).join(" "); };
+  dizer(0);
+  if (erro || !extra.pedido) return;
+  try { const { conferir } = await import("/assets/premium/pedido.js"); extra.pedido = extra.pedido && conferir(extra.pedido); } catch (e) { return; } // só conta o que existe: o link pode ter sido mexido. Sem o arquivo, o orçamento confere depois
+  pintarConvite();
+  if (agora === daFaixa && extra.pedido) dizer(extra.pedido.itens.length);
 }
-function fecharChegada() { chegada.hidden = true; convite.hidden = false; }
+function fecharChegada() { daFaixa += 1; chegada.hidden = true; chegada.removeAttribute("data-erro"); convite.hidden = false; }
+// a faixa sem link no endereço: a pessoa saiu e voltou pelo menu, ou recarregou depois de mudar algo, e a dela ainda espera
+function mostrarGuardada() {
+  if (!sessao.ler(MINHA)) { fecharChegada(); return; }
+  daFaixa += 1;
+  $("#chegada-titulo").textContent = chegada.dataset.titulo;
+  $("[data-chegada-texto]").textContent = chegada.dataset.texto;
+  $("[data-minha]").textContent = "Voltar à minha";
+  $("[data-orcamento]", chegada).hidden = false;
+  chegada.removeAttribute("data-erro");
+  chegada.hidden = false; convite.hidden = true;
+}
 
 /* ---------- Ligação dos controles ---------- */
 const PROPRIOS = { letra: (v) => (v === DA_COMPOSICAO[estado.layout].letra ? "" : v), cantos: (v) => (v === DA_COMPOSICAO[estado.layout].cantos ? "" : v) }; // igual ao da composição: segue ela
@@ -393,8 +421,8 @@ function ligar() {
   campoNome.addEventListener("input", () => {
     estado.nome = campoNome.value;
     escreverNome();
+    assumir();
     anotar(guardar());
-    limparEndereco();
     window.clearTimeout(pausa);
     pausa = window.setTimeout(() => { if (estado.nome.trim()) feitos.add("site.nome"); desenharRoteiro(); depois("nome"); }, 500);
   });
@@ -418,8 +446,9 @@ function ligar() {
   });
   $("[data-logo-cor]").addEventListener("click", (e) => { porCor(logo.cor); depois("cor"); responder(e.currentTarget, "Cor aplicada"); });
 
-  /* abas dos exemplos */
-  $(".abas").addEventListener("click", (e) => { const b = e.target.closest("[data-exemplo]"); if (b) abrir(b.dataset.exemplo); });
+  /* abas dos exemplos: tocar na que já está aberta só volta ao alto (e desiste de outra que esteja chegando); o que foi marcado nela fica */
+  const tocar = (id) => { if (id !== estado.exemplo) abrir(id); else { vez += 1; rolo.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } };
+  $(".abas").addEventListener("click", (e) => { const b = e.target.closest("[data-exemplo]"); if (b) tocar(b.dataset.exemplo); });
   $(".abas").addEventListener("keydown", (e) => {
     const abas = $$(".aba"), i = abas.indexOf(document.activeElement);
     const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: abas.length - 1 }[e.key];
@@ -427,7 +456,7 @@ function ligar() {
     e.preventDefault();
     const b = abas[(j + abas.length) % abas.length];
     b.focus();
-    abrir(b.dataset.exemplo);
+    tocar(b.dataset.exemplo);
   });
   ["pointerover", "focusin"].forEach((t) => $(".abas").addEventListener(t, (e) => { const b = e.target.closest("[data-exemplo]"); if (b) carregar(b.dataset.exemplo).catch(() => {}); }));
 
@@ -452,9 +481,12 @@ function ligar() {
 
   $("[data-minha]").addEventListener("click", async () => {
     const minha = sessao.ler(MINHA);
+    if (chegada.hasAttribute("data-erro")) { mostrarGuardada(); campoNome.focus({ preventScroll: true }); return; } // o link não abriu: nada do que estava aqui muda
+    if (!minha && mudou()) { restaurar(); return; } // começa do zero, com "Desfazer"
     fecharChegada(); limparEndereco(); sessao.por(MINHA, null);
-    if (!minha) { extra.pedido = null; if (mudou()) restaurar(); else { guardar(); campoNome.focus({ preventScroll: true }); } return; }
+    if (!minha) { extra.pedido = null; guardar(); pintarConvite(); campoNome.focus({ preventScroll: true }); return; }
     const volta = validar(minha.estado);
+    sessao.por(DO_LOGO, minha.logo || null);
     await por({ estado: volta, pedido: minha.pedido, logo: volta.marca === "logo" ? await baixar("logo").then((m) => m.recuperar(), () => null) : null });
     avisar("A sua ideia voltou.");
     campoNome.focus({ preventScroll: true });
@@ -473,15 +505,15 @@ function ligar() {
 
   window.addEventListener("hashchange", () => {
     const id = location.hash.slice(1);
-    if (Object.keys(EXEMPLOS).includes(id)) abrir(id);
-    else if (noEndereco() && !(history.state && history.state.ideia) && receber()) { por({ estado: { ...estado }, pedido: extra.pedido }); chegada.scrollIntoView({ block: "center" }); } // outro link colado na mesma aba
+    if (Object.keys(EXEMPLOS).includes(id)) tocar(id);
+    else if (receber() === "nova") { por({ estado: { ...estado }, ...extra }); chegada.scrollIntoView({ block: "center" }); } // outro link colado na mesma aba, ou de volta a um anterior
   });
 
   // "Testar um catálogo" no comparador; a landing page é o site com uma composição e menos partes
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-abrir]");
     if (!a) return;
-    if (a.dataset.preset === "landing") { estado.layout = "cartaz"; estado.fora = [...new Set([...estado.fora, "site.galeria", "site.perguntas"])]; limparEndereco(); }
+    if (a.dataset.preset === "landing") { estado.layout = "cartaz"; estado.fora = [...new Set([...estado.fora, "site.galeria", "site.perguntas"])]; assumir(); }
     abrir(a.dataset.abrir).then(() => pintarControles());
   });
 
@@ -530,6 +562,7 @@ const api = { raiz, estado, extra, ctx, modulos, tela, rolo, fora, resumo, nomeA
 
 /* ---------- Começo ---------- */
 const recebida = receber();
+if (!recebida && !chegada.hasAttribute("data-erro")) mostrarGuardada();
 if (estado.marca === "logo") { try { logo = await (await baixar("logo")).recuperar(); } catch (e) { logo = null; } }
 pintarControles();
 medir();
