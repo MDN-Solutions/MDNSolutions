@@ -601,8 +601,11 @@ body[data-bandeja-a-vista] :is(.wa-float, .tour:not([data-aberto])) {
   opacity: 0;
 }
 
-/* com o menu do celular aberto, também: em telas pequenas eles cobriam os itens do menu */
-body:has(header [aria-controls][aria-expanded="true"]) :is(.wa-float, .tour) {
+/* Com o menu do celular aberto, também: em telas pequenas eles cobriam os itens do menu. A página inicial deixa o <main> inerte
+   e o catálogo marca o cabeçalho. (Com body:has(…) o cálculo de estilo na rolagem ficava uns 10% mais caro.) */
+main[inert] ~ .tour,
+.site-header.is-open ~ .tour,
+.site-header.is-open ~ * > .wa-float {
   visibility: hidden;
   opacity: 0;
 }
