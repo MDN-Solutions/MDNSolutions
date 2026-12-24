@@ -54,16 +54,44 @@
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(0deg, rgb(7 7 11 / 0.94), rgb(7 7 11 / 0.6) 32%, transparent 60%),
+    linear-gradient(0deg, rgb(7 7 11 / 0.94), rgb(7 7 11 / 0.6) var(--sombra-meio, 32%), transparent var(--sombra-fim, 60%)),
     linear-gradient(180deg, rgb(7 7 11 / 0.8), transparent 17%);
 }
 
+/* Em telas baixas o texto ocupa mais da altura e sobe sobre as letras: a sombra sobe junto */
+@media (width < 60em) {
+  .hero__shade {
+    --sombra-meio: max(32%, 16rem);
+    --sombra-fim: max(60%, 29rem);
+  }
+}
+
+@media (max-height: 36em) and (width >= 40em) {
+  .hero__shade {
+    --sombra-meio: max(32%, 11rem);
+    --sombra-fim: max(60%, 18rem);
+  }
+}
+
 .hero__grid {
+  --previas-texto: 4.3rem; /* rótulo e nome em duas linhas, com as folgas */
+
   display: grid;
+  /* minmax(0, …): os dois botões lado a lado não alargam a coluna além da tela em celulares de 320 px */
+  grid-template-columns: minmax(0, 1fr);
+  /* A linha das prévias já nasce com a altura final (uma miniatura 1.6 de quatro colunas, mais os textos). Sem isso,
+     quando o HTML chega aos poucos, o texto aparece no pé da tela e pula assim que as prévias entram. */
+  grid-template-rows: auto minmax(calc((100vw - 2 * var(--gutter-x) - 1.875rem) / 6.4 + var(--previas-texto)), auto);
   align-content: end;
   gap: clamp(1.25rem, 3svh, 2rem);
   padding-top: calc(var(--header-h) + 1rem);
   padding-bottom: 4.75rem; /* folga do botão fixo da rolagem automática */
+}
+
+@media (width >= 31.25em) {
+  .hero__grid {
+    --previas-texto: 3.3625rem; /* daqui em diante os nomes cabem em uma linha */
+  }
 }
 
 /* ---------- Texto ---------- */
@@ -104,6 +132,17 @@
     padding-inline: 0.875rem;
     font-size: 0.9375rem;
     white-space: nowrap;
+  }
+}
+
+@media (width < 22.5em) {
+  .hero__actions {
+    gap: 0.5rem;
+  }
+
+  .hero__actions .button {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -181,7 +220,7 @@
 
 @media (width >= 60em) {
   .hero__grid {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template: none / auto minmax(0, 1fr);
     align-items: end;
     column-gap: clamp(2rem, 4vw, 5rem);
     padding-bottom: clamp(3rem, 8svh, 5.25rem);
@@ -223,7 +262,7 @@
 
 @media (max-height: 36em) and (width >= 40em) {
   .hero__grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template: none / minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: end;
     padding-bottom: 1rem;
   }

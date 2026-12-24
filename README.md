@@ -340,9 +340,14 @@ funções novas (a página ficou 10% mais longa no computador e 15% no celular).
 É a versão que essa máquina recebe (hero em HTML, porque o 3D é recusado sem aceleração de vídeo). O 3D precisa ser conferido
 em aparelho com placa de vídeo.
 
-Dois cuidados que valem para mudanças futuras: nada de `inherit` em filhos de elementos que a rolagem anima (o navegador
-recalcula todos os filhos a cada quadro), e o que fica abaixo da primeira tela sai do HTML quando pesa (o HTML da página
-inicial cabe na primeira leva de pacotes da rede, e isso aparece no tempo da primeira pintura).
+Três cuidados que valem para mudanças futuras:
+
+- Nada de `inherit` em filhos de elementos que a rolagem anima: o navegador recalcula todos os filhos a cada quadro.
+- O que fica abaixo da primeira tela sai do HTML quando pesa. O HTML da página inicial cabe na primeira leva de pacotes da
+  rede, e isso aparece no tempo da primeira pintura.
+- A abertura não pode ser pintada pela metade, senão o texto pula quando o resto do HTML chega. O `<link rel="expect">` no
+  `<head>` das duas páginas aponta para a seção logo depois dela, e `.hero__grid` reserva a altura das quatro prévias. Mudou a
+  ordem das seções ou o número de prévias? Ajuste os dois (HERO-012, PERF-038 e PERF-039 avisam).
 
 ## Testes e QA
 

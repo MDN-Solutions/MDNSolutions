@@ -68,6 +68,8 @@
   <link rel="preload" href="/catalogo/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <!-- O que só funciona com JavaScript ([data-com-js]) já nasce visível, com o tamanho final. Sem JS, ou se o arquivo das funções falhar, some (assets/premium/premium.css) -->
   <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { if (/\/funcoes\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes", "com-pedido"); }, true); })(document.documentElement);</script>
+  <!-- A primeira pintura espera a abertura inteira: ela não aparece pela metade (navegador sem suporte ignora) -->
+  <link rel="expect" href="#solucoes" blocking="render">
   <link rel="stylesheet" href="/assets/shared/tokens.css">
   <link rel="stylesheet" href="/catalogo/assets/css/catalogo.css">
   <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");</script>

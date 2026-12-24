@@ -115,6 +115,9 @@
       }
     </script>
 
+    <!-- A primeira pintura espera o hero inteiro: o texto não aparece pela metade (navegador sem suporte ignora) -->
+    <link rel="expect" href="#projetos" blocking="render" />
+
     <!-- Estilos -->
     <!-- [data-com-js]: já nasce com o tamanho final e some sem JavaScript (assets/premium/premium.css) -->
     <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { if (/\/funcoes\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes", "com-pedido"); }, true); })(document.documentElement);</script>

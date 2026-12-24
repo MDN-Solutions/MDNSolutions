@@ -158,3 +158,18 @@ caso("HERO-011", { cat, descricao: "Rolagem rápida e inversão não deixam cena
   r(`${JSON.stringify(fim)}; exceções ${m.excecoes.length}`);
   expect(m.excecoes).toEqual([]); expect(fim).toEqual({ y: 0, texto: "1", rodando: false, modo: "pin" });
 });
+
+caso("HERO-012", { cat, descricao: "O texto do hero já nasce no lugar, mesmo quando o HTML chega aos poucos", proc: "Do celular de 320 px ao computador, comparar a posição do texto com e sem as prévias dos projetos, que vêm depois dele no HTML", esperado: "Mesma posição, com até 2 px de diferença" }, async ({ page, r }) => {
+  const medidas = [];
+  for (const [width, height] of [[320, 568], [360, 740], [390, 844], [412, 823], [480, 800], [540, 960], [768, 1024], [1023, 768], [1440, 900], [740, 360]]) {
+    await abrir(page, HOME, { width, height });
+    await page.waitForTimeout(1100); // fim da entrada do texto
+    medidas.push([`${width}×${height}`, await page.evaluate(() => {
+      const topo = () => document.querySelector(".hero__copy").getBoundingClientRect().top;
+      const completo = topo(); document.querySelector(".hero__recent").remove();
+      return Math.round(topo() - completo);
+    })]);
+  }
+  r(medidas.map((m) => m.join(": ")).join(" px; ") + " px");
+  expect(medidas.filter(([, d]) => Math.abs(d) > 2)).toEqual([]);
+});
