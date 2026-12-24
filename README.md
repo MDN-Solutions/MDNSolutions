@@ -27,12 +27,15 @@ css/
   scenes/                  Cenas de rolagem (scrollytelling): core + hero, projects, services, process,
                            flow, about, closing e lite (movimentos extras do celular)
 js/main.js                 Header, menu, link ativo, entrada ao rolar, ano no rodapé
-js/scene.js                Inclinação 3D das cenas e brilho que segue o mouse
-js/scenes.js               Motor das cenas de rolagem (lê a rolagem e escreve --e, --q, --x, --st)
+js/motion/core.js          Núcleo de movimento: um só laço de quadros, progresso das cenas, inclinação pelo ponteiro
+js/motion/scenes.js        Coreografia das seções (as fórmulas do movimento de cada cena)
+js/motion/hero.js          Hero "Monumento" e a passagem para Projetos (3D ou versão em HTML)
+js/hero3d.min.js           Cena Three.js do hero, gerada de tools/hero3d/ (baixada só depois do carregamento)
 js/extras.js               Numerais que contam e % de leitura
 js/autoplay.js             Rolagem automática opcional (só começa pelo botão; para ao tocar/rolar/teclar/focar)
 css/autoplay.css           Botão da rolagem automática
-assets/                    Fontes, logo, ícones, capturas dos projetos (assets/projects/) e logos de clientes (assets/clients/)
+assets/                    Fontes, logo, ícones, capturas dos projetos (assets/projects/), imagem de reserva do hero
+                           (assets/hero/) e logos de clientes (assets/clients/)
 ```
 
 ## Como editar
@@ -67,9 +70,8 @@ Cada projeto é um `<li class="case">` em `index.html`, com capturas em `assets/
   o endereço `monique-megahair.vercel.app` continua respondendo, mas não é o oficial). Só publique um endereço confirmado; se um site mudar de endereço ou sair do ar,
   atualize ou remova o link do projeto. Modelo (dentro de `.case__body`, depois da ficha):
   `<div class="case__actions"><a class="button button--secondary button--sm case__link" href="https://…" target="_blank" rel="noopener noreferrer"><span>Visitar site</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg><span class="visually-hidden">do NOME (abre em nova aba)</span></a></div>`
-- **Capturas no hero:** a animação "do papel ao site" do hero usa `tiopet-desktop-sm.webp` e
-  `tiopet-mobile.webp`. Se trocar essas imagens, confira o hero (as molduras do desenho têm
-  proporção fixa).
+- **Prévias no hero:** `.hero__recent-link` usa `<nome>-desktop-480.webp` (reduzida da captura de 1600 px). A
+  primeira prévia precisa ser o primeiro projeto da lista: é ela que voa para dentro do D e pousa na captura.
 - **Novo projeto:** copie um `<li class="case">`, troque textos e imagens e use `case--flip` para
   alternar o lado da imagem. A numeração (01, 02…) é automática.
 - **Autorização:** nomes, marcas e capturas de clientes precisam do OK deles. Isso vale em especial
@@ -116,7 +118,7 @@ de vidro escuro.
 | `[data-tone="paper"]` | `--c-ink #efece4`, `--c-graphite #e6e2d8`, `--c-paper #1a1921` (texto), `--c-white #0c0b11` (texto mais forte), `--c-violet 92 58 240` | Seção clara (Serviços): os mesmos tokens são reatribuídos no escopo, então os componentes não mudam. Contrastes: texto 10,6:1, secundário 6:1, violeta 5,4:1 |
 
 - **Tipografia:** Bricolage Grotesque (variável, pesos 200–800), escala fluida com `clamp()`
-  (`--fs-*`, incluindo `--fs-hero`). Legendas em caixa alta com espaçamento largo. O mascote da logo
+  (`--fs-*`; o título do hero tem a escala própria em `css/sections/hero.css`). Legendas em caixa alta com espaçamento largo. O mascote da logo
   nunca muda de cor.
 - **Formas:** raios `--r-sm` 12px, `--r-md` 20px, `--r-lg` 32px e `--r-pill`.
 - **Espaço:** `--space-section` entre seções; container de `75rem`.
@@ -130,16 +132,15 @@ se move responde ao ponteiro ou à rolagem (ou acontece uma vez, na entrada).
 
 | Efeito | Objetivo | Mobile | Fallback |
 | --- | --- | --- | --- |
-| Painel do hero em camadas 3D (navegador, logo, celular e balão, `js/scene.js`) | Dar profundidade à marca na primeira dobra | Inclina ao arrastar na horizontal e ao rolar | Painel parado, com os traços já desenhados |
+| Hero "Monumento": letras MDN em 3D real (Three.js), desenhadas só quando algo muda | Presença de marca na primeira dobra | Mesma cena, enquadrada no D | Imagem parada da mesma cena (`assets/hero/`) |
 | Cenas dos projetos (captura + celular em perspectiva) | Dar noção de tela e de profundidade | Inclina ao rolar | Composição parada |
 | Brilho no vidro e no fundo (`--gx`, `--mx`) | Mostrar o que está em foco | Só com mouse | Sem brilho |
 | Entrada do hero (uma vez, ~1,2 s) | Guiar o olhar do título para a cena | Igual | Aparece pronto |
-| Hero "do papel ao site": a captura real do Tio Pet se constrói sobre o desenho, de cima para baixo, conforme se rola | Mostrar a ideia virando site num só gesto | Igual, enquanto o painel sobe pela tela | Só o desenho (a captura fica oculta) |
+| Passagem do hero para Projetos: a prévia do primeiro projeto entra no D, a câmera atravessa a letra e a tela pousa na captura | Ligar a marca ao trabalho num só gesto | Igual, com trilho mais curto | Sem WebGL a prévia em HTML cresce até o mesmo lugar; com movimento reduzido, fluxo normal |
 | Entrada ao rolar (`data-reveal`) | Guiar a leitura | Igual | Conteúdo visível sem JS ou com movimento reduzido |
 | Linha de "Como funciona" | Mostrar a ordem das etapas | Linha vertical | Linha já desenhada |
 | Giroscópio 3D da seção "Sobre" (3 anéis em planos diferentes cruzando a logo) | Dar vida ao símbolo da marca | Os anéis giram ao rolar e inclinam com o dedo | Composição 3D parada |
 | Entradas escalonadas dos projetos, títulos que se revelam, ícones que "saltam" (`css/motion.css`) | Guiar a leitura | Igual | Aparece pronto |
-| Hero: flutuação (2 ciclos) e deriva em parallax ao rolar (`css/motion.css`) | Profundidade sem distrair | Só a deriva por rolagem | Estático. Com as cenas de rolagem ligadas, quem conduz o hero é a cena 1 |
 | Entradas laterais e com zoom (`left`/`right`/`zoom` em `data-reveal`) | Narrativa de leitura por seção | Igual | Aparece pronto |
 | Fio violeta que se desenha no topo de cada seção | Transição entre blocos | Igual | Linha estática |
 | Cards de projeto/serviço: elevação, borda e brilho no hover/foco | Feedback e hierarquia | Só foco por teclado | Sem movimento |
@@ -153,12 +154,11 @@ se move responde ao ponteiro ou à rolagem (ou acontece uma vez, na entrada).
 | Faixa de luz que segue o mouse nos serviços | Feedback de foco | Só com mouse | Sem brilho |
 | Hover de links e botões | Feedback de interação | Não existe em toque | Mudança de cor e borda |
 
-O 3D é feito só com CSS (`perspective`, `preserve-3d`, `translate3d`) e um arquivo JS pequeno,
-sem biblioteca; o JS só escreve variáveis CSS (`--rx`, `--ry`, `--px`, `--gx`, `--gy`, `--sp`).
+Fora do hero, o 3D é só CSS (`perspective`, `preserve-3d`, `translate3d`), com os valores escritos por
+`js/motion/scenes.js` direto em cada elemento que se move.
 
 **Cuidado ao mexer nas cenas:** elementos com `overflow`, `filter`, `opacity < 1` ou `contain`
-"achatam" o 3D dos filhos. Entre `.hero-visual__world`, `.about__world` ou `.case__scene` e as camadas não coloque nenhum
-desses. Para desligar o 3D, remova `js/scene.js` do `index.html` (as cenas ficam paradas).
+"achatam" o 3D dos filhos. Entre `.about__world` ou `.case__scene` e as camadas não coloque nenhum desses.
 
 ## Cenas de rolagem (scrollytelling)
 
@@ -166,21 +166,24 @@ A página conta a história pela rolagem: o movimento acompanha a posição real
 recua junto com ele e pára quando a rolagem pára. A rolagem em si nunca é capturada, travada ou
 simulada (nada de `preventDefault` em `wheel`/`touch`, nada de "scroll jacking").
 
-**Como funciona.** `js/scenes.js` (JavaScript puro, sem biblioteca) lê `window.scrollY`, calcula o
-progresso de cada trilho `[data-scene]` e escreve variáveis CSS nele; toda a geometria (translate,
-scale, rotate, 3D) está em `css/scenes/`, usando só `transform`/`translate`/`scale`/`rotate` e
-`opacity`. Os valores avançam com uma inércia curta, e o laço pára sozinho quando convergem.
+**Como funciona.** `js/motion/core.js` (JavaScript puro, sem biblioteca) tem o único laço de quadros da página. A cada
+quadro ele lê `window.scrollY`, calcula o progresso de cada trilho `[data-scene]` e chama a coreografia da cena
+(`js/motion/scenes.js` e `js/motion/hero.js`), que escreve `transform`, `translate`, `scale`, `rotate` e `opacity`
+direto nos elementos que se movem. Parado, o laço dorme: nenhum quadro é pedido. O CSS de `css/scenes/` cuida só do
+layout dos palcos.
 
-| Variável | Significado |
+| Valor | Significado |
 | --- | --- |
-| `--e` | entrada: 0 a 1 enquanto o topo do trilho sobe do rodapé ao topo da tela |
-| `--q` | história: 0 a 1, o avanço da cena (com o palco fixo, é a distância rolada com ele preso) |
-| `--x` | saída: 0 a 1 (com `data-tail`, é a "cortina": a próxima seção sobe e cobre o palco) |
-| `--st` | só com `data-stations="N"`: posição de 0 a N-1, com pausas (`data-hold`) em cada item |
-| `--page` | na raiz: progresso do documento (barra do header) |
+| `e` | entrada: 0 a 1 enquanto o topo do trilho sobe do rodapé ao topo da tela |
+| `q` | história: 0 a 1, o avanço da cena (com o palco fixo, é a distância rolada com ele preso) |
+| `x` | saída: 0 a 1 (com `data-tail`, é a "cortina": a próxima seção sobe e cobre o palco) |
+| `st` | só com `data-stations="N"`: posição de 0 a N-1, com pausas (`data-hold`) em cada item |
+
+**Regra principal: nunca grave valor de rolagem em variável CSS de uma seção.** Variáveis são herdadas, e cada escrita
+recalculava o estilo da seção inteira; era a causa das travadas da versão anterior. O caso de teste HERO-010 confere.
 
 **Modos**, definidos em `html[data-scenes]` por `window.MDNMotion` (script no `<head>`, antes da primeira
-pintura; `js/scenes.js` só o reaplica quando a tela muda). Cada recurso tem o seu requisito, e faltar um só
+pintura; `js/motion/core.js` só o reaplica quando a tela muda). Cada recurso tem o seu requisito, e faltar um só
 não desliga tudo:
 
 | Modo | Quando | O que é |
@@ -206,9 +209,9 @@ um quando aparecem (`data-reveal` em cada bloco), não pelo cartão inteiro.
 
 | # | Cena | O que a rolagem faz (telas largas) | Celular (`lite`) |
 | --- | --- | --- | --- |
-| 1 | Hero | Palco fixo; o texto sobe um pouco e não some, o objeto 3D avança em profundidade e gira, a captura real do Tio Pet se constrói sobre o desenho, as camadas se separam, o quadriculado e o brilho evoluem; indicador de rolagem discreto | Mesmos movimentos com metade da intensidade, sem fixar |
+| 1 | Hero | Palco fixo; o texto sai, a prévia do Trio Vilela voa até o vão do D, a câmera atravessa a letra e a tela pousa na captura do projeto, enquanto o fundo se abre | A mesma história, também com o palco fixo, em trilho mais curto |
 | 2 | Projetos | Trilho horizontal (Trio Vilela, Tio Pet, Studio Monique Marques) conduzido pela rolagem vertical, com pausa em cada projeto, perspectiva e profundidade; a navegação inferior vira links para cada painel | Lista vertical (sem trilho) com imagem e texto em velocidades diferentes |
-| 3 | Transições | A folha seguinte sobe cobrindo o palco: hero → projetos (cantos que se endireitam e luz violeta), projetos → serviços (a folha se deita em perspectiva), processo → MDN Flow (mudança de tom para índigo), Sobre → Contato (cúpula que se achata) | Rolagem normal |
+| 3 | Transições | A folha seguinte sobe cobrindo o palco: hero → projetos (o fundo do hero se abre e Projetos já está embaixo), projetos → serviços (a folha se deita em perspectiva), processo → MDN Flow (mudança de tom para índigo), Sobre → Contato (cúpula que se achata) | Rolagem normal |
 | 4 | Serviços | Seção em papel: o serviço em foco acende (barra violeta) e a janela ilustrativa dele (wireframe genérico, não é projeto) vem à frente em 3D, com etiquetas numeradas | Cada serviço acende ao passar pelo centro |
 | 5 | Como funciona | Linha horizontal em zigue-zague que se desenha com a rolagem; marcador com a logo na ponta; cada etapa liga quando a linha passa | Linha vertical que se desenha |
 | 6 | MDN Flow | Tela real do sistema que vem de longe, avança ao primeiro plano e abre em profundidades diferentes (tela ao fundo, menu e totais à frente); texto e botão "Solicitar demonstração" ficam inteiros desde a chegada | Mesmo avanço, mais contido |
@@ -223,15 +226,13 @@ O MDN Flow usa uma tela real (com `alt` descritivo e sem dados de clientes); os 
 - *Duração de uma cena fixa:* `height: calc(100svh * N)` do trilho, no arquivo da cena em
   `css/scenes/` (1 tela é o palco; o resto é rolagem de história; com `data-tail`, a última tela é a
   cortina da próxima seção).
-- *Durações atuais (em alturas de tela, `100svh`):* hero 2,75 (1 palco + 0,75 de história + 1 de
-  cortina), projetos 4,4 (1 + 2,4 + 1), serviços 3 (1 + 2), como funciona 3,1 (1 + 1,1 + 1), MDN
-  Flow 2 (1 + 1), sobre 3,1 (1 + 1,1 + 1), contato 2 (1 + 1). Em 1440×900 a página tem ~16,8 telas.
-  Se uma cena parecer "parada" ao rolar, encurte o trilho; se passar rápido demais, aumente.
+- *Durações do hero:* 3,45 telas no computador e 2,5 no celular (`css/scenes/hero.css`). Projetos começa por baixo do
+  hero (`margin-top` negativo e `data-lead`); se mudar uma altura, ajuste a outra e rode os casos HERO-001 a HERO-007.
 - *Seção clara:* `data-tone="paper"` na `<section>` reatribui os tokens de cor (veja "Sistema
   visual"); evite `#fff`/`#000` fixos nos componentes dessa seção.
 - *Pausa de cada projeto/serviço:* `data-hold` (0 a 0,45) no trilho; *quantidade de itens:* `data-stations`.
-- *Quando o movimento começa/termina:* as fórmulas usam `--q`, `--e` e `--x`
-  (ex.: `clamp(0, calc((var(--q) - 0.2) / 0.5), 1)` = "de 20% a 70% da história").
+- *Quando o movimento começa/termina:* as fórmulas usam `q`, `e` e `x`
+  (ex.: `clamp((q - 0.2) / 0.5)` = "de 20% a 70% da história").
 - *Última seção da página:* `data-q="end"` (+ `data-q-anchor="<seletor>"`) faz o progresso ir da
   chegada do elemento até um pouco acima do meio da tela (ou o fim do documento).
 - *Telas baixas (notebook com barras do navegador, ~600 a 740 px de altura):* o conteúdo de cada
@@ -240,12 +241,11 @@ O MDN Flow usa uma tela real (com `alt` descritivo e sem dados de clientes); os 
   `@media (max-height: 46em)` / `(max-height: 40em)` (ex.: o "Como funciona" vira uma linha reta, o
   "Serviços" esconde a chamada). Ao criar ou mexer numa cena, confira de 576 a 1080 px de altura e de
   960 a 1920 de largura; abaixo de 36em de altura a página usa o modo `lite`.
-- *Desligar tudo:* tire o script do `<head>` que define `window.MDNMotion`, `js/scenes.js` e os links de
+- *Desligar tudo:* tire o script do `<head>` que define `window.MDNMotion`, os três de `js/motion/` e os links de
   `css/scenes/`; a página volta ao layout estático. Só os extras do celular: tire `css/scenes/lite.css`.
 
 **Cuidado:** o palco fixo usa `overflow: clip`. O que sair do palco (ex.: blocos que crescem com a
-rolagem) é cortado; em `lite`, quem pode estourar a largura precisa de `overflow: clip` no pai
-(foi o caso do quadriculado do hero).
+rolagem) é cortado; em `lite`, quem pode estourar a largura precisa de `overflow: clip` no pai.
 
 **Teste de recursos ausentes:** para simular um navegador sem `cqw`, `svh`, `overflow: clip` ou `translate`, injete
 um script antes da página que faça `CSS.supports` devolver `false` para o recurso (no Playwright:
@@ -275,11 +275,20 @@ próprio botão), clique em link/botão, arrasto da barra ou quando o foco vai p
 aba em segundo plano; com "reduzir movimento" o botão nem aparece. Velocidade: ~28% da altura da
 tela por segundo (entre 170 e 380 px/s), ajustável em `speed()`. Para desligar: remova o `<script>` e o `<link>` do `index.html`.
 
-### Desempenho no celular
+### Desempenho da rolagem
 
-`js/scenes.js` escreve `--page` só no cabeçalho (na raiz forçava recalcular o estilo da página toda a cada quadro) e, no modo
-`lite`, só grava `--e/--q/--x` quando mudam mais de `LITE_STEP` (0,008, cerca de 1 px de efeito); ao parar grava o valor exato.
-Medido no Chromium com CPU 4x mais lenta e a rolagem automática ligada: mediana de quadro de ~100 ms para ~17 ms.
+Medianas de 5 passadas pela página inteira no Chrome com CPU 4x mais lenta, sem placa de vídeo (dezembro de 2026), antes e
+depois da troca de `js/scenes.js` pelos módulos de `js/motion/`. Computador em 1440×900, celular em 390×844 com toque.
+
+| Métrica | Computador antes | Computador depois | Celular antes | Celular depois |
+| --- | --- | --- | --- | --- |
+| Tarefas longas (> 50 ms) | 40 | 4 | 1 | 0 |
+| Recalcular estilo | 2.606 ms | 690 ms | 4.857 ms | 909 ms |
+| Quadro p95 | 150 ms | 66,7 ms | 49,9 ms | 33,4 ms |
+| Quadros desenhados | 233 | 432 | 809 | 888 |
+
+"Depois" é a versão que essa máquina recebe (hero em HTML, porque o 3D é recusado sem aceleração de vídeo). O 3D precisa ser
+conferido em aparelho com placa de vídeo.
 
 ## Testes e QA
 
@@ -312,10 +321,16 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
 ## Movimento (GSAP, Lenis e hero 3D)
 
 - `assets/premium/premium.css` e `premium.js` (nas duas páginas): rolagem suave (Lenis), cursor, botões
-  magnéticos, títulos por linha (SplitText), cortina entre página inicial e catálogo e o carregamento
-  do hero 3D. Com "reduzir movimento" nada disso roda.
+  magnéticos, títulos por linha (SplitText) e a cortina entre página inicial e catálogo. Com "reduzir movimento"
+  nada disso roda. Na página inicial o Lenis roda dentro do laço de `js/motion/core.js` e só com mouse.
 - `assets/vendor/`: GSAP, SplitText e Lenis copiados dos pacotes npm, sem CDN (licenças em LICENCAS.md).
-- `js/hero3d.min.js`: monograma MDN em Three.js, gerado de `tools/hero3d/hero3d.src.js`
-  (`cd tools/hero3d && npm install && npm run build`). Só baixa no computador, depois do load.
+- `js/hero3d.min.js`: letras MDN em Three.js, geradas de `tools/hero3d/hero3d.src.js`
+  (`cd tools/hero3d && npm install && npm run build`). O módulo não tem laço nem ouvintes: `criar()` devolve
+  `medir`, `desenhar`, `reduzir` e `destruir`, e quem chama é `js/motion/hero.js`.
+  - Baixa só depois do load, com WebGL 2 acelerado, sem economia de dados e com mais de 2 GB de memória informada.
+  - Sem isso, ou se o aparelho não acompanhar nem na resolução menor, fica a versão em HTML da mesma história.
+  - Para testar o 3D sem placa de vídeo: `window.MDN_WEBGL_POR_SOFTWARE = true` antes da página carregar.
+- `assets/hero/monumento-*.webp`: imagem parada da mesma cena. Se mudar letras, luz ou câmera, gere de novo a partir
+  do canvas no ponto 0, para a troca continuar imperceptível.
 - A faixa de serviços do catálogo está no HTML (`.ticker`); se a oferta mudar, atualize a lista ali.
 
