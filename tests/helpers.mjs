@@ -24,6 +24,11 @@ export const PAGINAS = [
   { nome: "Página inicial", sigla: "home", path: HOME },
   { nome: "Catálogo", sigla: "catálogo", path: CATALOGO }
 ];
+// Páginas com a lista própria de verificações (18-paginas-novas): entrar em PAGINAS renumeraria os casos antigos
+export const NOVAS = [
+  { nome: "Demonstrações", sigla: "demonstrações", path: "/demonstracoes/" },
+  { nome: "Dúvidas", sigla: "dúvidas", path: "/duvidas/" }
+];
 
 const LOCAIS = new Set(["127.0.0.1", "localhost"]);
 const INTERCEPTADOS = /^https:\/\/(wa\.me|api\.whatsapp\.com|www\.instagram\.com|[a-z0-9-]+\.vercel\.app|www\.estudiomoniquemarques\.com\.br)\//;

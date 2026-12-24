@@ -100,8 +100,33 @@ const fluxos = [
     return { real: `saldo do caixa ${saldo}; placa: "${await page.locator(".toque__estado").textContent()}"; tela visível ${tela}; erros: ${erros.join(" | ") || "nenhum"}`, ok: tela && !erros.length };
   }]
 ];
-for (const [motor, tipo, prefixo] of motores) for (const [num, nome, fluxo] of fluxos) {
-  caso(`${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"), { cat, descricao: `${motor}: ${nome}`, pre: `${motor} instalado pelo Playwright (no CI: npx playwright install --with-deps).`, proc: `Abrir o navegador ${motor} e executar o fluxo: ${nome}`, esperado: "Fluxo concluído sem erros" }, async ({ r }) => {
+// Páginas novas: COMP-101 e 102 (Chromium), 111 e 112 (Firefox), 121 e 122 (WebKit)
+const fluxosNovos = [
+  ["1", "demonstrações: nome, pedido e horário chegam ao painel", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
+    await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(BASE + "/demonstracoes/"); await page.waitForSelector("[data-bancada][data-pronta]");
+    await page.fill("#nome-negocio", "Ateliê da Nita"); const marca = await page.locator(".ex-marca").first().textContent();
+    await page.click("#aba-catalogo"); await page.locator(".ex-loja [data-mais]").first().click(); await page.fill(".ex-pedido [name=quem]", "Marina"); await page.click(".ex-pedido [type=submit]"); await page.waitForSelector(".ex-balao");
+    await page.click("#aba-agenda"); await page.locator(".ex-hora input:not(:disabled)").first().evaluate((e) => e.click()); await page.fill(".ex-resumo [name=nome]", "Marina"); await page.click(".ex-resumo [type=submit]"); await page.waitForSelector(".ex-bilhete:not([hidden])");
+    await page.click("#aba-painel"); await page.waitForSelector(".ex-painel"); const pedidos = await page.locator(".ex-cartao[data-novo]").count();
+    await page.click(".ex-lateral [data-vista=agenda]"); const horarios = await page.locator(".ex-linha[data-novo]").count();
+    const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    return { real: `marca "${marca}"; no painel: ${pedidos} pedido e ${horarios} horário; sobra lateral ${sobra}px; erros: ${erros.join(" | ") || "nenhum"}`, ok: marca === "Ateliê da Nita" && pedidos === 1 && horarios === 1 && sobra <= 0 && !erros.length };
+  }],
+  ["2", "dúvidas abrem e o orçamento em etapas escreve a mensagem", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
+    await page.setViewportSize(CELULAR); await page.goto(BASE + "/duvidas/");
+    const duvida = page.locator("details[data-duvida]").nth(1); await duvida.locator("summary").click(); const abriu = await duvida.evaluate((d) => d.open);
+    await page.locator("main a.button[data-orcamento]").click(); await page.waitForSelector("dialog.orc[open]");
+    await page.locator('.orc [name="orc-ramo"][value="pet"]').evaluate((e) => e.click()); await page.locator(".orc__passos button").nth(4).click();
+    const w = lerWhatsApp(await page.locator("[data-orc-abrir]").getAttribute("href", { timeout: 10000 }));
+    await page.keyboard.press("Escape"); const fechou = await page.evaluate(() => !document.querySelector("dialog.orc").open);
+    return { real: `dúvida abriu ${abriu}; mensagem: ${JSON.stringify(w.texto)}; fechou com Esc ${fechou}; erros: ${erros.join(" | ") || "nenhum"}`, ok: abriu && fechou && w.numero === WA_NUMERO && w.texto.includes("Meu negócio: pet shop") && !erros.length };
+  }]
+];
+const numerar = (prefixo, num, nova) => (nova ? `COMP-1${prefixo.slice(-1)}${num}` : `${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"));
+for (const [motor, tipo, prefixo] of motores) for (const [num, nome, fluxo, nova] of [...fluxos, ...fluxosNovos.map((f) => [...f, true])]) {
+  caso(numerar(prefixo, num, nova), { cat, descricao: `${motor}: ${nome}`, pre: `${motor} instalado pelo Playwright (no CI: npx playwright install --with-deps).`, proc: `Abrir o navegador ${motor} e executar o fluxo: ${nome}`, esperado: "Fluxo concluído sem erros" }, async ({ r }) => {
     const b = await lancar(tipo);
     // no CI os três motores são instalados: se um não abre, o caso falha, para a cobertura não sumir sem ninguém ver
     if (process.env.CI) expect(b.erro, `${motor} precisa abrir no CI`).toBeUndefined();
@@ -156,7 +181,7 @@ caso("COMP-040", { cat, descricao: "Catálogo sem JavaScript: menu em linha e fo
   const fotos = await page.locator(".models img").count();
   await ctx.close();
   r(`links do menu visíveis: ${links}; fotos NFC: ${fotos}`);
-  expect([links, fotos]).toEqual([5, 3]);
+  expect([links, fotos]).toEqual([6, 3]); // Início, Soluções, Projetos, NFC, Demonstrações e Contato
 });
 
 for (const [id, pg] of [["COMP-041", PAGINAS[0]], ["COMP-042", PAGINAS[1]]]) {

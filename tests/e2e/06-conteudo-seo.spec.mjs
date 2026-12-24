@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { caso, expect, abrir, carregarFotosNfc, test, PROD, WA_NUMERO, HOME, CATALOGO, PAGINAS } from "../helpers.mjs";
+import { caso, expect, abrir, carregarFotosNfc, test, PROD, WA_NUMERO, HOME, CATALOGO, PAGINAS, NOVAS } from "../helpers.mjs";
 
 const catC = "Conteúdo, imagens e assets";
 const catS = "SEO e metadados";
@@ -285,7 +285,7 @@ caso("SEO-015", { cat: catS, descricao: "Sitemap lista exatamente os endereços 
   const xml = await (await request.get("/sitemap.xml")).text();
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]).sort();
   r(`sitemap: ${locs.join(", ")}`);
-  expect(locs).toEqual(Object.values(ESPERADO).sort());
+  expect(locs).toEqual([...Object.values(ESPERADO), ...NOVAS.map((n) => `https://www.mdnsolutions.com.br${n.path}`)].sort());
 });
 
 caso("SEO-016", { cat: catS, descricao: "robots.txt libera o site e aponta o sitemap absoluto", proc: "Ler robots.txt", esperado: "User-agent: *, Allow: / e Sitemap: https://www.mdnsolutions.com.br/sitemap.xml" }, async ({ request, r }) => {

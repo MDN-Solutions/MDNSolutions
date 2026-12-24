@@ -19,7 +19,7 @@ const visivelNoTopo = (p) => p && p.topo > -4 && p.topo < p.altura * 0.6;
 
 // 1. Menu principal da página inicial (computador)
 const menuHome = [
-  ["NAV-001", "Projetos", "projetos"], ["NAV-002", "Serviços", "servicos"], ["NAV-004", "Como funciona", "como-funciona"],
+  ["NAV-001", "Projetos", "projetos"], ["NAV-002", "Serviços", "servicos"],
   ["NAV-005", "Sobre", "sobre"], ["NAV-006", "Contato", "contato"]
 ];
 for (const [id, nome, alvo] of menuHome) {
@@ -33,6 +33,20 @@ for (const [id, nome, alvo] of menuHome) {
     expect(visivelNoTopo(p)).toBe(true);
   });
 }
+
+// "Como funciona" saiu do menu do topo para dar lugar a Demonstrações; o caminho agora é o rodapé
+caso("NAV-004", { cat, descricao: 'Página inicial: link "Como funciona" do rodapé leva à seção', proc: `Em ${DESKTOP.width}×${DESKTOP.height}, ir ao fim da página, clicar em "Como funciona" no rodapé e esperar a rolagem parar`, esperado: "A seção #como-funciona começa no terço superior da tela e o endereço termina em #como-funciona" }, async ({ page, r }) => {
+  await abrir(page, HOME, DESKTOP);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await aguardarRolagem(page);
+  const de = await page.evaluate(() => window.scrollY);
+  await page.locator(".footer").getByRole("link", { name: "Como funciona", exact: true }).click();
+  await aguardarRolagem(page, { mudar: true, de });
+  const p = await posicaoDoAlvo(page, "como-funciona");
+  r(`topo da seção a ${p.topo}px (tela de ${p.altura}px), scrollY ${p.y}, hash ${p.hash}`);
+  expect(p.hash).toBe("#como-funciona");
+  expect(visivelNoTopo(p)).toBe(true);
+});
 
 caso("NAV-003", { cat, descricao: 'Página inicial: link "Catálogo" do menu abre o catálogo', proc: 'Em 1280×800, clicar em "Catálogo" no menu do topo', esperado: "Endereço /catalogo/ com título do catálogo" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);

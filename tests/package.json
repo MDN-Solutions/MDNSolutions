@@ -9,7 +9,7 @@
     "test:chromium": "playwright test --project=chromium",
     "test:browsers": "playwright test --project=firefox --project=webkit",
     "test:prod": "PROD_URL=https://www.mdnsolutions.com.br playwright test --project=producao",
-    "validate:html": "html-validate -c .htmlvalidate.json ../index.html ../404.html ../catalogo/index.html",
+    "validate:html": "html-validate -c .htmlvalidate.json ../index.html ../404.html ../catalogo/index.html ../demonstracoes/index.html ../duvidas/index.html",
     "lighthouse": "node scripts/lighthouse.mjs",
     "report": "node scripts/report.mjs"
   },

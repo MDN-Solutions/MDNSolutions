@@ -1,4 +1,4 @@
-// Roda o Lighthouse (celular e computador) na página inicial e no catálogo servidos localmente e grava um
+// Roda o Lighthouse (celular e computador) nas quatro páginas servidas localmente e grava um
 // resumo em docs/qa/lighthouse/resumo.json. Os relatórios completos ficam em tests/test-results/lighthouse/.
 // Uso: CHROME_PATH=/usr/bin/google-chrome node scripts/lighthouse.mjs   (servidor local em :4173)
 import fs from "node:fs";
@@ -10,7 +10,7 @@ import * as chromeLauncher from "chrome-launcher";
 
 const raiz = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const base = process.env.BASE_URL || "http://127.0.0.1:4173";
-const paginas = [["home", "/"], ["catalogo", "/catalogo/"]];
+const paginas = [["home", "/"], ["catalogo", "/catalogo/"], ["demonstracoes", "/demonstracoes/"], ["duvidas", "/duvidas/"]];
 const modos = [["celular", undefined], ["computador", desktopConfig]];
 const pastaCompleta = path.join(raiz, "tests", "test-results", "lighthouse");
 fs.mkdirSync(pastaCompleta, { recursive: true });
