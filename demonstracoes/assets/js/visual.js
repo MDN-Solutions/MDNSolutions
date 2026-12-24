@@ -104,13 +104,15 @@ export function vestir(el, estado, logo) {
   for (const [nome, valor] of [["letra", estado.letra], ["cantos", estado.cantos], ["contorno", p.some ? "sim" : ""]]) { if (valor) el.dataset[nome] = valor; else delete el.dataset[nome]; }
   const css = [`--simbolo: url(/assets/img/objetos/${estado.ramo}-mini.webp)`, `--cor: ${p.cor}`, `--sobre-cor: ${p.sobre}`, `--cor-texto: ${p.link}`];
   if (p.acao !== p.cor) css.push(`--acao: ${p.acao}`);
+  const topo = estado.layout === "cartaz" && estado.exemplo === "site" ? p.chapa : p.fundos[0];
+  let placa = "";
   if (comLogo) {
     css.push(`--logo: url("${logo.url}")`, `--logo-prop: ${logo.prop}`, logo.solido ? "--logo-canto: 6px" : "--logo-canto: 0px");
     // logo sem fundo próprio: se ele quase some no topo do exemplo, ganha uma placa clara ou escura, a que contrastar mais
-    const topo = estado.layout === "cartaz" && estado.exemplo === "site" ? p.chapa : p.fundos[0];
-    if (!logo.solido && contraste(logo.tom, topo) < 2.6) css.push(`--placa: ${contraste(logo.tom, "#ffffff") > contraste(logo.tom, "#17161c") ? "#ffffff" : "#17161c"}`);
+    if (!logo.solido && contraste(logo.tom, topo) < 2.6) placa = contraste(logo.tom, "#ffffff") > contraste(logo.tom, "#17161c") ? "#ffffff" : "#17161c";
+    if (placa) css.push(`--placa: ${placa}`);
   }
   el.style.cssText = `${css.join("; ")};`;
-  el.toggleAttribute("data-placa", !!comLogo && el.style.getPropertyValue("--placa") !== "");
-  return p;
+  el.toggleAttribute("data-placa", placa !== "");
+  return { ...p, atras: placa || topo }; // atras: a cor que fica atrás do logo
 }

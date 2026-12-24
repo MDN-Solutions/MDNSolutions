@@ -34,7 +34,7 @@ const estreita = window.matchMedia("(width < 40em)");
 /* ---------- Escolhas ---------- */
 const estado = { ...PADRAO };
 const extra = { pedido: null }; // o que veio marcado num link, até o orçamento buscar
-let logo = null;
+let logo = null, atrasDoLogo = "";
 const registrar = (nome, dados) => { if (window.MDNEventos) window.MDNEventos.registrar(nome, dados); };
 const sessao = {
   ler(chave) { try { return JSON.parse(sessionStorage.getItem(chave) || "null"); } catch (e) { return null; } },
@@ -140,6 +140,7 @@ function vestir() {
   const p = vestirEl(atual.el, estado, logo);
   raiz.style.setProperty("--cor", p.cor);
   raiz.style.setProperty("--cor-no-escuro", p.noEscuro);
+  atrasDoLogo = p.atras;
   desenharLeitura();
   document.dispatchEvent(new CustomEvent("mdn:demo")); // quem espelha o exemplo (comparação) se refaz
 }
@@ -284,7 +285,7 @@ function pintarLogo(erro = "") {
   $("[data-logo-rotulo]").textContent = logo ? "Trocar imagem" : "Escolher imagem";
   $("[data-logo-erro]").textContent = erro;
   if (!logo) return;
-  $("[data-logo-amostra]").style.cssText = `background-image: url("${logo.url}"); aspect-ratio: ${logo.prop}; background-color: ${atual && atual.el.style.getPropertyValue("--placa") || "transparent"}`;
+  $("[data-logo-amostra]").style.cssText = `background-image: url("${logo.url}"); aspect-ratio: ${logo.prop}; background-color: ${atrasDoLogo}`; // no mesmo fundo do exemplo: um logo escuro sumia no painel
   $("[data-logo-cor]").hidden = !logo.cor;
 }
 async function porLogo(arquivo) {

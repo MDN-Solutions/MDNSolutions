@@ -275,6 +275,28 @@ caso("LOG-003", { cat: lg, descricao: "Placa automática quando o logo some no f
   expect(v).toEqual(["#17161c", "", "#ffffff", ""]); expect(cor).toBe("#0a8f6a"); expect(sem).toEqual(["nome", undefined]);
 });
 
+caso("LOG-004", { cat: lg, descricao: "O logo tem tamanho em todos os exemplos, e a amostra do painel usa o mesmo fundo", proc: "Pôr um logo largo, um quadrado e um alto; em cada um, medir a marca nos quatro exemplos, em computador e celular; comparar o fundo da amostra com o do topo do exemplo", esperado: "Sempre com largura e altura, dentro da tela e com até 230×42 px; amostra com a cor que fica atrás do logo" }, async ({ page, r }) => {
+  await bancada(page); await marcar(page, "input[name=marca][value=logo]"); const ruins = [], medidas = [];
+  for (const [nome, w, h] of [["largo", 400, 50], ["quadrado", 150, 150], ["alto", 50, 150]]) {
+    await porLogo(page, `${nome}.png`, png(w, h, (x, y) => (x < 3 && y < 3 ? [0, 0, 0, 0] : [10, 60, 40, 255])));
+    for (const ap of ["computador", "celular"]) {
+      const b = page.locator(`button[data-aparelho=${ap}]`); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await page.waitForTimeout(300); }
+      for (const aba of ["site", "catalogo", "agenda", "painel"]) {
+        await page.locator(`#aba-${aba}`).click(); await page.waitForSelector(`[data-rolo] > .ex-${{ site: "site", catalogo: "loja", agenda: "agenda", painel: "painel" }[aba]}`);
+        const m = await page.evaluate(() => { const e = document.querySelector("[data-rolo] .ex-marca"), b = getComputedStyle(e, "::before"); return [parseFloat(b.width), parseFloat(b.height), e.getBoundingClientRect().right <= document.querySelector("[data-rolo]").getBoundingClientRect().right + 1]; });
+        medidas.push(`${nome} ${aba} ${Math.round(m[0])}×${Math.round(m[1])}`); if (!(m[0] >= 13 && m[0] <= 230.5 && m[1] >= 41 && m[1] <= 42.5 && m[2])) ruins.push(`${nome}/${ap}/${aba}: ${m}`);
+      }
+    }
+  }
+  await page.locator("#aba-site").click(); await page.waitForSelector("[data-rolo] > .ex-site"); const fundos = [];
+  for (const [tema, layout] of [["claro", "letreiro"], ["escuro", "vitrine"], ["claro", "cartaz"]]) { await marcar(page, `input[name=tema][value=${tema}]`); await marcar(page, `input[name=layout][value=${layout}]`); await page.waitForTimeout(350); fundos.push(await page.evaluate(() => {
+    const x = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true }), cor = (c) => { x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; }; // qualquer formato de cor vira RGB
+    const ex = document.querySelector("[data-rolo] > .ex"), atras = cor(ex.style.getPropertyValue("--placa") || getComputedStyle(ex.querySelector(".ex-topo")).backgroundColor), amostra = cor(getComputedStyle(document.querySelector("[data-logo-amostra]")).backgroundColor);
+    return Math.max(...amostra.map((v, n) => Math.abs(v - atras[n])));
+  })); }
+  r(`${medidas.join("; ")}; diferença do fundo da amostra: ${fundos.map((x) => x.toFixed(1)).join(", ")}`); expect(ruins).toEqual([]); expect(medidas.length).toBe(24); expect(Math.max(...fundos)).toBeLessThan(2.5);
+});
+
 /* ==================== Apresentação ==================== */
 const apr = "Apresentação";
 caso("APR-001", { cat: apr, descricao: "Apresentar amplia o mesmo exemplo, sem perder pedido nem rolagem, e volta com Esc", proc: "Rolar o site, apresentar, ir ao catálogo, pôr um item, voltar ao site, rolar e sair com Esc; abrir o catálogo", esperado: "Tela cheia com as mesmas abas; na saída tudo volta ao lugar, com a rolagem, o pedido e o foco no botão" }, async ({ page, r }) => {
@@ -315,10 +337,10 @@ caso("REA-002", { cat: rea, descricao: "Dá para comparar com o mouse, com os bo
   expect(v[0]).toBe(50); expect(Math.abs(v[1] - 80)).toBeLessThan(1.5); expect(v[2]).toBe(v[1]); expect(v.slice(3)).toEqual([0, 100, 98]); expect(fala).toBe("Só o seu teste"); expect(nota).toContain("Trio Vilela"); expect(depois).toBe("trio");
 });
 
-caso("REA-003", { cat: rea, descricao: "O quadro mostra o teste da pessoa e só baixa imagens quando chega perto", proc: "Contar as capturas de projeto baixadas na abertura; personalizar; ir até o quadro; mudar o nome", esperado: "Nenhuma na abertura; o espelho com o nome e a cor da pessoa, atualizado depois da mudança" }, async ({ page, r }) => {
-  const imagens = []; page.on("request", (q) => /assets\/projects\//.test(q.url()) && imagens.push(q.url().split("/").pop())); await bancada(page); await page.waitForTimeout(800); const antes = imagens.length; await page.fill("#nome-negocio", "Nita Modas"); await page.fill("[data-cor-codigo]", "#0a8f6a"); await page.press("[data-cor-codigo]", "Enter"); await ateReal(page);
+caso("REA-003", { cat: rea, descricao: "O quadro mostra o teste da pessoa e só baixa a captura grande quando chega perto", proc: "Contar as capturas grandes baixadas na abertura (as miniaturas são 'lazy', e a distância é decisão do navegador); personalizar; ir até o quadro; mudar o nome", esperado: "Nenhuma captura grande na abertura; o espelho com o nome e a cor da pessoa, atualizado depois da mudança" }, async ({ page, r }) => {
+  const imagens = []; page.on("request", (q) => /assets\/projects\/.+-(390|780|960|1600)\.webp/.test(q.url()) && imagens.push(q.url().split("/").pop())); await bancada(page); await page.waitForTimeout(800); const antes = imagens.length; await page.fill("#nome-negocio", "Nita Modas"); await page.fill("[data-cor-codigo]", "#0a8f6a"); await page.press("[data-cor-codigo]", "Enter"); await ateReal(page);
   const ver = () => page.evaluate(() => [document.querySelector("[data-cotejo-teste] .ex-marca").textContent, document.querySelector("[data-cotejo-teste] .ex").style.getPropertyValue("--cor")]); const a = await ver(); await page.locator("#nome-negocio").evaluate((c) => { c.value = "Ana"; c.dispatchEvent(new Event("input", { bubbles: true })); }); await expect.poll(async () => (await ver())[0], { timeout: 4000 }).toBe("Ana");
-  r(`na abertura: ${antes}; depois: ${imagens.join(", ")}; ${a}`); expect(antes).toBe(0); expect(a).toEqual(["Nita Modas", "#0a8f6a"]); expect(imagens.some((x) => /monique-desktop-(960|1600)/.test(x))).toBe(true);
+  r(`na abertura: ${antes}; depois: ${imagens.join(", ")}; ${a}`); expect(antes).toBe(0); expect(await page.$$eval(".feito img", (l) => l.map((i) => i.loading))).toEqual(["lazy", "lazy", "lazy", "lazy"]); expect(a).toEqual(["Nita Modas", "#0a8f6a"]); expect(imagens.some((x) => /monique-desktop-(960|1600)/.test(x))).toBe(true);
 });
 
 /* ==================== Passo a passo ==================== */

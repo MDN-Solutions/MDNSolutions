@@ -293,6 +293,12 @@
   font-size: 0;
 }
 
+/* a largura vem do espaço livre do topo, não do conteúdo: no Safari, um max-width em % dentro de uma caixa que se ajusta ao
+   conteúdo dá zero, e o logo sumia */
+.ex[data-marca="logo"] .ex-topo > .ex-marca {
+  flex: 1 1 0;
+}
+
 .ex[data-marca="logo"] .ex-marca::before {
   content: "";
   flex: none;

@@ -138,15 +138,18 @@ const fluxosNovos = [
       return { real: `${link.split("#")[1]}; igual ${dele === meu}; nome "${nome}"; QR ${codigo}; mensagem ${JSON.stringify(texto)}; sobra ${sobra}px; erros: ${erros.join(" | ") || "nenhum"}`, ok: dele === meu && nome === "Ateliê da Nita" && codigo === 1 && texto.includes("Hoje: só no Instagram ou WhatsApp") && texto.includes("Para abrir igual: ") && sobra <= 0 && !erros.length };
     } finally { await outro.close(); }
   }],
-  ["4", "apresentação, logo local e comparação com projeto real", async (page) => {
+  ["4", "logo local, receber outra ideia e voltar à sua, apresentação e comparação com projeto real", async (page) => {
+    page.setDefaultTimeout(15000); // se parar, o erro diz em qual passo
     const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
     await page.setViewportSize({ width: 1440, height: 900 }); await page.goto(BASE + "/demonstracoes/"); await page.waitForSelector("[data-bancada][data-pronta]");
-    await page.setInputFiles("[data-logo-arquivo]", { name: "logo.png", mimeType: "image/png", buffer: fs.readFileSync(path.join(RAIZ, "assets/img/logo.png")) }); await page.waitForFunction(() => document.querySelector("[data-rolo] > .ex").dataset.marca === "logo"); const logo = await page.evaluate(() => (JSON.parse(sessionStorage.getItem("mdn-demo-logo") || "{}").dados || "").slice(0, 10));
+    await page.setInputFiles("[data-logo-arquivo]", { name: "logo.png", mimeType: "image/png", buffer: fs.readFileSync(path.join(RAIZ, "assets/img/logo.png")) }); await page.waitForFunction(() => document.querySelector("[data-rolo] > .ex").dataset.marca === "logo" || document.querySelector("[data-logo-erro]").textContent);
+    const logo = await page.evaluate(() => document.querySelector("[data-logo-erro]").textContent || (JSON.parse(sessionStorage.getItem("mdn-demo-logo") || "{}").dados || "").slice(0, 10)), largura = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("[data-rolo] .ex-marca"), "::before").width));
+    await page.evaluate(() => { location.hash = "#ideia=1&r=loja&n=Loja%20da%20Ana"; }); await page.waitForFunction(() => document.querySelector("[data-rolo] .ex-marca").textContent === "Loja da Ana"); await page.locator("[data-minha]").click(); await page.waitForFunction(() => document.querySelector("[data-rolo] > .ex").dataset.marca === "logo"); const naVolta = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("[data-rolo] .ex-marca"), "::before").width));
     await page.locator("[data-apresentar]").click(); await page.waitForSelector(".apresenta__tela .ex-site"); await page.locator("[data-rolo]").evaluate((e) => { e.scrollTop = 600; }); await page.waitForTimeout(400);
     const junto = await page.evaluate(() => { const q = (e) => e.scrollTop / Math.max(1, e.scrollHeight - e.clientHeight); return Math.abs(q(document.querySelector("[data-rolo]")) - q(document.querySelector(".apresenta__tela .tela__rolo"))); });
     await page.keyboard.press("Escape"); await page.waitForSelector(".palco > .palco__area [data-rolo]"); const altura = await page.locator("[data-rolo]").evaluate((e) => Math.round(e.scrollTop));
     await page.locator("[data-cotejo-quadro]").scrollIntoViewIfNeeded(); await page.waitForSelector("[data-cotejo-teste] .ex"); await page.waitForTimeout(1200); await page.locator('[data-cotejo-ir="100"]').click(); const corte = await page.locator("[data-cotejo-quadro]").evaluate((q) => parseFloat(q.style.getPropertyValue("--corte"))), foto = await page.evaluate(() => { const i = document.querySelector(".cotejo__real"); return i.complete && i.naturalWidth > 0; });
-    return { real: `logo ${logo}; diferença de rolagem ${junto.toFixed(3)}; altura na volta ${altura}; corte ${corte}; captura carregada ${foto}; erros: ${erros.join(" | ") || "nenhum"}`, ok: logo === "data:image" && junto < 0.03 && Math.abs(altura - 600) <= 2 && corte === 100 && foto && !erros.length };
+    return { real: `logo ${logo}, ${largura}px de largura, ${naVolta}px depois de receber outra ideia e voltar; diferença de rolagem ${junto.toFixed(3)}; altura na volta ${altura}; corte ${corte}; captura carregada ${foto}; erros: ${erros.join(" | ") || "nenhum"}`, ok: logo === "data:image" && largura > 30 && naVolta === largura && junto < 0.03 && Math.abs(altura - 600) <= 2 && corte === 100 && foto && !erros.length };
   }]
 ];
 const numerar = (prefixo, num, nova) => (nova ? `COMP-1${prefixo.slice(-1)}${num}` : `${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"));
@@ -158,7 +161,8 @@ for (const [motor, tipo, prefixo] of motores) for (const [num, nome, fluxo, nova
     test.skip(!!b.erro, `${motor} não abriu neste ambiente (${b.erro}); roda no CI`);
     try {
       const ctx = await b.newContext({ locale: "pt-BR" });
-      await ctx.route((u) => !["127.0.0.1", "localhost"].includes(u.hostname), (route) => route.abort());
+      // só http e https: no WebKit as imagens "blob:" da própria página também passam por aqui, e o logo não abria no teste
+      await ctx.route((u) => /^https?:$/.test(u.protocol) && !["127.0.0.1", "localhost"].includes(u.hostname), (route) => route.abort());
       const page = await ctx.newPage();
       const res = await fluxo(page);
       r(`${motor} ${b.version()}: ${res.real}`);
