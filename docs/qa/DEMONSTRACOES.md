@@ -13,8 +13,8 @@ Os números são do site inteiro depois da segunda. Tudo rodou numa máquina de 
 
 | | |
 | --- | --- |
-| Casos | 692 (eram 615 na primeira rodada e 485 antes dela) |
-| Aprovados | 653 |
+| Casos | 695 (eram 615 na primeira rodada e 485 antes dela) |
+| Aprovados | 656 |
 | Reprovados | 0 |
 | Pulados | 39: 26 de Firefox e WebKit pelo Playwright, que rodam no CI, e 13 que leem o site publicado |
 | Navegador | Chrome 159 |
@@ -30,7 +30,8 @@ Na primeira rodada, três casos mudaram porque o site mudou:
 
 Na segunda, três foram ajustados sem afrouxar: DEMO-015 separa arquivo do próprio site de envio, DEMO-020 escolhe o último dia livre
 (dependia da hora em que rodava) e CMP-003 olha só a tela do exemplo, porque a comparação traz uma cópia dela. ORC-016 a ORC-018
-ficaram mais exigentes: conferem também se algum texto passa da própria caixa.
+ficaram mais exigentes: conferem também se algum texto passa da própria caixa. Os casos do axe-core agora reprovam texto da mesma cor
+do fundo, que ele só devolve como "incompleto".
 
 ### O que a segunda rodada precisava provar
 
@@ -39,17 +40,18 @@ ficaram mais exigentes: conferem também se algum texto passa da própria caixa.
 | Links compartilhados: montar, copiar, abrir em outra sessão, continuar o pedido | IDE-001, IDE-004 a IDE-009, IDE-016, COMP-103, COMP-113 e COMP-123 |
 | Configurações inválidas: link cortado, de outra versão, gigante, com código ou com soluções que não existem; cor e imagem que não servem | IDE-002, IDE-003, IDE-010, IDE-022, IDE-025, PER-003 e LOG-002 |
 | Retorno à página: recarregar, sair e voltar pelo menu, voltar e avançar do navegador, abrir outro link, internet lenta, navegador sem armazenamento | IDE-011 a IDE-013, IDE-017, IDE-019, IDE-021, IDE-023, IDE-024 e EST-003 |
-| Limpeza das personalizações, com "Desfazer" | IDE-014, IDE-018, IDE-020 e LOG-003 |
+| Limpeza das personalizações, com "Desfazer" | IDE-014, IDE-018, IDE-020, LOG-003 e EST-004 (o "Desfazer" à vista em qualquer tela) |
 | Nada pessoal no link nem na rede | IDE-003, IDE-007, IDE-009 e LOG-001 |
 | Contraste em qualquer cor | PER-001 (24.576 combinações, todas com 4,5:1 ou mais) e PER-002 (cores lidas na tela) |
 | Computador e celular | EST-010 a EST-015 (de 320 a 1920 px), PER-005 a PER-007 e as versões de 390 px dos fluxos |
-| Teclado, leitor de tela e movimento reduzido | IDE-015, REA-002, GUI-001 a GUI-003, EST-020 a EST-033 e EST-040 |
+| Teclado, leitor de tela e movimento reduzido | IDE-015, REA-002, GUI-001 a GUI-003, EST-020 a EST-033, EST-040, EST-041 (mouse em cima, pressionado e foco) e EST-042 (texto selecionado) |
 
 O QR Code é feito aqui, sem biblioteca. Fora da suíte, 172 códigos (versões 1 a 20) foram lidos por outro programa: todos certos.
 
 ### O que reprovou no GitHub
 
-O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem mudar nada, 2. O `e229d2b` passou aqui e teve 2.
+O commit `efd337a` passou aqui e teve 4 reprovações no GitHub; repetindo sem mudar nada, 2. O `e229d2b` passou aqui e teve 2, e o
+`3dda3aa`, 1 (COMP-124 de novo, agora só na conferência final).
 
 | Caso | Causa | O que foi feito |
 | --- | --- | --- |
@@ -180,6 +182,10 @@ Na segunda rodada:
 | Voltando no navegador entre dois links, a tela mostrava uma ideia e o endereço outra | Os dois andam juntos (IDE-024) |
 | Com o cursor no nome, o campo continuava com o nome antigo quando chegava uma ideia | O campo acompanha (IDE-018) |
 | Tocar na aba que já estava aberta apagava o horário marcado | Só volta ao alto da tela (EST-003) |
+| Em celulares baixos e deitados, o aviso com "Desfazer" ou "Tentar de novo" nascia fora da tela ou atrás do cabeçalho | Com o exemplo fora da vista, o aviso vai para o pé da janela (EST-004) |
+| "Link copiado" aparecia em branco sobre o botão branco | O botão cheio só troca o texto (EST-022 e EST-023) |
+| O sinal de "feito" nos 4 passos saía torto, parecendo um X | O mesmo desenho do Compartilhar |
+| Texto selecionado sobre fundo claro ficava quase invisível, no site inteiro | Violeta cheio com texto branco, em todas as páginas (EST-042) |
 
 ## Telas
 
