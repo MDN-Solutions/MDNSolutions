@@ -6,7 +6,7 @@
  *     rolagem automática (window.MDNLenis).
  *  2. Âncoras suaves que atualizam o endereço; o link "Pular para o conteúdo" continua nativo.
  *  3. Cortina na ida e volta entre a página inicial e o catálogo (a volta é CSS: classe curtain-in no <head>).
- *  4. Cursor que segue o mouse e botões magnéticos (só mouse).
+ *  4. Cursor que segue o mouse e botões magnéticos (só mouse). O rótulo vem do HTML: data-cursor="Explorar" no que abre algo.
  *  5. Títulos revelados linha a linha ao entrar na tela.
  * O hero 3D da página inicial fica em js/motion/hero.js.
  * Com "reduzir movimento" nada disso roda e o site fica como antes.
@@ -26,7 +26,11 @@
   const nucleo = window.MDNMotion && window.MDNMotion.core;
   let lenis = null;
   if (window.Lenis && (!nucleo || mouse)) {
-    lenis = new window.Lenis({ autoRaf: !nucleo, lerp: 0.12, wheelMultiplier: 1 });
+    lenis = new window.Lenis({
+      autoRaf: !nucleo, lerp: 0.12, wheelMultiplier: 1,
+      // caixa de texto cheia e tudo o que tem rolagem própria: a roda rola o que está embaixo do ponteiro, não a página
+      prevent: (no) => no.matches("textarea") ? no.scrollHeight > no.clientHeight + 1 : no.matches("[data-rolagem-propria], dialog")
+    });
     window.MDNLenis = lenis;
     if (nucleo) {
       let andando = false;
@@ -91,20 +95,34 @@
     const rotulo = cursor.firstChild;
     const irX = gsap.quickTo(cursor, "x", { duration: 0.45, ease: "power3" });
     const irY = gsap.quickTo(cursor, "y", { duration: 0.45, ease: "power3" });
-    const verProjeto = ".case__link, .case__media, .project a[target='_blank'], .project__media";
-    window.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      cursor.classList.add("is-on");
-      irX(e.clientX); irY(e.clientY);
-      const sobre = e.target.closest ? e.target : null;
-      const ver = sobre && sobre.closest(verProjeto);
+    let x = -1, y = -1, visto = 0, depois = 0;
+    // rótulo só onde o clique abre alguma coisa (data-cursor); nos outros links e botões, só o anel maior
+    const avaliar = (alvo) => {
+      const sobre = alvo && alvo.closest ? alvo : null;
+      const ver = sobre && sobre.closest("[data-cursor]");
       cursor.classList.toggle("is-view", !!ver);
       cursor.classList.toggle("is-link", !ver && !!(sobre && sobre.closest("a, button, select, summary, label")));
-      if (ver) rotulo.textContent = "Abrir";
+      if (ver) rotulo.textContent = ver.getAttribute("data-cursor");
+    };
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (x < 0) gsap.set(cursor, { x: e.clientX, y: e.clientY }); // a primeira vez nasce no ponteiro, sem atravessar a tela
+      x = e.clientX; y = e.clientY;
+      cursor.classList.add("is-on");
+      irX(x); irY(y);
+      avaliar(e.target);
     }, { passive: true });
+    // a página anda embaixo do mouse parado: sem conferir de novo, o rótulo ficava preso em cima de outro conteúdo
+    const reavaliar = () => { visto = performance.now(); if (x >= 0) avaliar(document.elementFromPoint(x, y)); };
+    window.addEventListener("scroll", () => {
+      window.clearTimeout(depois);
+      depois = window.setTimeout(reavaliar, 140);
+      if (performance.now() - visto > 140) reavaliar();
+    }, { passive: true });
+    document.addEventListener("mdn:modal", () => window.setTimeout(reavaliar, 60));
     document.addEventListener("pointerdown", () => cursor.classList.add("is-down"));
     document.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
-    document.documentElement.addEventListener("pointerleave", () => cursor.classList.remove("is-on"));
+    document.documentElement.addEventListener("pointerleave", () => { x = -1; cursor.classList.remove("is-on"); });
 
     document.querySelectorAll(".button--primary, .button--secondary, .button--ghost, .header__cta, .site-nav__cta").forEach((botao) => {
       if (botao.closest(".header__panel, .site-nav")) { if (!botao.matches(".header__cta, .site-nav__cta")) return; }

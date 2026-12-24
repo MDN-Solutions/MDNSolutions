@@ -15,7 +15,7 @@
  *   q  história  o avanço da cena (com palco fixo, a distância rolada com ele preso; data-lead desconta o trecho
  *                em que o palco já está preso, mas ainda coberto pela cena anterior)
  *   x  saída     depois da história (com data-tail, a "cortina" em que a próxima seção cobre o palco)
- *   st estação   0 a N-1, com pausas (data-stations="N", data-hold)
+ *   st estação   0 a N-1, com pausas (data-stations="N", data-hold; data-rest: descanso extra na primeira)
  *
  * Modos (html[data-scenes], definidos por window.MDNMotion no <head>): "pin" (palcos fixos), "lite" (telas
  * pequenas) ou ausente (movimento reduzido, sem suporte ou erro: página estática com todo o conteúdo).
@@ -57,6 +57,7 @@
   let paused = false;
   let failed = false;
   let ended = false;
+  let modal = false;
   let reported = "";
 
   let scroller = null; // rolagem suave (assets/premium/premium.js), quando existe
@@ -91,6 +92,7 @@
     lead: 0,
     stations: number(el.dataset.stations, 0),
     hold: clamp(number(el.dataset.hold, 0.2), 0, 0.45),
+    rest: clamp(number(el.dataset.rest, 0), 0, 0.4),
     end: el.dataset.q === "end",
     enabled: false,
     pinned: false,
@@ -224,7 +226,7 @@
         else { s.cur[key] += diff * k; moving = moving || s.cur[key] !== s.tgt[key]; }
         if (s.cur[key] !== s.v[key]) { s.v[key] = s.cur[key]; changed = true; }
       }
-      if (s.stations > 1) s.v.st = station(s.cur.q, s.stations, s.hold);
+      if (s.stations > 1) s.v.st = station((s.cur.q - s.rest) / (1 - s.rest), s.stations, s.hold);
 
       // só pede will-change enquanto a cena está perto da tela
       const near = y + vh * 1.5 > s.top && y - vh * 0.5 < s.top + s.height;
@@ -311,12 +313,15 @@
     window.scrollTo({ top, behavior: "instant" });
   }
 
+  // rolagem em que a estação i de um palco fixo está inteira na tela
+  const stationTop = (s, i) => start(s) + (s.rest + (1 - s.rest) * (i / Math.max(1, s.stations - 1))) * storyLength(s);
+
   // leva a rolagem ao ponto do trilho em que o projeto indicado está em destaque
   function goToPanel(panel, behavior) {
     const s = scenes.find((item) => item.el === panel.closest("[data-pin]"));
     if (!s || !s.pinned || s.stations < 2) return false;
     const index = Number.parseInt(panel.dataset.railPanel || "0", 10);
-    window.scrollTo({ top: start(s) + (index / (s.stations - 1)) * storyLength(s), behavior: behavior === "jump" ? "instant" : behavior });
+    window.scrollTo({ top: stationTop(s, index), behavior: behavior === "jump" ? "instant" : behavior });
     return true;
   }
   const panelOf = (hash) => {
@@ -395,7 +400,9 @@
     });
     on(window, "hashchange", syncHash);
     ["wheel", "touchstart", "keydown", "pointerdown"].forEach((name) => on(window, name, () => { userMoved = true; }, { passive: true, once: true }));
-    on(document, "visibilitychange", () => (document.hidden ? pause() : resume()));
+    on(document, "visibilitychange", () => (document.hidden || modal ? pause() : resume()));
+    // visor de projetos aberto (assets/premium/visor.js): a página atrás não gasta nenhum quadro
+    on(document, "mdn:modal", (event) => { modal = event.detail.aberto; if (modal) pause(); else resume(); });
     on(document, "click", onClick);
     on(document, "focusin", onFocus);
     listen(reduceQuery, relayout);
@@ -449,7 +456,7 @@
     setScroller(fn, drop) { scroller = fn; dropScroller = drop; }, // fn(agora) → true enquanto a rolagem suave ainda anda
     scenes: null,
     list: scenes,
-    tilt, clearTilts, goToPanel,
+    tilt, clearTilts, goToPanel, stationTop, start, storyLength,
     isRunning: () => raf !== 0,
   });
 })();

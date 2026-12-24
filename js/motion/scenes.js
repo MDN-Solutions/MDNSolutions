@@ -22,6 +22,7 @@
 
   let cells = []; // [elemento, propriedade] que este arquivo escreveu, para limpar
   let layers = []; // <i> criados aqui
+  let flags = []; // [elemento, classe] ligadas por este arquivo
   let measures = [];
 
   // devolve um escritor que só toca no estilo quando o texto muda
@@ -38,6 +39,12 @@
     parent.insertBefore(el, first ? parent.firstChild : null);
     layers.push(el);
     return el;
+  }
+  // classe ligada e desligada só quando muda; some na limpeza
+  function flag(el, name) {
+    let last = false;
+    flags.push([el, name]);
+    return (on) => { if (on !== last) { last = on; el.classList.toggle(name, on); } };
   }
   const css = (el, name, fallback) => getComputedStyle(el).getPropertyValue(name).trim() || fallback;
   const violet = (el) => { const c = css(el, "--c-violet", "139 108 255"); return (a) => `rgb(${c} / ${n(a, 2)})`; };
@@ -77,7 +84,7 @@
         const num = layer(el, "case__num");
         num.textContent = String(i + 1).padStart(2, "0");
         const p = {
-          i, o: 0, land: 1, color: violet(media),
+          el, i, o: 0, land: 1, color: violet(media), focus: flag(el, "is-focus"),
           opacity: cell(el, "opacity"), transform: cell(el, "transform"),
           num: cell(num, "translate"),
           border: cell(media, "borderColor"), shadow: cell(media, "boxShadow"), media: cell(media, "transform"),
@@ -96,6 +103,14 @@
           p.phoneOpacity(p.land >= 1 ? "" : n(p.land, 3));
         };
         return p;
+      });
+      // uma luz por projeto, na cor do site dele
+      const glow = layer(sheet, "projects__glow", "div", true);
+      const lights = panels.map((p) => {
+        const light = document.createElement("i");
+        light.style.setProperty("--p", p.el.style.getPropertyValue("--p"));
+        glow.appendChild(light);
+        return cell(light, "opacity");
       });
       const names = $$(s.el, ".rail-nav__name").map((el) => cell(el, "opacity"));
       const line = cell($(s.el, ".rail-nav__line i"), "scale");
@@ -121,9 +136,11 @@
           p.media(`translate3d(${n(o * 7, 3)}cqw, 0, 0)`);
           p.body(`${n(o * -3, 3)}cqw 0`);
           p.tilted();
+          p.focus(oa < 0.3 && p.land > 0.98);
+          lights[p.i](n(1 - oa, 3));
         }
         names.forEach((w, i) => w(n(0.6 + clamp(1 - Math.abs(st - i)) * 0.4, 3)));
-        line(`${n(st / 2)} 1`);
+        line(`${n(st / Math.max(1, panels.length - 1))} 1`);
       };
     },
 
@@ -432,6 +449,7 @@
     shines.splice(0).flat().forEach((el) => { el.style.removeProperty("--gx"); el.style.removeProperty("--gy"); });
     cells.splice(0).forEach(([el, prop]) => { el.style[prop] = ""; });
     layers.splice(0).forEach((el) => el.remove());
+    flags.splice(0).forEach(([el, name]) => el.classList.remove(name));
     measures = [];
     core.list.forEach((s) => { s.update = null; s.panels = null; });
   }

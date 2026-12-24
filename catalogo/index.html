@@ -76,6 +76,7 @@
   <script src="/assets/vendor/SplitText.min.js" defer></script>
   <script src="/assets/vendor/lenis.min.js" defer></script>
   <script src="/assets/premium/premium.js" defer></script>
+  <script src="/assets/premium/funcoes.js" defer></script>
 </head>
 <body>
   <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
@@ -165,39 +166,42 @@
       <div class="container">
         <div class="section-head">
           <h2 class="section-head__title" id="solucoes-titulo">Soluções</h2>
-          <p class="section-head__desc">Toque em uma solução para pedir orçamento pelo WhatsApp. Valores sob consulta.</p>
+          <p class="section-head__desc">Toque em uma solução para pedir orçamento pelo WhatsApp. <span data-com-pedido hidden>Quer mais de uma? Use o + e monte um pedido só. </span>Valores sob consulta.</p>
+          <!-- "Qual é o seu negócio?" e a folha do pedido: montados por assets/premium/pedido.js. Sem JS ficam os links. -->
+          <div class="guia" data-guia hidden></div>
         </div>
 
         <div class="areas">
           <!-- A -->
           <section class="area" id="presenca" aria-labelledby="presenca-titulo">
+            <div class="area__grid">
             <div class="area__head">
               <p class="area__letter" aria-hidden="true">A</p>
               <h3 class="area__title" id="presenca-titulo">Presença digital</h3>
               <p class="area__desc">Sua empresa encontrada, bem apresentada e fácil de contatar.</p>
               <a class="link-arrow" href="#projetos"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg><span>Ver sites que já fizemos</span></a>
             </div>
-            <div class="area__body" style="display:grid;gap:var(--s6)">
+            <div class="area__body">
               <ul class="svc-list" role="list">
-                <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20landing%20page." target="_blank" rel="noopener">
+                <li data-solucao="landing" data-nome="Landing page" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20landing%20page." target="_blank" rel="noopener">
                   <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-landing"></use></svg></span>
                   <span class="svc__text"><span class="svc__name">Landing pages</span><span class="svc__desc">Para campanhas, lançamentos e captar clientes.</span></span>
                   <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                   <span class="sr-only">Pedir orçamento de landing page pelo WhatsApp (abre em nova aba)</span>
                 </a></li>
-                <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20site%20profissional." target="_blank" rel="noopener">
+                <li data-solucao="site" data-nome="Site profissional" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20site%20profissional." target="_blank" rel="noopener">
                   <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"></use></svg></span>
                   <span class="svc__text"><span class="svc__name">Sites profissionais</span><span class="svc__desc">Sua empresa, seus serviços e seu portfólio em um só endereço.</span></span>
                   <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                   <span class="sr-only">Pedir orçamento de site profissional pelo WhatsApp (abre em nova aba)</span>
                 </a></li>
-                <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20cat%C3%A1logo%20ou%20card%C3%A1pio%20digital." target="_blank" rel="noopener">
+                <li data-solucao="catalogo" data-nome="Catálogo ou cardápio digital" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20cat%C3%A1logo%20ou%20card%C3%A1pio%20digital." target="_blank" rel="noopener">
                   <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg></span>
                   <span class="svc__text"><span class="svc__name">Catálogos e cardápios digitais</span><span class="svc__desc">Produtos organizados e fáceis de compartilhar no WhatsApp.</span></span>
                   <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                   <span class="sr-only">Pedir orçamento de catálogo ou cardápio digital pelo WhatsApp (abre em nova aba)</span>
                 </a></li>
-                <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20dom%C3%ADnio%20e%20publica%C3%A7%C3%A3o%20de%20site." target="_blank" rel="noopener">
+                <li data-solucao="dominio" data-nome="Domínio e publicação" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20dom%C3%ADnio%20e%20publica%C3%A7%C3%A3o%20de%20site." target="_blank" rel="noopener">
                   <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"></use></svg></span>
                   <span class="svc__text"><span class="svc__name">Domínios e publicação</span><span class="svc__desc">Seu site no ar, com endereço próprio.</span></span>
                   <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
@@ -213,43 +217,46 @@
                 <p class="note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span>Domínio, hospedagem e manutenção podem ter custos separados.</span></p>
               </div>
             </div>
+            </div>
           </section>
 
           <!-- B -->
           <section class="area" id="sistemas" aria-labelledby="sistemas-titulo">
+            <div class="area__grid">
             <div class="area__head">
               <p class="area__letter" aria-hidden="true">B</p>
               <h3 class="area__title" id="sistemas-titulo">Sistemas e gestão</h3>
               <p class="area__desc">Ferramentas sob medida para organizar a rotina e os números do negócio.</p>
             </div>
             <ul class="svc-list" role="list">
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20sistema%20personalizado." target="_blank" rel="noopener">
+              <li data-solucao="sistema" data-nome="Sistema personalizado" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20sistema%20personalizado." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-blocks"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Sistemas personalizados</span><span class="svc__desc">Feitos para o processo da sua empresa.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de sistema personalizado pelo WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20site%20ou%20plataforma%20de%20cadastro." target="_blank" rel="noopener">
+              <li data-solucao="cadastro" data-nome="Plataforma de cadastro" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20site%20ou%20plataforma%20de%20cadastro." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-form"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Sites e plataformas de cadastro</span><span class="svc__desc">Formulários e registros organizados e fáceis de consultar.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de site ou plataforma de cadastro pelo WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20painel%20administrativo." target="_blank" rel="noopener">
+              <li data-solucao="painel" data-nome="Painel administrativo" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20painel%20administrativo." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-dashboard"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Painéis administrativos</span><span class="svc__desc">As informações do negócio em uma tela só.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de painel administrativo pelo WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20agendamento%20e%20gest%C3%A3o." target="_blank" rel="noopener">
+              <li data-solucao="agenda" data-nome="Agendamento" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20agendamento%20e%20gest%C3%A3o." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Agendamento e gestão</span><span class="svc__desc">Solicitações, horários e etapas da operação em ordem.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de agendamento e gestão pelo WhatsApp (abre em nova aba)</span>
               </a></li>
             </ul>
+            </div>
 
-            <article class="flow area__full" id="mdn-flow" aria-labelledby="flow-titulo">
+            <article class="flow" id="mdn-flow" aria-labelledby="flow-titulo">
               <div class="flow__copy">
                 <span class="tag tag--solid">Produto próprio da MDN</span>
                 <h4 class="flow__title" id="flow-titulo">MDN Flow: controle financeiro e fluxo de caixa</h4>
@@ -280,50 +287,53 @@
 
           <!-- C -->
           <section class="area" id="comunicacao" aria-labelledby="comunicacao-titulo">
+            <div class="area__grid">
             <div class="area__head">
               <p class="area__letter" aria-hidden="true">C</p>
               <h3 class="area__title" id="comunicacao-titulo">Comunicação e conexão</h3>
               <p class="area__desc">Menos passos entre o cliente e a sua empresa: ele toca, escaneia ou clica e já está falando com você.</p>
             </div>
             <ul class="svc-list" role="list">
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20integra%C3%A7%C3%A3o%20com%20WhatsApp." target="_blank" rel="noopener">
+              <li data-solucao="whatsapp" data-nome="Integração com WhatsApp" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20integra%C3%A7%C3%A3o%20com%20WhatsApp." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Integração com WhatsApp</span><span class="svc__desc">Botões que abrem a conversa com a mensagem pronta.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de integração com WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20formul%C3%A1rio%20de%20contato." target="_blank" rel="noopener">
+              <li data-solucao="formulario" data-nome="Formulário de contato" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20formul%C3%A1rio%20de%20contato." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-form"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Formulários de contato</span><span class="svc__desc">Pedidos e dúvidas chegando organizados.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de formulário de contato pelo WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20links%20personalizados." target="_blank" rel="noopener">
+              <li data-solucao="links" data-nome="Links personalizados" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20links%20personalizados." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Links personalizados</span><span class="svc__desc">Um link para cada canal, campanha ou produto.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de links personalizados pelo WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20integra%C3%A7%C3%A3o%20com%20Instagram." target="_blank" rel="noopener">
+              <li data-solucao="instagram" data-nome="Integração com Instagram" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20integra%C3%A7%C3%A3o%20com%20Instagram." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-instagram"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Integração com Instagram</span><span class="svc__desc">Do perfil para o seu site, catálogo ou WhatsApp.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de integração com Instagram pelo WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20QR%20Codes." target="_blank" rel="noopener">
+              <li data-solucao="qr" data-nome="QR Code" data-solucao-ao-lado><a class="svc" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20QR%20Codes." target="_blank" rel="noopener">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-qr"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">QR Codes</span><span class="svc__desc">Do material impresso direto para o digital.</span></span>
                 <span class="svc__go"><span>Orçamento</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg></span>
                 <span class="sr-only">Pedir orçamento de QR Codes pelo WhatsApp (abre em nova aba)</span>
               </a></li>
-              <li><a class="svc" href="#nfc">
+              <li data-solucao="nfc" data-nome="Placa NFC" data-solucao-ao-lado><a class="svc" href="#nfc">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-smartphone-nfc"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Produtos NFC</span><span class="svc__desc">Placas que abrem o Google, o Instagram ou o WhatsApp com um toque.</span></span>
                 <span class="svc__go"><span>Ver modelos</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg></span>
               </a></li>
             </ul>
+            </div>
           </section>
         </div>
+        <div class="bandeja" data-bandeja="#orcamento" data-botao="button button--primary button--sm" hidden></div>
       </div>
     </section>
 
@@ -335,40 +345,68 @@
           <p class="section-head__desc">Trabalhos reais da MDN, com capturas das telas publicadas.</p>
         </div>
         <ul class="projects" role="list">
-          <li><article class="project" aria-labelledby="p-monique">
+          <li><article class="project" aria-labelledby="p-monique" data-project data-id="studio-monique-marques" style="--p: 205 168 108">
             <div class="project__media">
               <img src="/assets/projects/monique-desktop-960.webp" srcset="/assets/projects/monique-desktop-720.webp 720w, /assets/projects/monique-desktop-960.webp 960w, /assets/projects/monique-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Studio Monique Marques no computador">
               <div class="project__phone"><img src="/assets/projects/monique-mobile-390.webp" srcset="/assets/projects/monique-mobile-200.webp 200w, /assets/projects/monique-mobile-390.webp 390w, /assets/projects/monique-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
             </div>
             <div class="project__body">
               <p class="project__cat">Landing page de salão</p>
               <h3 class="project__name" id="p-monique">Studio Monique Marques</h3>
               <p class="project__desc">Serviços, galeria, antes e depois e agendamento pelo WhatsApp, com domínio próprio.</p>
-              <a class="link-arrow" href="https://www.estudiomoniquemarques.com.br/" target="_blank" rel="noopener"><span>Conhecer projeto</span><span class="sr-only"> Studio Monique Marques (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              <div class="project__actions">
+                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site do Studio Monique Marques</span></button>
+                <a class="link-arrow" href="https://www.estudiomoniquemarques.com.br/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Studio Monique Marques (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              </div>
             </div>
           </article></li>
-          <li><article class="project" aria-labelledby="p-tiopet">
+          <li><article class="project" aria-labelledby="p-tiopet" data-project data-id="tio-pet" style="--p: 74 150 222">
             <div class="project__media">
               <img src="/assets/projects/tiopet-desktop-960.webp" srcset="/assets/projects/tiopet-desktop-720.webp 720w, /assets/projects/tiopet-desktop-960.webp 960w, /assets/projects/tiopet-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Tio Pet no computador">
               <div class="project__phone"><img src="/assets/projects/tiopet-mobile-390.webp" srcset="/assets/projects/tiopet-mobile-200.webp 200w, /assets/projects/tiopet-mobile-390.webp 390w, /assets/projects/tiopet-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
             </div>
             <div class="project__body">
               <p class="project__cat">Site de pet shop</p>
               <h3 class="project__name" id="p-tiopet">Tio Pet</h3>
               <p class="project__desc">Banho e tosa, MotoDog e atalhos de agendamento pelo celular.</p>
-              <a class="link-arrow" href="https://tio-pet.vercel.app/" target="_blank" rel="noopener"><span>Conhecer projeto</span><span class="sr-only"> Tio Pet (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              <div class="project__actions">
+                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site do Tio Pet</span></button>
+                <a class="link-arrow" href="https://tio-pet.vercel.app/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Tio Pet (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              </div>
             </div>
           </article></li>
-          <li><article class="project" aria-labelledby="p-trio">
+          <li><article class="project" aria-labelledby="p-trio" data-project data-id="trio-vilela" style="--p: 226 172 44">
             <div class="project__media">
               <img src="/assets/projects/trio-desktop-960.webp" srcset="/assets/projects/trio-desktop-720.webp 720w, /assets/projects/trio-desktop-960.webp 960w, /assets/projects/trio-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Trio Vilela no computador">
               <div class="project__phone"><img src="/assets/projects/trio-mobile-390.webp" srcset="/assets/projects/trio-mobile-200.webp 200w, /assets/projects/trio-mobile-390.webp 390w, /assets/projects/trio-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
             </div>
             <div class="project__body">
               <p class="project__cat">Site de banda</p>
               <h3 class="project__name" id="p-trio">Trio Vilela</h3>
               <p class="project__desc">Apresentação, galeria, vídeos, eventos e contato pelo WhatsApp.</p>
-              <a class="link-arrow" href="https://trio-vilela.vercel.app/" target="_blank" rel="noopener"><span>Conhecer projeto</span><span class="sr-only"> Trio Vilela (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              <div class="project__actions">
+                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site do Trio Vilela</span></button>
+                <a class="link-arrow" href="https://trio-vilela.vercel.app/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Trio Vilela (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              </div>
+            </div>
+          </article></li>
+          <li><article class="project" aria-labelledby="p-make" data-project data-id="make-express" style="--p: 232 52 138">
+            <div class="project__media">
+              <img src="/assets/projects/makeexpress-desktop-960.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w, /assets/projects/makeexpress-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Loja online da Make Express no computador">
+              <div class="project__phone"><img src="/assets/projects/makeexpress-mobile-390.webp" srcset="/assets/projects/makeexpress-mobile-200.webp 200w, /assets/projects/makeexpress-mobile-390.webp 390w, /assets/projects/makeexpress-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
+              <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" hidden></button>
+            </div>
+            <div class="project__body">
+              <p class="project__cat">Catálogo digital</p>
+              <h3 class="project__name" id="p-make">Make Express</h3>
+              <p class="project__desc">Produtos por categoria, busca e pedido enviado pronto para o WhatsApp.</p>
+              <div class="project__actions">
+                <button class="button button--ghost button--sm" type="button" data-visor hidden>Explorar aqui<span class="sr-only"> o site da Make Express</span></button>
+                <a class="link-arrow" href="https://make-express.vercel.app/" target="_blank" rel="noopener"><span>Abrir o site</span><span class="sr-only"> Make Express (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              </div>
             </div>
           </article></li>
           <li><article class="project" aria-labelledby="p-flow">
@@ -379,19 +417,7 @@
               <p class="project__cat">Sistema financeiro</p>
               <h3 class="project__name" id="p-flow">MDN Flow</h3>
               <p class="project__desc">Produto da MDN para receitas, despesas e saldo do negócio.</p>
-              <a class="link-arrow" href="#mdn-flow"><span>Ver recursos</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg></a>
-            </div>
-          </article></li>
-          <li><article class="project" aria-labelledby="p-make">
-            <div class="project__media">
-              <img src="/assets/projects/makeexpress-desktop-960.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w, /assets/projects/makeexpress-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 360px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Loja online da Make Express no computador">
-              <div class="project__phone"><img src="/assets/projects/makeexpress-mobile-390.webp" srcset="/assets/projects/makeexpress-mobile-200.webp 200w, /assets/projects/makeexpress-mobile-390.webp 390w, /assets/projects/makeexpress-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
-            </div>
-            <div class="project__body">
-              <p class="project__cat">Catálogo digital</p>
-              <h3 class="project__name" id="p-make">Make Express</h3>
-              <p class="project__desc">Produtos por categoria, busca e pedido enviado pronto para o WhatsApp.</p>
-              <a class="link-arrow" href="https://make-express.vercel.app/" target="_blank" rel="noopener"><span>Conhecer projeto</span><span class="sr-only"> Make Express (abre em nova aba)</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+              <a class="link-arrow project__all" href="#mdn-flow"><span>Ver recursos</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg></a>
             </div>
           </article></li>
           <li><article class="project" aria-labelledby="p-cadastro">
@@ -477,7 +503,7 @@
             <input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="80" required aria-describedby="e-nome">
             <p class="field__error" id="e-nome" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>Informe seu nome.</p>
           </div>
-          <div class="field">
+          <div class="field" data-campo-solucao>
             <label for="f-solucao">Solução desejada <span aria-hidden="true">*</span></label>
             <select id="f-solucao" name="solucao" required aria-describedby="e-solucao">
               <option value="">Escolha uma opção</option>
@@ -499,6 +525,11 @@
               <option>Outro</option>
             </select>
             <p class="field__error" id="e-solucao" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-alert"></use></svg>Selecione uma solução.</p>
+          </div>
+          <div class="field field--pedido" data-campo-pedido hidden>
+            <p class="field__rotulo" id="r-pedido">Soluções no pedido</p>
+            <ul class="chips" role="list" aria-labelledby="r-pedido" data-lista-pedido></ul>
+            <a class="field__mudar" href="#solucoes">Mudar soluções</a>
           </div>
           <div class="field">
             <label for="f-empresa">Empresa <span class="field__opt">(opcional)</span></label>

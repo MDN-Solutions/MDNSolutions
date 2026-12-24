@@ -118,7 +118,7 @@
 
 .hero__recent-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.625rem;
   perspective: 60rem;
 }
@@ -159,6 +159,12 @@
   outline: 2px solid var(--mdn-violet-soft);
   outline-offset: 4px;
   border-radius: 0.5rem;
+}
+
+@media (width < 100em) {
+  .hero__recent-extra {
+    display: none;
+  }
 }
 
 /* a prévia que voa leva só a imagem: o nome fica */
@@ -205,9 +211,11 @@
     transition: transform 0.45s var(--ease-out);
   }
 
-  /* as três telas formam um arco voltado para quem lê */
-  .hero__recent-list > :nth-child(1) img { transform: perspective(40rem) rotateY(16deg); transform-origin: 100% 50%; }
-  .hero__recent-list > :nth-child(3) img { transform: perspective(40rem) rotateY(-16deg); transform-origin: 0 50%; }
+  /* as quatro telas formam um arco voltado para quem lê */
+  .hero__recent-list > :nth-child(1) img { transform: perspective(40rem) rotateY(20deg); transform-origin: 100% 50%; }
+  .hero__recent-list > :nth-child(2) img { transform: perspective(40rem) rotateY(7deg); transform-origin: 100% 50%; }
+  .hero__recent-list > :nth-child(3) img { transform: perspective(40rem) rotateY(-7deg); transform-origin: 0 50%; }
+  .hero__recent-list > :nth-child(4) img { transform: perspective(40rem) rotateY(-20deg); transform-origin: 0 50%; }
   .hero__recent-list > * .hero__recent-link:is(:hover, :focus-visible, .is-flying) img { transform: none; }
 }
 
