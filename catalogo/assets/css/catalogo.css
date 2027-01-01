@@ -303,7 +303,10 @@ a:hover { color: var(--white); }
 /* Projetos */
 .projects { display: grid; gap: var(--s5); padding: 0; list-style: none; }
 @media (min-width: 640px) { .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s6); } }
+@media (min-width: 1024px) { .projects { gap: var(--s6); } }
+/* o que não é trabalho de cliente fica num grupo à parte, com nome próprio */
+.projects__outros { display: grid; gap: var(--s2); margin: var(--s16) 0 var(--s6); }
+.projects__subtitulo { font-size: var(--t-h3); }
 /* --p: canais RGB da cor do site do cliente (style no <article>) */
 .project { --p: var(--mdn-violet-rgb); position: relative; display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: radial-gradient(90% 60% at 50% 108%, rgb(var(--p) / 0.13), transparent 75%), var(--bg); }
 .project__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #0C0C12; }
@@ -331,7 +334,7 @@ a:hover { color: var(--white); }
 .project__all::after { content: ""; position: absolute; inset: 0; }
 
 /* Mock conceitual de cadastro (dados fictícios) */
-.mock { display: grid; grid-template-rows: auto 1fr 1fr auto; gap: 8px; height: 100%; padding: 14px; font-size: 0.875rem; line-height: 1.25; color: var(--text); background: #0E0E15; }
+.mock { display: grid; grid-template-rows: auto repeat(2, minmax(auto, 3.25rem)) auto; align-content: center; gap: 8px; height: 100%; padding: clamp(14px, 6%, 28px); font-size: 0.875rem; line-height: 1.25; color: var(--text); background: #0E0E15; }
 .mock__row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid rgb(245 245 247 / 0.14); border-radius: 6px; }
 .mock__row span { color: var(--muted); }
 .mock__btn { padding: 7px; border-radius: 6px; background: var(--purple); font-weight: 700; text-align: center; }

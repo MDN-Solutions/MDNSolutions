@@ -952,16 +952,16 @@
         <div class="container">
           <aside class="product" data-reveal="zoom" data-spotlight aria-labelledby="product-title">
             <div class="product__visual">
-              <!-- Tela real do MDN Flow (Receitas e despesas). Os dois destaques são recortes da própria tela,
-                   em outra profundidade, e por isso ficam escondidos dos leitores de tela (alt vazio). -->
+              <!-- Tela do MDN Flow (Receitas e despesas) com lançamentos de exemplo, feita por tools/flow/gerar.mjs. Os dois destaques
+                   são recortes dela, em outra profundidade, e por isso ficam escondidos dos leitores de tela (alt vazio). -->
               <div class="product__art" data-stage="flow">
                 <div class="product__world">
                   <figure class="flow flow--shot">
                     <img
-                      src="assets/flow/flow-app.webp"
-                      srcset="assets/flow/flow-app-sm.webp 900w, assets/flow/flow-app.webp 1600w"
+                      src="assets/flow/flow-exemplo-1600.webp"
+                      srcset="assets/flow/flow-exemplo-900.webp 900w, assets/flow/flow-exemplo-1600.webp 1600w"
                       sizes="(min-width: 60em) 60vw, 92vw"
-                      alt="Tela Receitas e despesas do MDN Flow: filtros por período, tipo, situação, conta e categoria, totais de receitas, despesas e resultado, e os botões Nova despesa e Nova receita. Menu lateral com Dashboard, Agenda, Clientes, Produtos e serviços, Contas a pagar, Contas a receber, Transferências, Notas fiscais e Relatórios."
+                      alt="Tela Receitas e despesas do MDN Flow: filtros por período, tipo, situação, conta e categoria, totais de receitas, despesas e resultado, seis lançamentos de exemplo e os botões Nova despesa e Nova receita. Menu lateral com Dashboard, Agenda, Clientes, Produtos e serviços, Contas a pagar, Contas a receber, Transferências, Notas fiscais e Relatórios."
                       width="1600"
                       height="742"
                       loading="lazy"
@@ -972,15 +972,15 @@
                     <img src="assets/flow/flow-menu.webp" alt="" width="373" height="317" loading="lazy" decoding="async" />
                   </div>
                   <div class="flow flow--totals" aria-hidden="true">
-                    <img src="assets/flow/flow-totais.webp" alt="" width="1078" height="103" loading="lazy" decoding="async" />
+                    <img src="assets/flow/flow-exemplo-totais.webp" alt="" width="1078" height="103" loading="lazy" decoding="async" />
                   </div>
                 </div>
               </div>
-              <p class="product__caption">Tela de receitas e despesas do MDN Flow.</p>
+              <p class="product__caption">Receitas e despesas no MDN Flow. Os lançamentos são de exemplo.</p>
             </div>
             <div class="product__copy">
               <p class="product__kicker">Produto próprio</p>
-              <h3 class="product__title" id="product-title">MDN Flow</h3>
+              <h2 class="product__title" id="product-title">MDN Flow</h2>
               <p class="product__text">
                 Sistema de gestão financeira para negócios: controle de receitas, despesas e saldo.
               </p>
@@ -1106,44 +1106,16 @@
       </section>
 
       <!-- ==================== CLIENTES ==================== -->
-      <!-- Faixa de logos em loop. A lista aparece 2x: a cópia (aria-hidden) fecha o loop sem "pulo".
-           Para incluir um cliente: coloque o SVG em assets/clients/ e repita o <li> nos dois grupos. -->
+      <!-- Uma linha parada, cada cliente uma vez. Para incluir um: o SVG em assets/clients/ e um <li>. Nome e logo só com autorização -->
       <section class="clients" data-parada="Clientes" aria-labelledby="clientes-title">
         <div class="container">
           <h2 class="clients__title" id="clientes-title">Clientes que confiam na MDN Solutions</h2>
-        </div>
-        <div class="clients__viewport">
-          <ul class="clients__track">
-              <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/fuctura.svg" alt="" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/assis-tattoo.svg" alt="" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide" aria-hidden="true"><img src="assets/clients/analu-store.svg" alt="" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/trio-vilela.svg" alt="" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/cliente-l.svg" alt="" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/fuctura.svg" alt="" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/assis-tattoo.svg" alt="" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide" aria-hidden="true"><img src="assets/clients/analu-store.svg" alt="" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/trio-vilela.svg" alt="" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/cliente-l.svg" alt="" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/fuctura.svg" alt="" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/assis-tattoo.svg" alt="" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide" aria-hidden="true"><img src="assets/clients/analu-store.svg" alt="" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/trio-vilela.svg" alt="" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/cliente-l.svg" alt="" width="969" height="749" loading="lazy" decoding="async" /></li>
+          <ul class="clients__lista">
+            <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
+            <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
+            <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
+            <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
+            <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
           </ul>
         </div>
       </section>

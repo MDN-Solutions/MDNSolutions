@@ -353,6 +353,15 @@
   transform: scaleX(1);
 }
 
+/* No trecho que tem link próprio (Projetos, no catálogo), só ele fica marcado: dois sublinhados não dizem onde se está */
+.header__nav:has([aria-current="location"]) .header__nav-link[aria-current="page"]:not(:hover) {
+  color: var(--c-chalk);
+}
+
+.header__nav:has([aria-current="location"]) .header__nav-link[aria-current="page"]::after {
+  transform: scaleX(0);
+}
+
 /* ---------- Ações: orçamento e botão do menu ---------- */
 
 .header__actions {
@@ -904,5 +913,39 @@ main[inert] ~ aside .wa-float {
 
   .footer__qr {
     display: block;
+  }
+}
+
+/* ==========================================================================
+   Alto contraste do sistema (forced-colors)
+   O navegador troca as cores da página, e o que só se via pela cor some: o que está escolhido ganha a cor de seleção da pessoa.
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  :is([aria-pressed="true"], [aria-selected="true"], a[aria-current], button[aria-current]),
+  input:checked + span,
+  label:has(> input:checked) {
+    border-color: Highlight !important;
+    background: Highlight !important;
+    color: HighlightText !important;
+    forced-color-adjust: none;
+  }
+
+  :is([aria-pressed="true"], [aria-selected="true"], button[aria-current], input:checked + span, label:has(> input:checked)) :not(img) {
+    background: none !important;
+    color: inherit !important;
+  }
+
+  .header__nav:has([aria-current="location"]) .header__nav-link[aria-current="page"] {
+    background: none !important;
+    color: LinkText !important;
+  }
+
+  /* uma linha encosta na outra: o fundo que o navegador põe atrás do texto cortava a de cima */
+  .letreiro,
+  .letreiro * {
+    color: CanvasText !important;
+    text-shadow: none !important;
+    forced-color-adjust: none;
   }
 }
