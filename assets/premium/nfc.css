@@ -79,7 +79,7 @@
 .tl__estrelas { display: flex; justify-content: center; gap: 0.1875rem; margin-top: 0.625rem; color: #ffc53d; }
 .tl__estrelas svg { width: 1.3125rem; height: 1.3125rem; fill: currentColor; }
 .tl__caixa { height: 4.25rem; margin-top: 1.125rem; padding: 0.5rem 0.625rem; border: 1px solid rgb(255 255 255 / 0.18); border-radius: 0.625rem; color: #a3a2b0; font-size: 0.6875rem; }
-.tl__botao { margin-top: 0.75rem; padding: 0.5rem; border-radius: 999px; background: #2f6bea; font-weight: 650; text-align: center; }
+.tl__botao { margin-top: 0.75rem; padding: 0.5rem; border-radius: 999px; background: #2860d4; font-weight: 650; text-align: center; }
 
 .tl--whatsapp { background: #0e1713; }
 .tl__contato { display: flex; align-items: center; gap: 0.5rem; margin: -1.25rem -0.75rem 0; padding: 1.125rem 0.75rem 0.625rem; background: #14251d; }
@@ -96,7 +96,7 @@
 .tl__perfil b { height: 0.375rem; border-radius: 1rem; background: rgb(255 255 255 / 0.24); }
 .tl__perfil b:nth-child(2) { width: 80%; }
 .tl__perfil b:nth-child(3) { width: 55%; }
-.tl--instagram .tl__botao { background: #d8437f; }
+.tl--instagram .tl__botao { background: #bd2f68; }
 .tl__grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.1875rem; margin-top: 0.75rem; }
 .tl__grade i { aspect-ratio: 1; border-radius: 0.1875rem; background: linear-gradient(135deg, #3b2a6b, #7b3ff2); }
 .tl__grade i:nth-child(3n + 2) { background: linear-gradient(135deg, #d8437f, #ee8a2c); }
