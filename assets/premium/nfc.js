@@ -39,9 +39,11 @@ const QR = (() => {
   return `<svg viewBox="0 0 21 21" aria-hidden="true"><path fill-rule="evenodd" d="${d}${olho(0, 0)}${olho(14, 0)}${olho(0, 14)}"/></svg>`;
 })();
 
+// devolve se a simulação está montada: sem o GSAP ela não funciona, e funcoes.js avisa no lugar dos botões
 export function iniciar(raiz) {
   const gsap = window.gsap;
-  if (!raiz || !gsap || raiz.querySelector(".placa")) return;
+  if (!raiz || !gsap) return false;
+  if (raiz.querySelector(".placa")) return true;
   const $ = (s) => raiz.querySelector(s);
   const palco = $(".toque__palco");
   palco.innerHTML = `
@@ -166,4 +168,5 @@ export function iniciar(raiz) {
     }, { threshold: 0.7 });
     visto.observe(palco);
   }
+  return true;
 }

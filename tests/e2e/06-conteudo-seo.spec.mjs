@@ -359,3 +359,18 @@ caso("SEO-025", { cat: catS, descricao: "Títulos diferentes em cada página", p
   r(t.join(" | "));
   expect(new Set(t).size).toBe(3);
 });
+
+caso("CONT-022", { cat: catC, descricao: "Mesmo ano no rodapé de todas as páginas, e é o ano atual", proc: "Ler o © de cada página hoje e com o relógio do navegador em 2031", esperado: "O ano do relógio, igual em todas" }, async ({ page, r }) => {
+  const res = [];
+  for (const quando of [null, new Date("2031-06-15T12:00:00Z")]) {
+    if (quando) await page.clock.setFixedTime(quando);
+    for (const p of [...PAGINAS, ...NOVAS]) { await abrir(page, p.path, { width: 1280, height: 800 }); res.push([quando ? 2031 : new Date().getFullYear(), Number((await page.locator("footer.footer, footer.site-footer").innerText()).match(/©\s*(\d{4})/)[1]), p.sigla]); }
+  }
+  r(res.map((x) => `${x[2]}: ${x[1]}`).join("; ")); for (const [esperado, lido] of res) expect(lido).toBe(esperado);
+});
+
+caso("CONT-023", { cat: catC, descricao: "O Instagram tem um só desenho, e nenhum texto fala da MDN como se fosse outra empresa", proc: "Comparar o símbolo do Instagram das quatro páginas e procurar 'informado pela MDN'", esperado: "Mesmo desenho em todas; nenhuma ocorrência" }, async ({ request, r }) => {
+  const desenhos = new Map(); let frases = 0;
+  for (const p of [...PAGINAS, ...NOVAS]) { const html = await (await request.get(p.path)).text(); const s = html.match(/<symbol id="(?:i|icon)-instagram"[^>]*>([\s\S]*?)<\/symbol>/)[1].replace(/\s+/g, " ").replace(/ ?\/>/g, "/>").replace(/> </g, "><").trim(); desenhos.set(s, [...(desenhos.get(s) || []), p.sigla]); frases += (html.match(/informado pela MDN/g) || []).length; }
+  r(`${desenhos.size} desenho(s): ${[...desenhos.values()].join(" | ")}; frases: ${frases}`); expect(desenhos.size).toBe(1); expect(frases).toBe(0);
+});

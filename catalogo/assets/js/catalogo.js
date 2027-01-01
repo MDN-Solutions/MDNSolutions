@@ -1,8 +1,9 @@
 /* MDN Solutions — Catálogo
    1. Menu do celular (padrão "disclosure": botão com aria-expanded + aria-controls)
-   2. Indicação da seção atual no menu e nas categorias de soluções (aria-current="location")
+   2. Indicação da seção atual no menu (aria-current="location")
    3. Formulário de contato: monta a mensagem e abre o WhatsApp oficial
    4. Botão flutuante do WhatsApp no celular, visível depois da abertura
+   5. Ano atual no rodapé
    Sem dependências. Sem JavaScript, o menu aparece aberto em linha e os links continuam funcionando. */
 (function () {
   "use strict";
@@ -59,18 +60,13 @@
   }
 
   /* 2. Seção atual ------------------------------------------------------- */
-  var groups = [
-    Array.prototype.slice.call(document.querySelectorAll(".site-nav__link")),
-    Array.prototype.slice.call(document.querySelectorAll(".subnav__link"))
-  ].map(function (links) {
-    return links
-      .map(function (link) {
-        return { link: link, target: document.getElementById(link.hash.slice(1)) };
-      })
-      .filter(function (item) {
-        return item.target;
-      });
-  });
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".site-nav__link"))
+    .map(function (link) {
+      return { link: link, target: document.getElementById(link.hash.slice(1)) };
+    })
+    .filter(function (item) {
+      return item.target;
+    });
 
   var ticking = false;
 
@@ -79,22 +75,20 @@
     var headerHeight = header ? header.offsetHeight : 0;
     var line = headerHeight + window.innerHeight * 0.3;
 
-    groups.forEach(function (items) {
-      var current = null;
-      var bestTop = -Infinity;
-      items.forEach(function (item) {
-        var rect = item.target.getBoundingClientRect();
-        // A seção vigente é a que começou mais perto (acima) da linha de leitura
-        // e ainda não terminou abaixo do cabeçalho.
-        if (rect.top <= line && rect.bottom > headerHeight && rect.top > bestTop) {
-          bestTop = rect.top;
-          current = item;
-        }
-      });
-      items.forEach(function (item) {
-        if (item === current) item.link.setAttribute("aria-current", "location");
-        else item.link.removeAttribute("aria-current");
-      });
+    var current = null;
+    var bestTop = -Infinity;
+    sections.forEach(function (item) {
+      var rect = item.target.getBoundingClientRect();
+      // A seção vigente é a que começou mais perto (acima) da linha de leitura
+      // e ainda não terminou abaixo do cabeçalho.
+      if (rect.top <= line && rect.bottom > headerHeight && rect.top > bestTop) {
+        bestTop = rect.top;
+        current = item;
+      }
+    });
+    sections.forEach(function (item) {
+      if (item === current) item.link.setAttribute("aria-current", "location");
+      else item.link.removeAttribute("aria-current");
     });
   };
 
@@ -105,7 +99,7 @@
     }
   };
 
-  if (groups.some(function (items) { return items.length; })) {
+  if (sections.length) {
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate);
     update();
@@ -218,6 +212,8 @@
         }
       });
     });
+
+    form.querySelector(".quote__submit").disabled = false; // daqui em diante quem envia é este arquivo (o HTML traz o botão travado)
   }
 
   /* 4. Botão flutuante do WhatsApp: aparece fora da abertura e do contato ------ */
@@ -237,4 +233,9 @@
       waFloat.classList.add("is-shown");
     }
   }
+
+  /* 5. Ano no rodapé ---------------------------------------------------------- */
+  Array.prototype.slice.call(document.querySelectorAll("[data-year]")).forEach(function (el) {
+    el.textContent = new Date().getFullYear();
+  });
 })();

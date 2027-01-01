@@ -895,3 +895,10 @@ main[inert] ~ .tour,
     margin-top: 1.5rem;
   }
 }
+
+/* ---------- Uma função foi pedida e o arquivo dela não chegou (funcoes.js) ---------- */
+.aviso-falha {
+  max-width: 30rem;
+  color: var(--mdn-text);
+  font-size: var(--mdn-fs-small);
+}

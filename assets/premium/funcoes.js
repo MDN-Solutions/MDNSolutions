@@ -36,6 +36,12 @@
     script.onload = script.onerror = ok;
     document.head.appendChild(script);
   });
+  // a função foi pedida e o arquivo não chegou: diz ali mesmo, em vez de deixar o botão sem resposta
+  const avisar = (depoisDe, texto) => {
+    let aviso = depoisDe.parentElement.querySelector(".aviso-falha");
+    if (!aviso) { aviso = document.createElement("p"); aviso.className = "aviso-falha"; aviso.setAttribute("role", "status"); depoisDe.after(aviso); }
+    aviso.textContent = texto;
+  };
   // chama fn uma vez, quando o elemento estiver a cerca de uma tela de distância
   const aoChegarPerto = (el, fn) => {
     if (!el) return;
@@ -105,12 +111,17 @@
   /* ---------- Caixa de exemplo do MDN Flow ---------- */
   document.querySelectorAll("[data-caixa]").forEach((botao) => {
     let folha = null; // o estilo, uma vez só
-    botao.addEventListener("click", () => Promise.all([modulo("caixa"), (folha = folha || estilo("caixa"))]).then(([m]) => m.abrir(botao.closest(".flow__shots"), botao)).catch(falha));
+    botao.addEventListener("click", () => Promise.all([modulo("caixa"), (folha = folha || estilo("caixa"))]).then(([m]) => m.abrir(botao.closest(".flow__shots"), botao)).catch((erro) => { falha(erro); avisar(botao, "O caixa de exemplo não carregou. Confira a internet e recarregue a página."); }));
   });
 
   /* ---------- Simulação da placa NFC ---------- */
   const toque = document.querySelector("[data-toque]"); // escondido até o módulo montar: quem marca a distância é a seção
-  aoChegarPerto(toque && toque.parentElement, () => Promise.all([modulo("nfc"), estilo("nfc")]).then(([m]) => m.iniciar(toque)).catch(falha));
+  const semToque = (erro) => { // sem o desenho os botões não fazem nada: saem, e o lugar deles explica
+    falha(erro);
+    toque.querySelectorAll(".toque__modelos, .toque__acao, .toque__palco").forEach((el) => el.remove());
+    toque.querySelector(".toque__estado").textContent = "A simulação não carregou. Confira a internet e recarregue a página.";
+  };
+  aoChegarPerto(toque && toque.parentElement, () => Promise.all([modulo("nfc"), estilo("nfc")]).then(([m]) => { if (!m.iniciar(toque)) throw new Error("a simulação da placa precisa do GSAP"); }).catch(semToque));
 })();
 
 /*
