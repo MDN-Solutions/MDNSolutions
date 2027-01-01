@@ -30,7 +30,8 @@ export function iniciar(api, secao) {
     corte.value = v;
     corte.setAttribute("aria-valuetext", v > 95 ? "Só o seu teste" : v < 5 ? "Só o projeto real" : `${Math.round(v)}% do seu teste`);
   }
-  function contar() { if (!contados.has(projeto)) { contados.add(projeto); api.registrar("compare_real_project", { projeto: projetos[projeto].link.split("#")[1] }); } }
+  // quem já mexeu não tem o corte puxado de volta para o meio pela demonstração da chegada (vigia, lá embaixo)
+  function contar() { vigia.disconnect(); if (!contados.has(projeto)) { contados.add(projeto); api.registrar("compare_real_project", { projeto: projetos[projeto].link.split("#")[1] }); } }
 
   function pintar() {
     const p = projetos[projeto], fino = estreita.matches, forma = fino ? "mobile" : "desktop", tipo = p.tipo.charAt(0).toLowerCase() + p.tipo.slice(1);
@@ -53,6 +54,7 @@ export function iniciar(api, secao) {
   quadro.addEventListener("pointerdown", (e) => {
     if (e.button || e.target.closest("button")) return;
     const seguir = (x) => { const r = quadro.getBoundingClientRect(); por(((x.clientX - r.left) / r.width) * 100); }, soltar = () => { quadro.removeEventListener("pointermove", seguir); contar(); };
+    vigia.disconnect();
     quadro.setPointerCapture(e.pointerId);
     seguir(e);
     quadro.addEventListener("pointermove", seguir);
