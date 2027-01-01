@@ -28,7 +28,9 @@ export const PAGINAS = [
 export const NOVAS = [
   { nome: "Demonstrações", sigla: "demonstrações", path: "/demonstracoes/" },
   { nome: "Dúvidas", sigla: "dúvidas", path: "/duvidas/" },
-  { nome: "Orçamento", sigla: "orçamento", path: "/orcamento/" }
+  { nome: "Orçamento", sigla: "orçamento", path: "/orcamento/" },
+  { nome: "Sites em Olinda e Recife", sigla: "olinda e recife", path: "/criacao-de-sites-olinda-recife/" },
+  { nome: "Privacidade", sigla: "privacidade", path: "/privacidade/" }
 ];
 
 const LOCAIS = new Set(["127.0.0.1", "localhost"]);

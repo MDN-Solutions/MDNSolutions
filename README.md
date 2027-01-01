@@ -89,6 +89,8 @@ O site apresenta a empresa, seus projetos, seu catálogo de soluções e experi�
 | [`/demonstracoes/`](https://www.mdnsolutions.com.br/demonstracoes/) | Experiências configuráveis para visualizar exemplos de site, catálogo, agenda e painel. |
 | [`/duvidas/`](https://www.mdnsolutions.com.br/duvidas/) | Respostas para dúvidas comuns antes do contato. |
 | [`/orcamento/`](https://www.mdnsolutions.com.br/orcamento/) | O orçamento em cinco etapas, aberto direto: o endereço para compartilhar. |
+| [`/criacao-de-sites-olinda-recife/`](https://www.mdnsolutions.com.br/criacao-de-sites-olinda-recife/) | Para quem procura "criação de sites" na região: projetos daqui, por onde começar em cada ramo e o que muda preço e prazo. |
+| [`/privacidade/`](https://www.mdnsolutions.com.br/privacidade/) | O que fica no navegador, o que vai para o WhatsApp e como está a medição. |
 | `404.html` | Página apresentada para endereços não encontrados. |
 
 ## Principais experiências
@@ -146,6 +148,8 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 ├── demonstracoes/             # Experiências interativas
 ├── duvidas/                   # Perguntas frequentes
 ├── orcamento/                 # Orçamento em etapas com endereço próprio
+├── criacao-de-sites-olinda-recife/ # Página de serviço local
+├── privacidade/               # Aviso de privacidade
 ├── css/                       # Estilos globais, componentes, seções e cenas
 ├── js/                        # Navegação, interações e motor de movimento
 ├── assets/                    # Fontes, imagens, ícones e recursos locais
@@ -177,7 +181,7 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 | `docs/` | Guias funcionais, eventos e documentação de QA. | Antes de alterar regras documentadas. |
 | `tests/e2e/` | Casos Playwright organizados por área de comportamento. | Ao criar ou corrigir testes ponta a ponta. |
 | `tests/scripts/` | Utilitários para relatórios, Lighthouse e capturas. | Ao automatizar uma tarefa de manutenção. |
-| `tools/partes/` | Menu, rodapé, número do WhatsApp e mensagens: um lugar para todas as páginas. | Ao mudar qualquer um deles. |
+| `tools/partes/` | Menu, rodapé, número do WhatsApp, mensagens e a chave da medição: um lugar para todas as páginas. | Ao mudar qualquer um deles. |
 | `tools/` | Fontes e geradores de conteúdo/arte. | Ao regenerar assets derivados. |
 | `.github/workflows/` | Rotinas de validação contínua. | Ao mudar o pipeline de QA. |
 
@@ -309,7 +313,7 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 
 - O domínio canônico do projeto é `https://www.mdnsolutions.com.br/`.
 - `robots.txt` aponta para `sitemap.xml`; atualize o sitemap quando uma página pública for adicionada ou removida.
-- `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la. A de `/orcamento/` sai de `tools/compartilhar/gerar.mjs`.
+- `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la. As de `/orcamento/` e `/criacao-de-sites-olinda-recife/` saem de `tools/compartilhar/gerar.mjs`.
 - Canonical, Open Graph e dados estruturados devem permanecer coerentes com o conteúdo visível e com o domínio publicado.
 - `vercel.json` concentra as regras de headers e cache. Confira o impacto de cache ao substituir arquivos mantendo o mesmo nome.
 
@@ -411,6 +415,8 @@ qualidade ~70): elas são a maior parte do peso da página.
 | `/demonstracoes/` | Como ficaria para o negócio de quem visita, e o comparador de soluções |
 | `/duvidas/` | Perguntas antes de contratar |
 | `/orcamento/` | As cinco etapas abertas de uma vez; sem JavaScript, o caminho do WhatsApp |
+| `/criacao-de-sites-olinda-recife/` | A busca por "criação de sites" em Olinda e Recife. Só fatos confirmados: preço, prazo em dias, endereço e horário entram quando a MDN informar |
+| `/privacidade/` | O que o site guarda e envia. PRI-002 compara o texto com o que o navegador registra |
 
 - Um menu só, igual nas cinco páginas: Soluções, Projetos, Demonstrações, Sobre, Dúvidas e o botão "Pedir orçamento". Cinco itens
   cabem numa linha a partir de 960 px e no menu do celular sem rolagem (FLU-005). Antes de pôr o sexto, tire um.

@@ -10,7 +10,7 @@ import * as chromeLauncher from "chrome-launcher";
 
 const raiz = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const base = process.env.BASE_URL || "http://127.0.0.1:4173";
-const paginas = [["home", "/"], ["catalogo", "/catalogo/"], ["demonstracoes", "/demonstracoes/"], ["duvidas", "/duvidas/"], ["orcamento", "/orcamento/"]];
+const paginas = [["home", "/"], ["catalogo", "/catalogo/"], ["demonstracoes", "/demonstracoes/"], ["duvidas", "/duvidas/"], ["orcamento", "/orcamento/"], ["olinda-recife", "/criacao-de-sites-olinda-recife/"], ["privacidade", "/privacidade/"]];
 const modos = [["celular", undefined], ["computador", desktopConfig]];
 const pastaCompleta = path.join(raiz, "tests", "test-results", "lighthouse");
 fs.mkdirSync(pastaCompleta, { recursive: true });

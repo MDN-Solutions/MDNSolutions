@@ -1,5 +1,5 @@
 // O HTML do cabeçalho, do botão de WhatsApp e do rodapé. Quem grava nas páginas é atualizar.mjs; os dados estão em dados.mjs.
-import { ano, descricao, instagram, mensagens, menu, numero, regiao, rodape as linksDoRodape } from "./dados.mjs";
+import { ano, descricao, instagram, legais, medicao, mensagens, menu, numero, regiao, rodape as linksDoRodape } from "./dados.mjs";
 
 // (81) 99857-6040
 export const telefone = (n) => n.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
@@ -109,5 +109,15 @@ export const rodape = (p) => `<footer class="footer" data-sem-flutuante data-par
   </div>
   <div class="container footer__bottom">
     <p>© <span data-year>${ano}</span> MDN Solutions. Todos os direitos reservados.</p>
+    <ul class="footer__legais">
+      ${legais.map((item) => link(p, "footer__link", item)).join("\n      ")}
+    </ul>
   </div>
 </footer>`;
+
+// o trecho "Medição de visitas" da página de privacidade: acompanha a chave, para o texto nunca dizer uma coisa e o site fazer outra
+export const textoDaMedicao = () => (medicao
+  ? `<p>O site conta visitas com o Umami, um serviço que não usa cookies. Cada visita registra a página aberta, o site de onde você veio, o idioma e o tamanho da tela. Pela conexão, o serviço também sabe o país, o navegador e o tipo de aparelho.</p>
+<p>Alguns toques são contados, como “Falar no WhatsApp” e “Pedir orçamento”, só com o nome da ação e a parte da página. Nome, telefone, mensagem e nome do negócio nunca são enviados.</p>
+<p>Se o seu navegador pede para não ser seguido (Do Not Track ou Global Privacy Control), nada é contado.</p>`
+  : `<p>Hoje o site não conta visitas nem toques. Se isso mudar, este trecho passa a dizer qual serviço é usado e o que ele registra.</p>`);

@@ -1,0 +1,99 @@
+/* ==========================================================================
+   /privacidade/: texto para ser lido de uma vez, com o assunto à esquerda e a resposta à direita.
+   ========================================================================== */
+
+.privado {
+  padding-top: calc(var(--header-h) + 1.25rem);
+  padding-bottom: clamp(3rem, 2rem + 5vw, 7rem);
+}
+
+.privado__titulo {
+  margin-top: 1.25rem;
+  font-size: clamp(2.5rem, 1.7rem + 3.2vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.privado__lead {
+  max-width: 40rem;
+}
+
+.privado__parte {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--c-line);
+}
+
+.privado__lead + .privado__parte {
+  margin-top: 3.5rem;
+}
+
+.privado__parte h2 {
+  font-size: var(--fs-h3);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.privado__parte > div {
+  display: grid;
+  gap: 1rem;
+  max-width: 42rem;
+  color: var(--c-chalk);
+}
+
+.privado__parte a {
+  color: var(--c-paper);
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 0.3em;
+}
+
+.privado__parte a:hover {
+  text-decoration-color: currentColor;
+}
+
+.privado__lista {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.privado__lista > div {
+  display: grid;
+  gap: 0.125rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--c-line);
+}
+
+.privado__lista dt {
+  color: var(--c-white);
+  font-weight: 620;
+}
+
+.privado__lista dd {
+  margin: 0;
+}
+
+.privado__data {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--c-line);
+  color: var(--c-pencil);
+  font-size: var(--fs-sm);
+}
+
+@media (width >= 40em) {
+  .privado__lista > div {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (width >= 60em) {
+  .privado__parte {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 3rem;
+  }
+}
