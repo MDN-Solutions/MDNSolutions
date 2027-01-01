@@ -1555,13 +1555,16 @@
 
 .comparador__testar,
 .comparador__levar {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  width: fit-content;
   min-height: var(--tap);
 }
 
 .comparador__levar {
-  padding: 0.375rem 0.9375rem;
+  margin-top: 0.25rem;
+  padding: 0.375rem clamp(0.5rem, 3vw, 0.9375rem);
+  white-space: nowrap;
   border-radius: var(--r-pill);
   background: var(--mdn-violet);
   color: #fff;
@@ -1570,10 +1573,6 @@
 
 .comparador__levar:hover {
   background: var(--mdn-violet-hover);
-}
-
-.comparador__acoes td > * {
-  margin: 0 1rem 0.25rem 0;
 }
 
 .comparador__vazio {

@@ -63,30 +63,36 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.75rem;
+  gap: 0.75rem;
   margin-top: 2.25rem;
 }
 
-.contact__social {
+/* dúvidas, quem já é cliente e Instagram: caminhos ao lado dos dois botões */
+.contact__outros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 1rem;
+}
+
+.contact__outros a {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--c-line-strong);
-  color: var(--c-paper); /* os anéis e o halo da cena passam atrás dele: precisa de folga de contraste */
+  color: var(--c-paper); /* os anéis e o halo da cena passam atrás: precisa de folga de contraste */
   font-size: var(--fs-sm);
-  transition:
-    border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease;
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color var(--dur-fast) ease;
 }
 
-.contact__social:hover {
-  border-color: var(--c-white);
-  color: var(--c-white);
+.contact__outros a:hover {
+  text-decoration-color: var(--c-white);
 }
 
 @media (width < 30em) {
-  .contact__actions .button {
+  .contact__actions :is(.button, .contact__converge) {
     width: 100%;
   }
 }

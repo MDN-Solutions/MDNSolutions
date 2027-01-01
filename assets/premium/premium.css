@@ -209,11 +209,10 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
   transition: scale 0.8s var(--mdn-ease-out);
 }
 
-/* catálogo em tela pequena: o canto direito é do WhatsApp */
+/* No celular e no tablet o canto é do WhatsApp: a rolagem automática começa pelo menu e só aparece enquanto está aberta */
 @media (width < 64em) {
-  .tour--esquerda { right: auto; left: max(1rem, env(safe-area-inset-left)); flex-direction: row-reverse; }
-  .tour--esquerda .tour__painel { transform-origin: 0 50%; }
-  .tour--esquerda:not([data-aberto]) .tour__painel { transform: translateX(-1.5rem) scale(0.94); }
+  .tour:not([data-aberto]) { display: none; }
+  html[data-tour="aberto"] .wa-float { visibility: hidden; opacity: 0; }
 }
 
 /* No celular e em telas baixas o botão é só o ícone (44px): não cobre o texto. O rótulo continua nele para leitores de tela. */
@@ -453,7 +452,7 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
   outline-offset: 2px;
 }
 
-/* os três convites avulsos para o WhatsApp dão lugar a um só, na folha do pedido */
+/* as três conversas avulsas dão lugar a um pedido só, na folha */
 .com-pedido .solution-group__cta {
   display: none;
 }
@@ -462,7 +461,7 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
 
 .bandeja {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.75rem 1.25rem;
   margin-top: clamp(1rem, 0.8rem + 1vw, 1.75rem);
@@ -569,24 +568,39 @@ html:not(.com-pedido) :is(.guia, .bandeja) {
 .bandeja__acoes {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem 1rem;
 }
 
+.bandeja__direto,
 .bandeja__limpar {
+  display: inline-flex;
+  align-items: center;
   min-height: 2.75rem;
-  padding: 0 0.75rem;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--pd-muted);
-  font: 560 0.9375rem / 1 var(--mdn-font);
+  font: 560 0.9375rem / 1.2 var(--mdn-font);
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.bandeja__limpar:hover {
+/* vai direto para a conversa, sem as etapas */
+.bandeja__direto {
   color: var(--pd-text);
+  text-decoration: underline;
+  text-decoration-color: var(--pd-line);
+  text-underline-offset: 0.3em;
 }
 
-.bandeja:not(.is-on) :is(.bandeja__lista, .bandeja__acoes, .bandeja__n),
+.bandeja__direto:hover,
+.bandeja__limpar:hover {
+  color: var(--pd-text);
+  text-decoration-color: currentColor;
+}
+
+.bandeja:not(.is-on) :is(.bandeja__lista, .bandeja__limpar, .bandeja__acoes, .bandeja__n),
 .bandeja.is-on .bandeja__vazio {
   display: none;
 }
@@ -595,17 +609,14 @@ html:not(.com-pedido) :is(.guia, .bandeja) {
   grid-column: 2 / -1;
 }
 
-/* com a folha à vista, os botões flutuantes da página saem do caminho */
+/* com a folha à vista, a rolagem automática e o botão do WhatsApp saem do caminho */
 body[data-bandeja-a-vista] :is(.wa-float, .tour:not([data-aberto])) {
   visibility: hidden;
   opacity: 0;
 }
 
-/* Com o menu do celular aberto, também: em telas pequenas eles cobriam os itens do menu. A página inicial deixa o <main> inerte
-   e o catálogo marca o cabeçalho. (Com body:has(…) o cálculo de estilo na rolagem ficava uns 10% mais caro.) */
-main[inert] ~ .tour,
-.site-header.is-open ~ .tour,
-.site-header.is-open ~ * > .wa-float {
+/* Com o menu aberto (o <main> fica inerte), também. Com body:has(…) o cálculo de estilo na rolagem ficava uns 10% mais caro. */
+main[inert] ~ .tour {
   visibility: hidden;
   opacity: 0;
 }
@@ -639,6 +650,36 @@ main[inert] ~ .tour,
 
 /* ---------- Telas pequenas ---------- */
 
+/* celular e tablet: o que foi marcado numa linha que desliza; embaixo, os dois jeitos de mandar */
+@media (width < 64em) {
+  .bandeja {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .bandeja__lista {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .bandeja__item {
+    flex: none;
+  }
+
+  .bandeja__acoes {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .bandeja__acoes .button {
+    padding-inline: 1.25rem;
+    white-space: nowrap;
+  }
+}
+
 @media (width < 48em) {
   .guia__opcoes {
     flex-wrap: nowrap;
@@ -656,33 +697,21 @@ main[inert] ~ .tour,
     scroll-snap-align: start;
   }
 
-  .bandeja {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 0.75rem 0.75rem 0.75rem 1rem;
-  }
-
   .bandeja:not(.is-on) {
     grid-template-columns: minmax(0, 1fr);
     padding: 1rem;
   }
 
+  .bandeja__acoes {
+    column-gap: 0.5rem;
+  }
+
+  .bandeja__acoes .button {
+    padding-inline: clamp(0.875rem, 4.5vw, 1.25rem);
+  }
+
   .bandeja:not(.is-on) .bandeja__vazio {
     grid-column: 1;
-  }
-
-  .bandeja__lista {
-    grid-row: 1;
-    grid-column: 1 / -1;
-    flex-wrap: nowrap;
-    margin-inline: -1rem -0.75rem;
-    padding-inline: 1rem 0.75rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-
-  .bandeja__item {
-    flex: none;
   }
 
   .bandeja__titulo > span {
@@ -698,10 +727,6 @@ main[inert] ~ .tour,
     width: auto;
     height: auto;
     clip: auto;
-  }
-
-  .bandeja__acoes {
-    justify-content: flex-end;
   }
 }
 

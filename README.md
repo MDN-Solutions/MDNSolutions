@@ -95,6 +95,7 @@ O site apresenta a empresa, seus projetos, seu catálogo de soluções e experi�
 | [`/catalogo/`](https://www.mdnsolutions.com.br/catalogo/) | Catálogo das soluções e caminhos para conhecer ou solicitar uma proposta. |
 | [`/demonstracoes/`](https://www.mdnsolutions.com.br/demonstracoes/) | Experiências configuráveis para visualizar exemplos de site, catálogo, agenda e painel. |
 | [`/duvidas/`](https://www.mdnsolutions.com.br/duvidas/) | Respostas para dúvidas comuns antes do contato. |
+| [`/orcamento/`](https://www.mdnsolutions.com.br/orcamento/) | O orçamento em cinco etapas, aberto direto: o endereço para compartilhar. |
 | `404.html` | Página apresentada para endereços não encontrados. |
 
 ## Principais experiências
@@ -151,6 +152,7 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 ├── catalogo/                  # Catálogo de soluções
 ├── demonstracoes/             # Experiências interativas
 ├── duvidas/                   # Perguntas frequentes
+├── orcamento/                 # Orçamento em etapas com endereço próprio
 ├── css/                       # Estilos globais, componentes, seções e cenas
 ├── js/                        # Navegação, interações e motor de movimento
 ├── assets/                    # Fontes, imagens, ícones e recursos locais
@@ -174,7 +176,7 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 | `assets/img/` | Logo, favicon, ícones e QR Code. | Ao atualizar identidade visual ou contatos. |
 | `assets/premium/` | Funcionalidades carregadas sob demanda: pedido, orçamento, visor, NFC e caixa. | Ao mudar uma interação específica. |
 | `assets/projects/` | Capturas WebP desktop e mobile dos projetos. | Ao incluir ou revisar um projeto do portfólio. |
-| `assets/shared/` | Tokens e helpers compartilhados entre páginas. | Ao alterar comportamento ou estilo reutilizado. |
+| `assets/shared/` | Tokens, helpers e `partes.css` (botões, cabeçalho, botão de WhatsApp e rodapé de todas as páginas). | Ao alterar comportamento ou estilo reutilizado. |
 | `assets/vendor/` | Bibliotecas de terceiros locais e licenças. | Ao atualizar GSAP, SplitText, Flip ou Lenis. |
 | `css/sections/` | Estilos de cada seção de conteúdo. | Ao alterar aparência ou layout de uma seção. |
 | `css/scenes/` | Layouts e adaptações das cenas ligadas à rolagem. | Ao alterar palco, trilho ou fallback visual. |
@@ -182,6 +184,7 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 | `docs/` | Guias funcionais, eventos e documentação de QA. | Antes de alterar regras documentadas. |
 | `tests/e2e/` | Casos Playwright organizados por área de comportamento. | Ao criar ou corrigir testes ponta a ponta. |
 | `tests/scripts/` | Utilitários para relatórios, Lighthouse e capturas. | Ao automatizar uma tarefa de manutenção. |
+| `tools/partes/` | Menu, rodapé, número do WhatsApp e mensagens: um lugar para todas as páginas. | Ao mudar qualquer um deles. |
 | `tools/` | Fontes e geradores de conteúdo/arte. | Ao regenerar assets derivados. |
 | `.github/workflows/` | Rotinas de validação contínua. | Ao mudar o pipeline de QA. |
 
@@ -313,7 +316,7 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 
 - O domínio canônico do projeto é `https://www.mdnsolutions.com.br/`.
 - `robots.txt` aponta para `sitemap.xml`; atualize o sitemap quando uma página pública for adicionada ou removida.
-- `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la.
+- `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la. A de `/orcamento/` sai de `tools/compartilhar/gerar.mjs`.
 - Canonical, Open Graph e dados estruturados devem permanecer coerentes com o conteúdo visível e com o domínio publicado.
 - `vercel.json` concentra as regras de headers e cache. Confira o impacto de cache ao substituir arquivos mantendo o mesmo nome.
 
@@ -340,7 +343,7 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 
 1. Identifique a página, seção ou componente afetado antes de editar.
 2. Preserve o comportamento existente e confira se a informação continua correta.
-3. Quando alterar conteúdo compartilhado, atualize todas as páginas que usam o mesmo menu ou componente.
+3. Cabeçalho, botão de WhatsApp e rodapé saem de `tools/partes/`: mude lá e rode `node tools/partes/atualizar.mjs`.
 4. Se adicionar uma página pública, atualize navegação, metadados, canonical, `robots.txt` quando necessário e `sitemap.xml`.
 5. Execute `npm run validate:html` e os testes Playwright relevantes.
 6. Confira a mudança visualmente em desktop e mobile, com e sem movimento reduzido.
@@ -356,7 +359,13 @@ As seções a seguir preservam as instruções operacionais do projeto: edição
 
 - **Textos e links:** em `index.html`. Os links do WhatsApp seguem o formato
   `https://wa.me/5581998576040?text=<mensagem codificada>`.
-- **Cores e espaçamentos globais:** variáveis no topo de `css/base.css` (ex.: `--c-violet`).
+- **Menu, rodapé e número do WhatsApp:** em `tools/partes/dados.mjs`. Depois, `node tools/partes/atualizar.mjs`: ele regrava as
+  cinco páginas, o `.vcf`, o QR Code, os dados estruturados e o número usado pelos scripts. O que está entre
+  `<!-- parte: … -->` e `<!-- fim: … -->` é sempre refeito (PAR-001 avisa se alguém mudar à mão).
+- **Cores e espaçamentos globais:** variáveis no topo de `assets/shared/partes.css` (ex.: `--c-violet`).
+- **Botões:** `.button` só existe em `partes.css`. Violeta (`--action`) é para pedir orçamento, falar no WhatsApp e enviar; branco
+  (`--primary`) leva a outra parte do site; o de contorno (`--secondary`) é o segundo caminho. "Pedir orçamento" sempre abre as
+  etapas e "Falar no WhatsApp" sempre abre a conversa (ROT-001 e ROT-002).
 - **Estilo de uma seção:** arquivo com o nome dela em `css/sections/`. A coreografia de rolagem de
   cada uma fica em `css/scenes/` (veja "Cenas de rolagem" abaixo).
   As classes seguem o padrão `bloco__elemento--modificador` (ex.: `.case__title`).
@@ -405,13 +414,31 @@ qualidade ~70): elas são a maior parte do peso da página.
 | Página | Papel |
 | --- | --- |
 | `/` | Quem é a MDN e os projetos feitos |
-| `/catalogo/` | As soluções, uma a uma, com pedido, placa NFC e MDN Flow |
+| `/catalogo/` | As soluções, uma a uma, com pedido, placa NFC e MDN Flow ("Soluções" no menu) |
 | `/demonstracoes/` | Como ficaria para o negócio de quem visita, e o comparador de soluções |
-| `/duvidas/` | Perguntas antes de contratar (entra pelo rodapé) |
+| `/duvidas/` | Perguntas antes de contratar |
+| `/orcamento/` | As cinco etapas abertas de uma vez; sem JavaScript, o caminho do WhatsApp |
 
-- O menu do topo da página inicial, de Demonstrações e de Dúvidas é o mesmo: mudou num, mude nos outros. O do catálogo é próprio.
-- "Como funciona" saiu do topo para dar lugar a Demonstrações e ficou no rodapé.
-- A página atual é marcada no HTML com `aria-current="page"`; as seções, por `js/main.js`.
+- Um menu só, igual nas cinco páginas: Soluções, Projetos, Demonstrações, Sobre, Dúvidas e o botão "Pedir orçamento". Cinco itens
+  cabem numa linha a partir de 960 px e no menu do celular sem rolagem (FLU-005). Antes de pôr o sexto, tire um.
+- No catálogo, "Projetos" leva aos projetos de lá. As partes dele têm atalhos na abertura.
+- "Como funciona" fica no rodapé. "Já sou cliente" está no menu do celular, no contato e no rodapé, com mensagem própria.
+- A página atual é marcada no HTML com `aria-current="page"` (o gerador faz isso); as seções, por `js/main.js`.
+- **Contato no celular:** o botão do cabeçalho aparece de 360 px em diante e o do WhatsApp, no canto, depois da abertura. Este
+  sai de cima de `[data-sem-flutuante]`: marque assim qualquer bloco novo com botões na borda direita ou com contato próprio.
+
+### Endereços para compartilhar
+
+| Endereço | Abre |
+| --- | --- |
+| `/orcamento/` | As etapas, do começo |
+| `/orcamento/#catalogo` | As etapas com essa solução marcada (ids de `SOLUCOES`, em `assets/premium/pedido.js`) |
+| `/orcamento/#pet,site` | Com o tipo de negócio e a solução (ids de `NEGOCIOS`, no mesmo arquivo) |
+| `/catalogo/#nfc`, `#mdn-flow`, `#presenca`, `#sistemas`, `#comunicacao` | O catálogo na parte certa |
+| `/demonstracoes/#agenda` (`site`, `catalogo`, `painel`) | O exemplo certo |
+| `/duvidas/#prazo` | A pergunta já aberta |
+
+O que vem depois do `#` só vale se for um id conhecido; o resto é ignorado (END-002).
 
 ## Endereço do site, Google e compartilhamento
 
@@ -610,8 +637,8 @@ Rode os testes automatizados (seção "Testes e QA") e faça a conferência visu
 
 ## Rolagem automática
 
-`assets/premium/apresentacao.js`, nas duas páginas: uma apresentação guiada, que só começa quando a pessoa toca no botão fixo
-"Rolagem automática". A página anda de parada em parada (acelera e freia com suavidade), espera o tempo de leitura e segue. O
+`assets/premium/apresentacao.js`, nas duas páginas: uma apresentação guiada, que só começa quando a pessoa pede: no botão fixo
+"Rolagem automática", no computador, ou no item de mesmo nome do menu, no celular e no tablet. A página anda de parada em parada (acelera e freia com suavidade), espera o tempo de leitura e segue. O
 painel mostra o nome da parte, "3 de 15", voltar, avançar e a velocidade (1×, 1,5×, 2×). O mesmo botão pausa e continua.
 
 - **Paradas:** `data-parada="Nome"` no HTML, na ordem da página. O lugar sai do layout:
@@ -635,8 +662,8 @@ botão de enviar nasce travado e só abre quando o script assume; se ele não ch
 | Função | Onde | Arquivo |
 | --- | --- | --- |
 | Visor de projetos: o site do cliente ao vivo dentro da página, como computador ou celular | "Explorar aqui" e a captura, nas duas páginas | `visor.js` |
-| Pedido: marcar soluções e enviar um orçamento só pelo WhatsApp; no catálogo ele preenche o formulário | "Todas as soluções" e "Soluções" | `pedido.js` |
-| Orçamento em cinco etapas, com a mensagem se escrevendo ao lado; leva o que foi testado nas demonstrações | Links com `data-orcamento`, nas quatro páginas | `orcamento.js` |
+| Pedido: marcar várias soluções e levar todas para as etapas, ou direto para o WhatsApp; no catálogo ele também preenche o formulário | "Todas as soluções" e "Soluções" | `pedido.js` |
+| Orçamento em cinco etapas, com a mensagem se escrevendo ao lado; leva o que foi testado nas demonstrações | Links com `data-orcamento`, em todas as páginas, e `/orcamento/` | `orcamento.js` |
 | "Veja com o nome do seu negócio": o que a pessoa escreve vira letreiro e segue com ela para as demonstrações | Página inicial | `prova.js` |
 | Simulação da placa NFC (o que abre no celular) | Catálogo, NFC | `nfc.js` |
 | Caixa de exemplo do MDN Flow (receitas, despesas e saldo) | Catálogo, MDN Flow | `caixa.js` |
@@ -654,7 +681,7 @@ botão de enviar nasce travado e só abre quando o script assume; se ele não ch
   sites (HTTP-037).
 - **Data do prazo:** o orçamento aceita de hoje até daqui a cinco anos (`dataVale`, em `orcamento.js`). Fora disso o campo avisa e a
   data não entra na mensagem.
-- **Trocou o telefone?** Além dos links `wa.me`, mude `NUMERO` em `pedido.js`, o cartão `.vcf` e o QR Code.
+- **Trocou o telefone?** Mude `numero` em `tools/partes/dados.mjs` e rode `node tools/partes/atualizar.mjs` (PAR-002).
 
 ### Desempenho da rolagem
 

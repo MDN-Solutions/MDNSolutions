@@ -1,0 +1,111 @@
+/* ==========================================================================
+   /orcamento/: o que fica atrás das etapas (assets/premium/orcamento.css) e o caminho de quem está sem JavaScript.
+   ========================================================================== */
+
+.pedir {
+  display: grid;
+  gap: clamp(2.5rem, 2rem + 3vw, 5rem);
+  padding-top: calc(var(--header-h) + clamp(1.5rem, 1rem + 3vw, 4rem));
+}
+
+.pedir__titulo {
+  max-width: 14ch;
+  margin-top: 1.25rem;
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.pedir__lead {
+  max-width: 34rem;
+}
+
+.pedir__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+/* sem JavaScript não há perguntas: fica o caminho do WhatsApp */
+html:not(.com-funcoes) [data-com-js] {
+  display: none !important;
+}
+
+/* as perguntas não chegaram: o botão delas sai e a frase explica */
+.pedir__falha {
+  max-width: 34rem;
+  margin-top: 1rem;
+  color: var(--c-chalk);
+}
+
+html:not(.sem-etapas) .pedir__falha,
+.sem-etapas .pedir__acoes [data-orcamento-ja] {
+  display: none;
+}
+
+.pedir__subtitulo {
+  font-size: var(--fs-h3);
+}
+
+.pedir__lista ol {
+  margin-top: 1rem;
+  counter-reset: pergunta;
+}
+
+.pedir__lista li {
+  position: relative;
+  display: grid;
+  gap: 0.125rem;
+  padding: 1rem 0 1rem 2.75rem;
+  border-top: 1px solid var(--c-line);
+  counter-increment: pergunta;
+}
+
+.pedir__lista li::before {
+  content: counter(pergunta);
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  color: var(--mdn-violet-soft);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.pedir__lista strong {
+  font-weight: 620;
+}
+
+.pedir__lista span,
+.pedir__duvida {
+  color: var(--c-chalk);
+}
+
+.pedir__duvida {
+  padding-top: 1rem;
+  border-top: 1px solid var(--c-line);
+}
+
+.pedir__duvida a {
+  color: var(--c-paper);
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 0.3em;
+}
+
+.pedir__duvida a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (width < 30em) {
+  .pedir__acoes .button {
+    width: 100%;
+  }
+}
+
+@media (width >= 60em) {
+  .pedir {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

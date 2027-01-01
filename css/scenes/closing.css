@@ -65,7 +65,8 @@ html[data-scenes] .contact__panel .section-kicker {
 html[data-scenes] .contact__panel .section-kicker,
 html[data-scenes] .contact__title,
 html[data-scenes] .contact__text,
-html[data-scenes] .contact__social {
+html[data-scenes] .contact__actions > .button,
+html[data-scenes] .contact__outros {
   position: relative;
   z-index: 3;
 }
@@ -79,8 +80,13 @@ html[data-scenes] .contact__title {
   max-width: 16ch;
 }
 
-html[data-scenes] .contact__actions {
+html[data-scenes] :is(.contact__actions, .contact__outros) {
   justify-content: center;
+}
+
+/* a luz e os satélites passam por trás do segundo botão: fundo cheio, para o texto dele não se misturar */
+html[data-scenes] .contact__actions > .button--secondary {
+  background: #0f0f16;
 }
 
 /* título palavra por palavra */
@@ -219,7 +225,7 @@ html[data-scenes] .contact__sat--phone i:nth-child(3) {
 
 html[data-scenes] .contact__sat--bubble {
   --d: 0.16;
-  --sx: -22cqw;
+  --sx: max(-30cqw, -19rem); /* parte do lado: embaixo do botão estão os links */
   --sy: 4.8rem;
   --ss: 1.05;
   --sry: 28deg;
@@ -258,15 +264,25 @@ html[data-scenes] .contact[data-live="true"] :is(.contact__sat, .contact__rings 
   }
 }
 
+/* ---------- Celular e tablet: a composição parte de uma faixa entre os botões e os outros caminhos, que viram o pé do cartão ---------- */
+
+@media (width < 64em) {
+  html[data-scenes] .contact__outros {
+    margin-top: 6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--c-line-strong);
+  }
+
+  html[data-scenes] .contact__panel {
+    padding-bottom: 1.5rem;
+  }
+}
+
 /* ---------- Celular: o painel é estreito, então os elementos chegam por baixo ---------- */
 
 @media (width < 48em) {
   html[data-scenes] .contact__converge {
     width: 100%;
-  }
-
-  html[data-scenes] .contact__panel {
-    padding-bottom: 6.5rem; /* faixa de onde a composição parte, abaixo do botão */
   }
 
   html[data-scenes] .contact__sat--logo {

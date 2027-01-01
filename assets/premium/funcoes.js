@@ -8,7 +8,8 @@
  *  - Nome no letreiro   [data-prova] na página inicial                  → prova.js (idem)
  *  - Prévias            .area__grid do catálogo, em telas largas        → previas.js (idem)
  *  - Caixa de exemplo   [data-caixa] no cartão do MDN Flow              → caixa.js (no clique)
- *  - Orçamento          a[data-orcamento]: perguntas em etapas          → orcamento.js (no clique; sem ele, vale o endereço do link)
+ *  - Orçamento          a[data-orcamento]: perguntas em etapas          → orcamento.js (no clique; sem ele, vale o endereço do link,
+ *                       /orcamento/, que abre as etapas sozinha e aceita soluções e negócio no endereço: /orcamento/#pet,site)
  *  - Profundidade       catálogo                                        → profundidade.js (no primeiro gesto de rolagem)
  *  - Gestos e desenhos  cenas da página inicial                         → /js/motion/gestures.js e process-art.js
  * Sem JavaScript os botões não aparecem (data-com-js) e ficam os links normais. Com ele, tudo já está no HTML com o tamanho
@@ -89,6 +90,14 @@
     modulo("orcamento").then((m) => m.abrir(link)).catch((erro) => { falha(erro); semEtapas = true; link.click(); });
   });
 
+  // /orcamento/#site,agenda: a página existe para abrir as etapas, já com o que veio no endereço. Os ids são conferidos em orcamento.js
+  const daPagina = document.querySelector("a[data-orcamento-ja]");
+  if (daPagina) {
+    const abrirJa = () => { daPagina.dataset.orcamento = location.hash.slice(1); modulo("orcamento").then((m) => m.abrir(daPagina)).catch((erro) => { falha(erro); semEtapas = true; raiz.classList.add("sem-etapas"); }); };
+    abrirJa();
+    window.addEventListener("hashchange", abrirJa);
+  }
+
   /* ---------- Cenas da página inicial: gestos e desenhos do processo ---------- */
   const processo = document.getElementById("como-funciona");
   if (processo) {
@@ -142,7 +151,7 @@
     open_demo: ["exemplo", "ramo"], change_demo_customization: ["campo", "exemplo"],
     start_quote_assistant: ["origem"], complete_quote_assistant: ["solucoes", "demonstracao"],
     select_solution: ["solucao", "incluida"], compare_solutions: ["solucoes"],
-    click_whatsapp: ["origem"], faq_open: ["pergunta"],
+    click_whatsapp: ["origem"], contact_support: ["origem"], faq_open: ["pergunta"],
     share_demo: ["canal", "nome", "pedido"], open_shared_demo: ["exemplo", "ramo", "pedido"], open_presentation: ["exemplo"],
     compare_real_project: ["projeto"], start_demo_tour: [], end_demo_tour: ["passo", "completo"],
   };
@@ -172,8 +181,8 @@
   document.addEventListener("click", (e) => {
     if (!e.target.closest) return;
     const zap = e.target.closest('a[href*="wa.me/"]');
-    // o link do orçamento abre as etapas; quem conta a conversa é o botão final (data-orc-abrir)
-    if (zap && !zap.matches("[data-orcamento]")) registrar("click_whatsapp", { origem: zap.matches("[data-orc-abrir]") ? "orcamento-em-etapas" : onde(zap) });
+    // "Já sou cliente" é pedido de ajuda, não interesse em contratar: conta à parte
+    if (zap) registrar(zap.matches("[data-cliente]") ? "contact_support" : "click_whatsapp", { origem: zap.matches("[data-orc-abrir]") ? "orcamento-em-etapas" : onde(zap) });
     const projeto = e.target.closest("[data-project]");
     if (projeto && e.target.closest("[data-visor], a[href^='http']")) registrar("view_project", { projeto: projeto.id || projeto.dataset.id });
     const pergunta = e.target.closest("summary") && e.target.closest("details[data-duvida]");

@@ -80,10 +80,8 @@
     <!-- [data-com-js]: os controles só aparecem com JavaScript; se a bancada não carregar, somem e fica o aviso (.palco__semjs) -->
     <script>(function (d) { d.classList.add("com-funcoes"); addEventListener("error", function (e) { if (/\/bancada\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes"); }, true); })(document.documentElement);</script>
     <link rel="stylesheet" href="/assets/shared/tokens.css" />
+    <link rel="stylesheet" href="/assets/shared/partes.css" />
     <link rel="stylesheet" href="/css/base.css" />
-    <link rel="stylesheet" href="/css/components.css" />
-    <link rel="stylesheet" href="/css/header.css" />
-    <link rel="stylesheet" href="/css/footer.css" />
     <link rel="stylesheet" href="/demonstracoes/assets/css/pagina.css" />
     <link rel="stylesheet" href="/demonstracoes/assets/css/exemplos.css" />
     <link rel="stylesheet" href="/assets/premium/premium.css" />
@@ -101,28 +99,6 @@
     <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
     <!-- Ícones: Lucide (lucide.dev), licença ISC -->
     <svg hidden>
-      <symbol id="icon-whatsapp" viewBox="0 0 24 24">
-        <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
-      </symbol>
-      <symbol id="icon-map-pin" viewBox="0 0 24 24">
-        <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
-        <circle cx="12" cy="10" r="3" />
-      </symbol>
-      <symbol id="icon-instagram" viewBox="0 0 24 24">
-        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-      </symbol>
-      <symbol id="icon-menu" viewBox="0 0 24 24">
-        <path d="M4 5h16M4 12h16M4 19h16" />
-      </symbol>
-      <symbol id="icon-close" viewBox="0 0 24 24">
-        <path d="M18 6 6 18M6 6l12 12" />
-      </symbol>
-      <symbol id="icon-user-plus" viewBox="0 0 24 24">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M19 8v6M22 11h-6" />
-        <circle cx="9" cy="7" r="4" />
-      </symbol>
       <symbol id="icon-arrow-up-right" viewBox="0 0 24 24">
         <path d="M7 17 17 7M8 7h9v9" />
       </symbol>
@@ -130,92 +106,67 @@
 
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-    <!-- ==================== HEADER + MENU MOBILE (o mesmo da página inicial) ==================== -->
+    <!-- parte: cabecalho (tools/partes; não mude aqui) -->
+    <svg class="sprite" hidden>
+      <symbol id="icon-whatsapp" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+      <symbol id="icon-instagram" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16" /></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+      <symbol id="icon-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
+      <symbol id="icon-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M19 8v6M22 11h-6" /><circle cx="9" cy="7" r="4" /></symbol>
+      <symbol id="icon-cliente" viewBox="0 0 24 24"><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM21 16v2a4 4 0 0 1-4 4h-5" /></symbol>
+    </svg>
     <header class="header" data-solid="false">
       <div class="container header__bar">
         <a class="header__brand" href="/">
-          <span class="header__brand-mark">
-            <img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" />
-          </span>
+          <span class="header__brand-mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" /></span>
           <span class="header__brand-name">MDN Solutions</span>
         </a>
-
         <nav class="header__nav" aria-label="Principal">
           <ul class="header__nav-list">
+            <li><a class="header__nav-link" href="/catalogo/">Soluções</a></li>
             <li><a class="header__nav-link" href="/#projetos">Projetos</a></li>
-            <li><a class="header__nav-link" href="/#servicos">Serviços</a></li>
-            <li><a class="header__nav-link" href="/catalogo/">Catálogo</a></li>
             <li><a class="header__nav-link" href="/demonstracoes/" aria-current="page">Demonstrações</a></li>
             <li><a class="header__nav-link" href="/#sobre">Sobre</a></li>
-            <li><a class="header__nav-link" href="/#contato">Contato</a></li>
+            <li><a class="header__nav-link" href="/duvidas/">Dúvidas</a></li>
           </ul>
         </nav>
-
         <div class="header__actions">
-          <a
-            class="button button--action button--sm header__cta"
-            href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento."
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>Solicitar orçamento</span>
-            <span class="visually-hidden">(abre o WhatsApp em nova aba)</span>
-          </a>
-
-          <button
-            class="header__menu-button"
-            type="button"
-            aria-expanded="false"
-            aria-controls="menu-mobile"
-            aria-label="Abrir menu"
-          >
+          <a class="button button--action button--sm header__cta" href="/orcamento/" data-orcamento="" data-origem="cabecalho"><span class="header__cta-verbo">Pedir </span><span class="header__cta-nome">orçamento</span></a>
+          <button class="header__menu-button" type="button" aria-expanded="false" aria-controls="menu-mobile" aria-label="Abrir menu">
             <svg class="icon header__icon-open" width="22" height="22" aria-hidden="true"><use href="#icon-menu" /></svg>
             <svg class="icon header__icon-close" width="22" height="22" aria-hidden="true"><use href="#icon-close" /></svg>
           </button>
         </div>
       </div>
-
       <div class="header__panel" id="menu-mobile" data-open="false">
         <nav class="container header__panel-inner" aria-label="Menu">
           <ul class="header__panel-list">
+            <li><a class="header__panel-link" href="/catalogo/">Soluções</a></li>
             <li><a class="header__panel-link" href="/#projetos">Projetos</a></li>
-            <li><a class="header__panel-link" href="/#servicos">Serviços</a></li>
-            <li><a class="header__panel-link" href="/catalogo/">Catálogo</a></li>
             <li><a class="header__panel-link" href="/demonstracoes/" aria-current="page">Demonstrações</a></li>
             <li><a class="header__panel-link" href="/#sobre">Sobre</a></li>
-            <li><a class="header__panel-link" href="/#contato">Contato</a></li>
+            <li><a class="header__panel-link" href="/duvidas/">Dúvidas</a></li>
           </ul>
-
           <div class="header__panel-footer">
-            <a
-              class="button button--action button--lg button--block"
-              href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento."
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>Solicitar orçamento</span>
-              <span class="visually-hidden">(abre o WhatsApp em nova aba)</span>
-            </a>
-            <a
-              class="header__panel-social"
-              href="https://www.instagram.com/mdnsolutions/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-instagram" /></svg>
-              mdnsolutions
-              <span class="visually-hidden">no Instagram (abre em nova aba)</span>
-            </a>
+            <a class="button button--action button--lg button--block" href="/orcamento/" data-orcamento="" data-origem="menu">Pedir orçamento</a>
+            <a class="button button--secondary button--lg button--block" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-whatsapp" /></svg><span>Falar no WhatsApp</span><span class="visually-hidden">(abre em nova aba)</span></a>
+            <!-- A rolagem automática entra aqui quando assets/premium/apresentacao.js roda -->
+            <div class="header__panel-extras">
+              <a class="header__panel-extra" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20J%C3%A1%20sou%20cliente%20da%20MDN%20Solutions%20e%20preciso%20de%20ajuda%20com%20o%20meu%20projeto." target="_blank" rel="noopener noreferrer" data-cliente><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-cliente" /></svg>Já sou cliente<span class="visually-hidden">(abre o WhatsApp em nova aba)</span></a>
+              <a class="header__panel-extra" href="https://www.instagram.com/mdnsolutions/" target="_blank" rel="noopener noreferrer"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-instagram" /></svg>mdnsolutions<span class="visually-hidden">no Instagram (abre em nova aba)</span></a>
+            </div>
           </div>
         </nav>
       </div>
     </header>
+    <!-- fim: cabecalho -->
 
     <main id="conteudo" tabindex="-1">
       <!-- ==================== BANCADA ==================== -->
       <!-- O exemplo do HTML é o mesmo que site.js desenha no estado inicial: sem JavaScript ele fica parado, com aviso.
            Ligado por demonstracoes/assets/js/bancada.js -->
-      <section class="bancada" id="bancada" data-bancada aria-labelledby="bancada-titulo">
+      <section class="bancada" id="bancada" data-bancada data-sem-flutuante aria-labelledby="bancada-titulo">
         <div class="container bancada__topo">
           <div>
             <nav class="trilha" aria-label="Você está em">
@@ -235,7 +186,7 @@
               <h2 class="chegada__titulo" id="chegada-titulo">Você recebeu uma ideia</h2>
               <p class="chegada__texto" data-chegada-texto>Abrindo as escolhas que vieram no link.</p>
               <div class="chegada__acoes">
-                <a class="button button--action button--sm" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento." data-orcamento="" data-origem="demonstracao">Levar para o orçamento</a>
+                <a class="button button--action button--sm" href="/orcamento/" data-orcamento="" data-origem="demonstracao">Levar para o orçamento</a>
                 <button class="button button--secondary button--sm" type="button" data-minha>Montar a minha</button>
               </div>
             </section>
@@ -423,7 +374,7 @@
             <div class="saida__acoes">
               <button class="saida__resumo" type="button" data-copiar data-com-js>Copiar resumo</button>
               <button class="button button--secondary button--lg" type="button" data-compartilhar data-com-js><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg>Compartilhar</button>
-              <a class="button button--action button--lg" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento." data-orcamento="" data-origem="demonstracao">Levar para o orçamento</a>
+              <a class="button button--action button--lg" href="/orcamento/" data-orcamento="" data-origem="demonstracao">Levar para o orçamento</a>
             </div>
           </div>
         </div>
@@ -497,23 +448,23 @@
                   <td data-col="catalogo" data-nome="Catálogo digital"><a href="/#make-express">Make Express</a></td>
                   <td data-col="sistema" data-nome="Sistema personalizado"><a href="/#mdn-flow">MDN Flow</a>, produto da própria MDN</td>
                 </tr>
-                <tr class="comparador__acoes" data-com-js>
+                <tr class="comparador__acoes" data-com-js data-sem-flutuante>
                   <th scope="row">Próximo passo</th>
                   <td data-col="landing" data-nome="Landing page">
                     <a class="comparador__testar" href="#bancada" data-abrir="site" data-preset="landing">Testar uma página única</a>
-                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20landing%20page." data-orcamento="landing" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: landing page</span></a>
+                    <a class="comparador__levar" href="/orcamento/#landing" data-orcamento="landing" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: landing page</span></a>
                   </td>
                   <td data-col="site" data-nome="Site profissional">
                     <a class="comparador__testar" href="#bancada" data-abrir="site">Testar um site</a>
-                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20site%20profissional." data-orcamento="site" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: site profissional</span></a>
+                    <a class="comparador__levar" href="/orcamento/#site" data-orcamento="site" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: site profissional</span></a>
                   </td>
                   <td data-col="catalogo" data-nome="Catálogo digital">
                     <a class="comparador__testar" href="#bancada" data-abrir="catalogo">Testar um catálogo</a>
-                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20cat%C3%A1logo%20digital." data-orcamento="catalogo" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: catálogo digital</span></a>
+                    <a class="comparador__levar" href="/orcamento/#catalogo" data-orcamento="catalogo" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: catálogo digital</span></a>
                   </td>
                   <td data-col="sistema" data-nome="Sistema personalizado">
                     <a class="comparador__testar" href="#bancada" data-abrir="painel">Testar um painel</a>
-                    <a class="comparador__levar" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento%20de%20sistema%20personalizado." data-orcamento="sistema" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: sistema personalizado</span></a>
+                    <a class="comparador__levar" href="/orcamento/#sistema" data-orcamento="sistema" data-origem="comparador">Pedir orçamento<span class="visually-hidden">: sistema personalizado</span></a>
                   </td>
                 </tr>
               </tbody>
@@ -532,7 +483,7 @@
         <div class="container">
           <h2 class="section-title" id="real-titulo">Daqui sai a conversa. O projeto nasce do seu negócio.</h2>
           <div class="real__mesa">
-            <div class="cotejo" data-cotejo data-com-js>
+            <div class="cotejo" data-cotejo data-com-js data-sem-flutuante>
               <div class="cotejo__quadro" style="--corte: 100%" data-cotejo-quadro>
                 <img class="cotejo__real" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1600" height="1000" data-cotejo-real />
                 <div class="cotejo__teste" aria-hidden="true" data-cotejo-teste></div>
@@ -599,96 +550,66 @@
       </section>
 
       <!-- ==================== PRÓXIMO PASSO ==================== -->
-      <section class="section proximo" aria-labelledby="proximo-titulo">
+      <section class="section proximo" data-sem-flutuante aria-labelledby="proximo-titulo">
         <div class="container proximo__caixa">
           <h2 class="section-title" id="proximo-titulo">Vamos fazer o&nbsp;do&nbsp;seu negócio?</h2>
           <p class="lead">Responda algumas perguntas rápidas e a mensagem do orçamento sai pronta. Você confere antes de enviar.</p>
           <div class="proximo__acoes">
-            <a class="button button--action button--lg" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento." data-orcamento="" data-origem="fechamento">Montar meu orçamento</a>
+            <a class="button button--action button--lg" href="/orcamento/" data-orcamento="" data-origem="fechamento">Pedir orçamento</a>
             <a class="button button--secondary button--lg" href="/duvidas/">Tirar dúvidas antes</a>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- ==================== RODAPÉ (o mesmo da página inicial) ==================== -->
-    <footer class="footer">
+    <!-- parte: flutuante (tools/partes; não mude aqui) -->
+    <aside aria-label="Contato rápido">
+      <a class="wa-float" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#icon-whatsapp" /></svg><span class="visually-hidden">WhatsApp da MDN (abre em nova aba)</span></a>
+    </aside>
+    <!-- fim: flutuante -->
+
+    <!-- parte: rodape (tools/partes; não mude aqui) -->
+    <footer class="footer" data-sem-flutuante data-parada="Fim da página">
       <div class="container footer__grid">
         <div class="footer__brand-column">
           <a class="footer__brand" href="/">
-            <span class="footer__mark">
-              <img class="logo" src="/assets/img/logo-512.webp" alt="" width="512" height="512" loading="lazy" />
-            </span>
+            <span class="footer__mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" loading="lazy" /></span>
             <span class="footer__name">MDN Solutions</span>
           </a>
           <p class="footer__description">Sites e sistemas para negócios locais.</p>
-          <p class="location footer__location">
-            <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-map-pin" /></svg>
-            Olinda/Recife, Pernambuco
-          </p>
+          <p class="location footer__location"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-map-pin" /></svg>Olinda/Recife, Pernambuco</p>
         </div>
-
         <nav aria-label="Rodapé">
           <h2 class="footer__column-title">Navegação</h2>
           <ul class="footer__links footer__links--duas">
+            <li><a class="footer__link" href="/catalogo/">Soluções</a></li>
             <li><a class="footer__link" href="/#projetos">Projetos</a></li>
-            <li><a class="footer__link" href="/#servicos">Serviços</a></li>
-            <li><a class="footer__link" href="/catalogo/">Catálogo</a></li>
-            <li><a class="footer__link" href="/demonstracoes/">Demonstrações</a></li>
+            <li><a class="footer__link" href="/demonstracoes/" aria-current="page">Demonstrações</a></li>
             <li><a class="footer__link" href="/#como-funciona">Como funciona</a></li>
             <li><a class="footer__link" href="/#sobre">Sobre</a></li>
             <li><a class="footer__link" href="/duvidas/">Dúvidas</a></li>
-            <li><a class="footer__link" href="/#contato">Contato</a></li>
+            <li><a class="footer__link" href="/orcamento/" data-orcamento="" data-origem="rodape">Pedir orçamento</a></li>
           </ul>
         </nav>
-
         <div>
           <h2 class="footer__column-title">Contato</h2>
           <ul class="footer__links">
-            <li>
-              <a
-                class="footer__link"
-                href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto."
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
-                (81) 99857-6040
-                <span class="visually-hidden">no WhatsApp (abre em nova aba)</span>
-              </a>
-            </li>
-            <li>
-              <a
-                class="footer__link"
-                href="https://www.instagram.com/mdnsolutions/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-instagram" /></svg>
-                mdnsolutions
-                <span class="visually-hidden">no Instagram (abre em nova aba)</span>
-              </a>
-            </li>
-            <li>
-              <a class="footer__link" href="/assets/mdn-solutions.vcf" type="text/vcard">
-                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-user-plus" /></svg>
-                Salvar na agenda
-                <span class="visually-hidden">o contato da MDN Solutions (arquivo vCard)</span>
-              </a>
-            </li>
+            <li><a class="footer__link" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Conheci%20a%20MDN%20Solutions%20pelo%20site%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-whatsapp" /></svg>(81) 99857-6040<span class="visually-hidden">no WhatsApp (abre em nova aba)</span></a></li>
+            <li><a class="footer__link" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20J%C3%A1%20sou%20cliente%20da%20MDN%20Solutions%20e%20preciso%20de%20ajuda%20com%20o%20meu%20projeto." target="_blank" rel="noopener noreferrer" data-cliente><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-cliente" /></svg>Já sou cliente<span class="visually-hidden">(abre o WhatsApp em nova aba)</span></a></li>
+            <li><a class="footer__link" href="https://www.instagram.com/mdnsolutions/" target="_blank" rel="noopener noreferrer"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-instagram" /></svg>mdnsolutions<span class="visually-hidden">no Instagram (abre em nova aba)</span></a></li>
+            <li><a class="footer__link" href="/assets/mdn-solutions.vcf" type="text/vcard"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-user-plus" /></svg>Salvar na agenda<span class="visually-hidden">o contato da MDN Solutions (arquivo vCard)</span></a></li>
           </ul>
         </div>
-
         <!-- Só no computador: passa a conversa para o celular -->
         <p class="footer__qr">
           <img src="/assets/img/qr-whatsapp.svg" alt="QR Code que abre a conversa com a MDN Solutions no WhatsApp" width="112" height="112" loading="lazy" decoding="async" />
           <span>Prefere falar pelo celular? Aponte a câmera.</span>
         </p>
       </div>
-
       <div class="container footer__bottom">
-        <p>© <span data-year>2026</span> MDN Solutions. Todos os direitos reservados.</p>
+        <p>© <span data-year>2027</span> MDN Solutions. Todos os direitos reservados.</p>
       </div>
     </footer>
+    <!-- fim: rodape -->
   </body>
 </html>

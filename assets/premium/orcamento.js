@@ -2,8 +2,9 @@
  * Orçamento em etapas: cinco perguntas curtas que escrevem a mensagem do WhatsApp enquanto a pessoa responde.
  *
  *  - Abre em qualquer página, a partir de um link com data-orcamento (funcoes.js baixa este arquivo no primeiro uso). Sem
- *    JavaScript, ou se ele falhar, vale o endereço do link: quase sempre a conversa no WhatsApp.
- *      data-orcamento="site"         já entra com essa solução (ids de SOLUCOES, em pedido.js); vazio: sem nenhuma
+ *    JavaScript, ou se ele falhar, vale o endereço do link: /orcamento/, que explica as etapas e oferece a conversa no WhatsApp.
+ *      data-orcamento="site"         já entra com essa solução (ids de SOLUCOES, em pedido.js); aceita mais de um, separados por
+ *                                    espaço, e também um tipo de negócio (ids de NEGOCIOS); vazio: sem nada marcado
  *      data-origem="demonstracao"    leva as escolhas feitas em /demonstracoes/ (sessionStorage "mdn-demo"), o link que abre
  *                                    a mesma demonstração e o que veio marcado num link compartilhado
  *      data-retomar                  abre na etapa seguinte à última respondida, em vez da primeira
@@ -13,7 +14,7 @@
  *    sessionStorage ("mdn-orcamento"), só como ids; o que a pessoa escreve fica apenas na memória da página.
  */
 import { h, trocar } from "/assets/shared/dom.js";
-import { HOJE, NEGOCIOS, NUMERO, OBJETIVOS, PRAZOS, SOLUCOES, conferir, definir, selecao } from "./pedido.js";
+import { HOJE, NEGOCIOS, NUMERO, OBJETIVOS, PRAZOS, SOLUCOES, TELEFONE, conferir, definir, selecao } from "./pedido.js";
 
 const CSS = new URL("orcamento.css", import.meta.url).href;
 const CHAVE = "mdn-orcamento";
@@ -159,7 +160,7 @@ const TELAS = [
     const texto = h("textarea", { class: "orc__papel", rows: "12", "aria-label": "Mensagem do orçamento", spellcheck: "true", oninput: (e) => { editado = e.target.value; abrir_.href = endereco(editado); } });
     texto.value = editado === null ? mensagem() : editado;
     const depois = h("p", { class: "orc__nota", role: "status" });
-    const abrir_ = h("a", { class: "orc__botao orc__botao--zap", href: endereco(texto.value), target: "_blank", rel: "noopener noreferrer", "data-orc-abrir": true, onclick: () => { registrar("complete_quote_assistant", { solucoes: R.itens.size, demonstracao: !!(R.demo && R.comDemo) }); depois.textContent = "Se a conversa não abriu, copie o texto e cole no WhatsApp (81) 99857-6040."; } }, sinal("zap"), "Abrir no WhatsApp", h("span", { class: "orc__oculto" }, " (abre em nova aba)"));
+    const abrir_ = h("a", { class: "orc__botao orc__botao--zap", href: endereco(texto.value), target: "_blank", rel: "noopener noreferrer", "data-orc-abrir": true, onclick: () => { registrar("complete_quote_assistant", { solucoes: R.itens.size, demonstracao: !!(R.demo && R.comDemo) }); depois.textContent = `Se a conversa não abriu, copie o texto e cole no WhatsApp ${TELEFONE}.`; } }, sinal("zap"), "Abrir no WhatsApp", h("span", { class: "orc__oculto" }, " (abre em nova aba)"));
     const copiar = h("button", { class: "orc__botao orc__botao--claro", type: "button", async onclick() {
       let ok = false;
       try { await navigator.clipboard.writeText(texto.value); ok = true; } catch (e) { texto.select(); try { ok = document.execCommand("copy"); } catch (e2) { ok = false; } }
@@ -191,7 +192,7 @@ function criar() {
   caixa.addEventListener("close", () => {
     document.documentElement.classList.remove("orc-aberto");
     if (window.MDNLenis) window.MDNLenis.start();
-    if (origem && origem.isConnected) origem.focus({ preventScroll: true });
+    devolverFoco();
     contar("fechado");
   });
   caixa.addEventListener("click", (e) => { // fora da caixa
@@ -200,6 +201,13 @@ function criar() {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) caixa.close();
   });
   document.body.appendChild(caixa);
+}
+
+// quem abriu pelo menu do celular volta para o botão do menu: o link já não está à vista
+function devolverFoco() {
+  const aVista = (el) => el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  const volta = [origem, document.querySelector(".header__menu-button")].find(aVista);
+  if (volta) volta.focus({ preventScroll: true });
 }
 
 function pintarFolha() {
@@ -261,12 +269,15 @@ export async function abrir(link) {
   await estilo();
   if (!caixa) criar();
   origem = link;
-  const s = selecao(), id = link.dataset.orcamento;
+  const s = selecao(), pedidos = (link.dataset.orcamento || "").split(/[\s,+]+/);
   R.itens = new Set(s.itens);
   if (s.itens.length) escolheu = true;
   if (s.negocio) R.negocio = s.negocio;
   lerDemonstracao(link.dataset.origem === "demonstracao");
-  if (tem(SOLUCOES, id)) { trouxe = new Set([id]); R.itens.add(id); } // veio do comparador ou de uma demonstração
+  // veio do comparador, de uma linha do catálogo ou do endereço: só valem os ids conhecidos
+  const novas = pedidos.filter((id) => tem(SOLUCOES, id)), ramo = pedidos.find((id) => tem(NEGOCIOS, id));
+  if (novas.length) { trouxe = new Set(novas); novas.forEach((id) => R.itens.add(id)); }
+  if (ramo) R.negocio = ramo;
   gravar();
   document.documentElement.classList.add("orc-aberto");
   if (window.MDNLenis) window.MDNLenis.stop();
