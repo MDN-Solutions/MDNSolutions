@@ -104,15 +104,15 @@ caso("INT-007", { cat, descricao: "Tab durante a rolagem automática para e não
   expect(foco).not.toContain("autoplay");
 });
 
-caso("INT-008", { cat, descricao: "Clicar num link de âncora durante a rolagem automática leva à seção", proc: "Iniciar a rolagem e clicar em Contato no menu", esperado: "Rolagem automática pausada e #contato no topo da tela" }, async ({ page, r }) => {
+caso("INT-008", { cat, descricao: "Clicar num link de âncora durante a rolagem automática leva à seção", proc: "Iniciar a rolagem e clicar em Sobre no menu", esperado: "Rolagem automática pausada e #sobre no topo da tela" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
   await iniciarAutoplay(page);
   const antes = await page.evaluate(() => scrollY);
-  await page.locator(".header__nav").getByRole("link", { name: "Contato", exact: true }).click();
+  await page.locator(".header__nav").getByRole("link", { name: "Sobre", exact: true }).click();
   await aguardarRolagem(page, { mudar: true, de: antes });
   const e = await estado(page);
-  const topo = await page.evaluate(() => Math.round(document.getElementById("contato").getBoundingClientRect().top));
-  r(`estado ${e.estado}, topo de #contato a ${topo}px`);
+  const topo = await page.evaluate(() => Math.round(document.getElementById("sobre").getBoundingClientRect().top));
+  r(`estado ${e.estado}, topo de #sobre a ${topo}px`);
   expect(e.estado).toBe("paused");
   expect(topo).toBeGreaterThan(-4);
   expect(topo).toBeLessThan(480);
@@ -149,14 +149,17 @@ caso("INT-015", { cat, descricao: "Página inicial: todo link de WhatsApp usa o 
   expect(links.every((l) => l.numero === WA_NUMERO && /^Olá/.test(l.texto || ""))).toBe(true);
 });
 
-caso("INT-016", { cat, descricao: "Página inicial: 'Solicitar orçamento' abre o WhatsApp com a mensagem pronta", pre: "Navegação externa interceptada: o WhatsApp real nunca é aberto.", proc: "Clicar no botão do topo e capturar a nova aba", esperado: "Nova aba para wa.me com a mensagem de orçamento" }, async ({ page, r }) => {
+caso("INT-016", { cat, descricao: "Página inicial: 'Pedir orçamento' do topo abre as etapas e termina no WhatsApp com a mensagem pronta", pre: "Navegação externa interceptada: o WhatsApp real nunca é aberto.", proc: "Clicar no botão do topo, ir à revisão, tocar em 'Abrir no WhatsApp' e capturar a nova aba", esperado: "Assistente na etapa 1, sem sair da página; no fim, nova aba para wa.me com o pedido" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
-  const [aba] = await Promise.all([page.waitForEvent("popup"), page.locator(".header__cta").click()]);
+  await page.locator(".header__cta").click(); await expect(page.locator("dialog.orc")).toBeVisible();
+  const etapa = await page.locator(".orc__conta").textContent(), rota = new URL(page.url()).pathname;
+  await page.locator(".orc__passos button").last().click();
+  const [aba] = await Promise.all([page.waitForEvent("popup"), page.locator("[data-orc-abrir]").click()]);
   await aba.waitForLoadState();
   const w = lerWhatsApp(aba.url());
-  r(`nova aba: ${w.host}/${w.numero}, texto "${w.texto}"; página interceptada: "${await aba.title()}"`);
-  expect(w.numero).toBe(WA_NUMERO);
-  expect(w.texto).toBe("Olá! Conheci a MDN Solutions pelo site e gostaria de solicitar um orçamento.");
+  r(`${etapa} em ${rota}; nova aba: ${w.host}/${w.numero}, texto "${w.texto}"; página interceptada: "${await aba.title()}"`);
+  expect([etapa, rota]).toEqual(["Etapa 1 de 5", "/"]); expect(w.numero).toBe(WA_NUMERO);
+  expect(w.texto).toBe("Olá! Vim pelo site da MDN Solutions e quero um orçamento.");
 });
 
 caso("INT-017", { cat, descricao: "Página inicial: links do Instagram vão para @mdnsolutions em nova aba", proc: "Ler os links para instagram.com", esperado: "Todos para https://www.instagram.com/mdnsolutions/ com target=_blank" }, async ({ page, r }) => {
@@ -357,11 +360,11 @@ caso("INT-034", { cat, descricao: "Sem JavaScript o formulário some e os botõe
   const page = await ctx.newPage();
   await page.goto(CATALOGO);
   const visivel = await page.locator("#orcamento").isVisible();
-  const wa = (await linksWhatsApp(page)).length;
-  r(`formulário visível: ${visivel}; links de WhatsApp: ${wa}`);
+  const wa = (await linksWhatsApp(page)).length, linhas = await page.locator("a.svc[href^='/orcamento/#']").count();
+  r(`formulário visível: ${visivel}; links de WhatsApp: ${wa}; linhas para o orçamento: ${linhas}`);
   await ctx.close();
   expect(visivel).toBe(false);
-  expect(wa).toBeGreaterThanOrEqual(19);
+  expect(wa).toBeGreaterThanOrEqual(7); expect(linhas).toBe(13);
 });
 
 caso("INT-035", { cat, descricao: "Formulário funciona só com teclado", proc: "Focar Nome, digitar, Tab até Solução, escolher com as setas e apertar Enter num campo de texto", esperado: "Mensagem preparada sem usar o mouse" }, async ({ page, r }) => {
@@ -392,13 +395,12 @@ const areas = [
   ["INT-037", "presenca", "Presença digital", 4], ["INT-038", "sistemas", "Sistemas e gestão", 4], ["INT-039", "comunicacao", "Comunicação e conexão", 5]
 ];
 for (const [id, area, nome, qtd] of areas) {
-  caso(id, { cat, descricao: `Catálogo: botões de orçamento de "${nome}" abrem o WhatsApp com o serviço certo`, proc: `Ler os links .svc de #${area} e decodificar as mensagens`, esperado: `${qtd} botões para ${WA_NUMERO}, cada mensagem citando o serviço do botão` }, async ({ page, r }) => {
+  caso(id, { cat, descricao: `Catálogo: linhas de "${nome}" pedem orçamento da própria solução`, proc: `Ler os links .svc de #${area}, com o id que levam para as etapas e para o endereço`, esperado: `${qtd} linhas, cada uma com o id da solução dela nos dois` }, async ({ page, r }) => {
     await abrir(page, CATALOGO, DESKTOP);
-    const itens = await page.$$eval(`#${area} a.svc[href*='wa.me']`, (as) => as.map((a) => ({ nome: a.querySelector(".svc__name").textContent, href: a.getAttribute("href") })));
-    const lidos = itens.map((i) => ({ ...i, ...lerWhatsApp(i.href) }));
-    r(lidos.map((l) => `${l.nome} → "${l.texto}"`).join(" | "));
-    expect(lidos.length).toBe(qtd);
-    expect(lidos.every((l) => l.numero === WA_NUMERO && /^Olá, vim pelo catálogo da MDN Solutions e quero um orçamento de /.test(l.texto))).toBe(true);
+    const itens = await page.$$eval(`#${area} a.svc[data-orcamento]`, (as) => as.map((a) => ({ nome: a.querySelector(".svc__name").textContent, id: a.dataset.orcamento, linha: a.closest("[data-solucao]").dataset.solucao, href: a.getAttribute("href") })));
+    r(itens.map((l) => `${l.nome} → ${l.href}`).join(" | "));
+    expect(itens.length).toBe(qtd);
+    for (const l of itens) expect([l.id, l.href], l.nome).toEqual([l.linha, `/orcamento/#${l.linha}`]);
   });
 }
 
@@ -434,15 +436,17 @@ caso("INT-043", { cat, descricao: "Catálogo: todo link de WhatsApp abre em nova
   const links = await linksWhatsApp(page);
   const ruins = links.filter((l) => l.target !== "_blank" || !/noopener/.test(l.rel));
   r(`${links.length} links; fora do padrão: ${ruins.length}`);
-  expect(links.length).toBeGreaterThanOrEqual(20);
+  expect(links.length).toBeGreaterThanOrEqual(7);
   expect(ruins).toEqual([]);
 });
 
-caso("INT-044", { cat, descricao: "Catálogo: tocar num botão de serviço abre a conversa certa", pre: "Navegação externa interceptada: o WhatsApp real nunca é aberto.", proc: "Clicar em 'Landing pages' e capturar a nova aba", esperado: "Nova aba para wa.me com o pedido de landing page" }, async ({ page, r }) => {
+caso("INT-044", { cat, descricao: "Catálogo: tocar num serviço leva o pedido certo até a conversa", pre: "Navegação externa interceptada: o WhatsApp real nunca é aberto.", proc: "Clicar em 'Landing pages', ir à revisão, abrir no WhatsApp e capturar a nova aba", esperado: "Nova aba para wa.me com o pedido de landing page" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP);
-  const [aba] = await Promise.all([page.waitForEvent("popup"), page.locator("#presenca a.svc").first().click()]);
+  await page.locator("#presenca a.svc").first().click(); await expect(page.locator("dialog.orc")).toBeVisible();
+  await page.locator(".orc__passos button").last().click();
+  const [aba] = await Promise.all([page.waitForEvent("popup"), page.locator("[data-orc-abrir]").click()]);
   await aba.waitForLoadState();
   const w = lerWhatsApp(aba.url());
-  r(`nova aba ${w.host}/${w.numero}: "${w.texto}"`);
-  expect(w.texto).toBe("Olá, vim pelo catálogo da MDN Solutions e quero um orçamento de landing page.");
+  r(`nova aba ${w.host}/${w.numero}: "${w.texto.replace(/\n/g, " / ")}"`);
+  expect(w.texto).toBe("Olá! Vim pelo site da MDN Solutions e quero um orçamento.\n\nO que pode entrar no projeto:\n- Landing page");
 });

@@ -53,13 +53,13 @@ caso("HTTP-006", { cat, descricao: "Rota inexistente responde 404 com página pr
   expect(titulo).toBe("Página não encontrada | MDN Solutions");
 });
 
-caso("HTTP-007", { cat, descricao: "Links da página 404 levam a rotas válidas", proc: "Abrir uma rota inexistente e requisitar cada link da página", esperado: "Os links '/' e '/catalogo/' respondem 200" }, async ({ page, request, r }) => {
+caso("HTTP-007", { cat, descricao: "Links da página 404 levam a rotas válidas", proc: "Abrir uma rota inexistente e requisitar cada link da página", esperado: "Os links '/', '/catalogo/' e '/duvidas/' respondem 200" }, async ({ page, request, r }) => {
   await abrir(page, "/nao-existe/talvez");
   const hrefs = await page.$$eval("main a", (as) => as.map((a) => a.getAttribute("href")));
   const status = [];
   for (const h of hrefs) status.push(`${h} → ${(await request.get(h)).status()}`);
   r(status.join(", "));
-  expect(hrefs).toEqual(["/", "/catalogo/"]);
+  expect(hrefs).toEqual(["/", "/catalogo/", "/duvidas/"]);
   expect(status.every((s) => s.endsWith("200"))).toBe(true);
 });
 

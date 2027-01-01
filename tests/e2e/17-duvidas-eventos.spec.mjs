@@ -72,13 +72,19 @@ caso("EVT-004", { cat: catE, descricao: "Sem a camada de eventos o site funciona
   await page.locator("#aba-painel").click(); await page.waitForSelector(".ex-painel"); await page.locator(".saida [data-orcamento]").click(); await expect(page.locator("dialog.orc")).toBeVisible(); r(`erros: ${erros.length}`); expect(erros).toEqual([]);
 });
 
+caso("EVT-005", { cat: catE, descricao: "'Já sou cliente' conta como pedido de ajuda, não como interesse em contratar", proc: "No rodapé do catálogo, tocar em 'Já sou cliente' e depois no telefone", esperado: "Um contact_support e um click_whatsapp, os dois com a origem" }, async ({ page, context, r }) => {
+  await ouvir(page); await abrir(page, CATALOGO, DESKTOP); await pronto(page);
+  for (const s of [".footer [data-cliente]", ".footer a[href*='wa.me']:not([data-cliente])"]) { const [aba] = await Promise.all([context.waitForEvent("page"), page.locator(s).click()]); await aba.close(); }
+  const e = (await eventos(page)).filter(([n]) => n !== "view_catalog"); r(JSON.stringify(e)); expect(e).toEqual([["contact_support", { origem: "footer" }], ["click_whatsapp", { origem: "footer" }]]);
+});
+
 // ---------- Integração ----------
 const catI = "Integração das páginas novas";
 
-caso("INT-001", { cat: catI, descricao: "Demonstrações no menu de todas as páginas; a página atual fica marcada", proc: "Ler o menu do computador e o do celular nas quatro páginas", esperado: "Link em todas; aria-current=page só na própria página, mesmo depois de rolar" }, async ({ page, r }) => {
+caso("INT-001", { cat: catI, descricao: "Demonstrações no menu de todas as páginas; a página atual fica marcada", proc: "Ler o menu do computador e o do celular nas cinco páginas", esperado: "Link em todas; aria-current=page só na própria página, mesmo depois de rolar" }, async ({ page, r }) => {
   const saida = {};
-  for (const rota of [HOME, CATALOGO, "/demonstracoes/", "/duvidas/"]) { await abrir(page, rota, DESKTOP); await page.mouse.wheel(0, 600); await page.waitForTimeout(400); saida[rota] = await page.evaluate(() => [...document.querySelectorAll("header nav a[href='/demonstracoes/']")].map((a) => a.getAttribute("aria-current"))); }
-  r(JSON.stringify(saida)); expect(saida).toEqual({ "/": [null, null], "/catalogo/": [null], "/demonstracoes/": ["page", "page"], "/duvidas/": [null, null] });
+  for (const rota of [HOME, CATALOGO, "/demonstracoes/", "/duvidas/", "/orcamento/"]) { await abrir(page, rota, DESKTOP); await page.mouse.wheel(0, 600); await page.waitForTimeout(400); saida[rota] = await page.evaluate(() => [...document.querySelectorAll("header nav a[href='/demonstracoes/']")].map((a) => a.getAttribute("aria-current"))); }
+  r(JSON.stringify(saida)); expect(saida).toEqual({ "/": [null, null], "/catalogo/": [null, null], "/demonstracoes/": ["page", "page"], "/duvidas/": [null, null], "/orcamento/": [null, null] });
 });
 
 for (const [id, vp] of [["INT-002", DESKTOP], ["INT-003", CELULAR]]) {
@@ -95,13 +101,14 @@ caso("INT-004", { cat: catI, descricao: "'Como funciona' saiu do menu, mas conti
   await abrir(page, HOME, DESKTOP); const m = await page.evaluate(() => [!!document.querySelector("section#como-funciona"), document.querySelector(".footer a[href='#como-funciona']")?.textContent]); r(String(m)); expect(m).toEqual([true, "Como funciona"]);
 });
 
-caso("INT-005", { cat: catI, descricao: "Todo link interno das páginas leva a uma página e a uma âncora que existem", proc: "Ler href internos das cinco páginas e conferir arquivo e id", esperado: "Nenhum link quebrado" }, async ({ r }) => {
-  const arquivos = { "/": "index.html", "/catalogo/": "catalogo/index.html", "/demonstracoes/": "demonstracoes/index.html", "/duvidas/": "duvidas/index.html", "/404.html": "404.html" }, html = {}; for (const [k, f] of Object.entries(arquivos)) html[k] = await ler(f);
+caso("INT-005", { cat: catI, descricao: "Todo link interno das páginas leva a uma página e a uma âncora que existem", proc: "Ler href internos das seis páginas e conferir arquivo e id; em /orcamento/#… conferir se o id é de uma solução ou de um negócio", esperado: "Nenhum link quebrado" }, async ({ r }) => {
+  const arquivos = { "/": "index.html", "/catalogo/": "catalogo/index.html", "/demonstracoes/": "demonstracoes/index.html", "/duvidas/": "duvidas/index.html", "/orcamento/": "orcamento/index.html", "/404.html": "404.html" }, html = {}; for (const [k, f] of Object.entries(arquivos)) html[k] = await ler(f);
   const abas = new Set(["site", "catalogo", "agenda", "painel"]), ruins = []; let n = 0;
+  const pedido = await ler("assets/premium/pedido.js"), pedivel = (a) => a.split(",").every((id) => new RegExp(`[\\s{]${id}: [{"]`).test(pedido));
   for (const [de, t] of Object.entries(html)) for (const [, href] of t.matchAll(/<a[^>]*\shref="([^"]*)"/g)) {
     if (/^(https?:|mailto:|tel:)/.test(href) || /\.(vcf|png|svg)$/.test(href)) continue; n += 1;
     const [rota, ancora] = href.split("#"), alvo = rota || de; if (!html[alvo]) { ruins.push(`${de} → ${href}`); continue; }
-    if (ancora && !html[alvo].includes(`id="${ancora}"`) && !(alvo === "/demonstracoes/" && abas.has(ancora))) ruins.push(`${de} → ${href}`);
+    if (ancora && !html[alvo].includes(`id="${ancora}"`) && !(alvo === "/demonstracoes/" && abas.has(ancora)) && !(alvo === "/orcamento/" && pedivel(ancora))) ruins.push(`${de} → ${href}`);
   }
   r(`${n} links; quebrados: ${ruins.join(", ") || "nenhum"}`); expect(ruins).toEqual([]);
 });

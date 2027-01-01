@@ -1,6 +1,6 @@
 // Hero "Monumento": história contínua até Projetos, 3D sob demanda, reservas e limpeza dos recursos.
 import { chromium } from "@playwright/test";
-import { test, caso, expect, abrir, monitorar, HOME, WA_NUMERO } from "../helpers.mjs";
+import { test, caso, expect, abrir, monitorar, HOME } from "../helpers.mjs";
 
 const cat = "Hero e motor de movimento";
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
@@ -130,16 +130,16 @@ caso("HERO-008", { cat, descricao: "Movimento reduzido: hero completo e parado, 
   for (const x of res) { expect(x).toMatchObject({ modo: null, canvas: 0, texto: "1", previas: 4, captura: "1" }); expect(x.altura).toBeLessThanOrEqual(1.1); }
 });
 
-caso("HERO-009", { cat, descricao: "Menu, orçamento e links do hero usam os destinos reais", proc: "Ler os links do cabeçalho e do hero em 1440×900", esperado: "Seções existentes, /catalogo/ e WhatsApp oficial" }, async ({ page, r }) => {
+caso("HERO-009", { cat, descricao: "Menu, orçamento e links do hero usam os destinos reais", proc: "Ler os links do cabeçalho e do hero em 1440×900", esperado: "Seções existentes, /catalogo/, /demonstracoes/ e o orçamento em etapas" }, async ({ page, r }) => {
   await abrir(page, HOME, DESKTOP);
   const res = await page.evaluate(() => {
     const menu = [...document.querySelectorAll(".header__nav-link, .hero a")].map((a) => a.getAttribute("href"));
-    return { menu, quebrados: menu.filter((h) => h.startsWith("#") && !document.getElementById(h.slice(1))), orcamento: document.querySelector(".header__cta").href };
+    return { menu, quebrados: menu.filter((h) => h.startsWith("#") && !document.getElementById(h.slice(1))), orcamento: document.querySelector(".header__cta").getAttribute("href") };
   });
-  r(`${res.menu.join(", ")}; orçamento ${res.orcamento.slice(0, 32)}`);
+  r(`${res.menu.join(", ")}; orçamento ${res.orcamento}`);
   expect(res.quebrados).toEqual([]);
   expect(res.menu).toContain("/catalogo/");
-  expect(res.orcamento.startsWith(`https://wa.me/${WA_NUMERO}?text=`)).toBe(true);
+  expect(res.menu.filter((h) => h === "/demonstracoes/")).toHaveLength(2); expect(res.orcamento).toBe("/orcamento/");
 });
 
 caso("HERO-010", { cat, descricao: "Nenhum valor de rolagem fica em variável CSS herdada", proc: "Percorrer a página e procurar --e, --q, --x, --st, --rx e --ry em estilos de seções", esperado: "Nenhuma ocorrência" }, async ({ page, r }) => {

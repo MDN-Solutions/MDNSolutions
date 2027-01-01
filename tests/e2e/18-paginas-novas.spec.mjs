@@ -1,4 +1,4 @@
-// As verificações gerais do site (tela, acessibilidade, SEO, resiliência) aplicadas a Demonstrações e Dúvidas.
+// As verificações gerais do site (tela, acessibilidade, SEO, resiliência) aplicadas às páginas que não são a inicial nem o catálogo.
 import AxeBuilder from "@axe-core/playwright";
 import { caso, expect, abrir, larguras, conteudoCortado, monitorar, semMovimento, textoSumido, NOVAS } from "../helpers.mjs";
 
@@ -19,18 +19,25 @@ const axe = async (page) => {
   }
   return ruins;
 };
-const ligada = (page, pg) => (pg.path === "/demonstracoes/" ? page.waitForSelector("[data-bancada][data-pronta]") : page.waitForTimeout(150));
+const ligada = async (page, pg) => {
+  if (pg.path === "/demonstracoes/") await page.waitForSelector("[data-bancada][data-pronta]");
+  else if (pg.path === "/orcamento/") { await page.waitForSelector("dialog.orc[open]"); await page.keyboard.press("Escape"); await page.waitForFunction(() => !document.documentElement.classList.contains("orc-aberto")); } // as etapas têm os próprios casos: aqui é a página atrás delas
+  else await page.waitForTimeout(150);
+};
+// quem chega depois das duas primeiras vem no fim: os números dos casos antigos não mudam
+const [demonstracoes, duvidas, ...depois] = NOVAS;
 let n = 0; const id = () => `PAG-${String((n += 1)).padStart(3, "0")}`;
 
 // ---------- Tela ----------
-for (const pg of NOVAS) for (const [width, height] of TELAS) {
+const telas = (pg) => TELAS.forEach(([width, height]) => {
   caso(id(), { cat: "Responsividade", descricao: `${pg.nome} em ${width}×${height}: nada passa das bordas`, proc: `Percorrer ${pg.path} de cima a baixo, uma tela por vez`, esperado: "Sem rolagem lateral e sem texto, imagem ou botão cortado" }, async ({ page, r }) => {
     await abrir(page, pg.path, { width, height }); await ligada(page, pg); const cortados = new Set(), alto = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < alto; y += Math.round(height * 0.9)) { await page.evaluate((t) => window.scrollTo({ top: t, behavior: "instant" }), y); await page.waitForTimeout(90); for (const x of await conteudoCortado(page, { soNaTela: true, permitidos: ["[data-rolo]"] })) cortados.add(x); }
     const l = await larguras(page); r(`largura ${l.scroll}/${l.cliente}; altura ${alto}; cortados: ${[...cortados].slice(0, 5).join(" | ") || "nenhum"}`);
     expect(l.scroll).toBeLessThanOrEqual(l.cliente); expect([...cortados]).toEqual([]);
   });
-}
+});
+[demonstracoes, duvidas].forEach(telas);
 
 // ---------- Acessibilidade ----------
 const clicar = (page, s) => page.locator(s).first().evaluate((e) => e.click());
@@ -54,7 +61,7 @@ for (const [nome, rota, preparar] of ESTADOS) for (const vp of [CELULAR, DESKTOP
   });
 }
 
-for (const pg of NOVAS) {
+const gerais = (pg) => {
   caso(id(), { cat: "Acessibilidade e movimento reduzido", descricao: `${pg.nome}: títulos, imagens, idioma e rótulos`, proc: "Listar h1–h6, <img> e campos", esperado: "Um h1, nenhum nível pulado, imagens com alt e medidas, todo campo com nome" }, async ({ page, r }) => {
     await abrir(page, pg.path, DESKTOP); await ligada(page, pg);
     const m = await page.evaluate(() => { const h = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((x) => +x.tagName[1]); return { h1: h.filter((x) => x === 1).length, saltos: h.filter((x, i) => i && x > h[i - 1] + 1).length, imagens: [...document.images].filter((i) => !i.hasAttribute("alt") || !i.hasAttribute("width") || !i.hasAttribute("height")).length, campos: [...document.querySelectorAll("input,select,textarea")].filter((c) => !(c.labels && c.labels.length) && !c.getAttribute("aria-label")).length, lang: document.documentElement.lang }; });
@@ -110,4 +117,6 @@ for (const pg of NOVAS) {
     for (const vp of [CELULAR, DESKTOP]) { const c = await browser.newContext({ viewport: vp }), p = await c.newPage(); await p.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.__cls += e.value; })).observe({ type: "layout-shift", buffered: true }); }); await p.goto(new URL(pg.path, base).href); await p.waitForTimeout(1200); await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 80)); } }); saida.push(+(await p.evaluate(() => window.__cls)).toFixed(4)); await c.close(); }
     r(`CLS ${saida.join(" e ")}`); saida.forEach((x) => expect(x).toBeLessThan(0.02));
   });
-}
+};
+[demonstracoes, duvidas].forEach(gerais);
+depois.forEach((pg) => { telas(pg); gerais(pg); });

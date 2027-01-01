@@ -37,7 +37,7 @@ caso("RED-003", { cat, descricao: "Ações de conversão usam o violeta da marca
   await abrir(page, HOME, DESKTOP);
   const h = await page.locator(".header__cta").evaluate((el) => getComputedStyle(el).backgroundColor);
   await abrir(page, CATALOGO, DESKTOP);
-  const c = await page.locator(".site-header a.button").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  const c = await page.locator(".header a.button").first().evaluate((el) => getComputedStyle(el).backgroundColor);
   r(`home ${h}; catálogo ${c}`);
   expect([h, c]).toEqual([rgb("#7b3ff2"), rgb("#7b3ff2")]);
 });
@@ -227,26 +227,27 @@ caso("RED-015", { cat, descricao: "Apagar o nome depois volta ao estado de erro"
 
 // ---------- Botões flutuantes ----------
 
-caso("RED-016", { cat, descricao: "Rolagem automática no celular: só o ícone, com nome acessível (bug 04)", proc: "Em 390×844, medir o botão e ler o nome acessível nos dois estados", esperado: "44×44px, nome 'Iniciar…'/'Pausar a rolagem automática', fundo diferente quando rodando" }, async ({ page, r }) => {
+caso("RED-016", { cat, descricao: "Rolagem automática no celular: só o ícone, com nome acessível (bug 04)", proc: "Em 390×844, começar pelo menu, medir o botão e ler o nome acessível nos dois estados", esperado: "44×44px, nome 'Pausar…'/'Continuar a rolagem automática', fundo diferente quando rodando" }, async ({ page, r }) => {
   await abrir(page, HOME, CELULAR);
+  await page.click(".header__menu-button"); await page.click("[data-fecha-menu]"); await page.waitForTimeout(400);
   const b = page.locator("button.autoplay");
   const ler = () => b.evaluate((el) => ({ w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height), nome: el.getAttribute("aria-label"), fundo: getComputedStyle(el).backgroundColor, rotuloVisivel: el.querySelector(".autoplay__label").getBoundingClientRect().width > 2 }));
   const a = await ler();
   await b.click(); await page.waitForTimeout(400);
   const c = await ler();
-  await b.click();
-  r(`parado ${JSON.stringify(a)}; rodando ${JSON.stringify(c)}`);
+  r(`rodando ${JSON.stringify(a)}; em pausa ${JSON.stringify(c)}`);
   expect([a.w, a.h]).toEqual([44, 44]);
   expect(a.rotuloVisivel).toBe(false);
-  expect([a.nome, c.nome]).toEqual(["Iniciar a rolagem automática", "Pausar a rolagem automática"]);
+  expect([a.nome, c.nome]).toEqual(["Pausar a rolagem automática", "Continuar a rolagem automática"]);
   expect(c.fundo).not.toBe(a.fundo);
 });
 
-caso("RED-017", { cat, descricao: "Rolagem automática mantém a velocidade num aparelho lento (bug 04)", proc: "Em 390×844 com a CPU 20× mais lenta (Chrome DevTools), iniciar e medir quanto desce em 3 s", esperado: "Pelo menos 60% da velocidade nominal (0,28 × altura da tela por segundo)" }, async ({ page, context, r }) => {
+caso("RED-017", { cat, descricao: "Rolagem automática mantém a velocidade num aparelho lento (bug 04)", proc: "Em 390×844 com a CPU 20× mais lenta (Chrome DevTools), iniciar pelo menu e medir quanto desce em 3 s", esperado: "Pelo menos 60% da velocidade nominal (0,28 × altura da tela por segundo)" }, async ({ page, context, r }) => {
   await abrir(page, HOME, CELULAR);
+  await page.click(".header__menu-button"); await page.waitForTimeout(400);
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 20 });
-  await page.locator("button.autoplay").click();
+  await page.locator("[data-fecha-menu]").click();
   const y0 = await page.evaluate(() => scrollY);
   await page.waitForTimeout(3000);
   const y1 = await page.evaluate(() => scrollY);
