@@ -1,7 +1,7 @@
 # MDN Solutions
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/og-image.png" alt="MDN Solutions — soluções digitais" width="860">
+  <img src="./og-image.png" alt="MDN Solutions — soluções digitais" width="860">
 </p>
 
 <p align="center">
@@ -25,33 +25,33 @@
 
 ## Visão visual
 
-As imagens abaixo são arquivos reais versionados neste repositório e usados pelo próprio site. Os links apontam diretamente para o conteúdo bruto da branch principal, em vez de depender de caminhos relativos ou de serviços externos de badges.
+As imagens abaixo são arquivos reais versionados neste repositório. Como o README fica na raiz, as referências usam caminhos relativos do próprio repositório para que o GitHub resolva os arquivos diretamente.
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/trio-desktop-720.webp">
-        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/trio-desktop-720.webp" alt="Captura desktop do projeto Trio Vilela apresentado no portfólio" width="100%">
+      <a href="./assets/projects/trio-desktop-720.webp">
+        <img src="./assets/projects/trio-desktop-720.webp" alt="Captura desktop do projeto Trio Vilela apresentado no portfólio" width="100%">
       </a>
       <strong>Trio Vilela</strong><br>Projeto apresentado na seção de portfólio.
     </td>
     <td align="center" width="50%">
-      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/tiopet-desktop-720.webp">
-        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/tiopet-desktop-720.webp" alt="Captura desktop do projeto Tio Pet apresentado no portfólio" width="100%">
+      <a href="./assets/projects/tiopet-desktop-720.webp">
+        <img src="./assets/projects/tiopet-desktop-720.webp" alt="Captura desktop do projeto Tio Pet apresentado no portfólio" width="100%">
       </a>
       <strong>Tio Pet</strong><br>Projeto apresentado na seção de portfólio.
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/monique-desktop-720.webp">
-        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/monique-desktop-720.webp" alt="Captura desktop do site do Studio Monique Marques" width="100%">
+      <a href="./assets/projects/monique-desktop-720.webp">
+        <img src="./assets/projects/monique-desktop-720.webp" alt="Captura desktop do site do Studio Monique Marques" width="100%">
       </a>
       <strong>Studio Monique Marques</strong><br>Projeto apresentado na seção de portfólio.
     </td>
     <td align="center" width="50%">
-      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/makeexpress-desktop-720.webp">
-        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/makeexpress-desktop-720.webp" alt="Captura desktop da loja Make Express" width="100%">
+      <a href="./assets/projects/makeexpress-desktop-720.webp">
+        <img src="./assets/projects/makeexpress-desktop-720.webp" alt="Captura desktop da loja Make Express" width="100%">
       </a>
       <strong>Make Express</strong><br>Projeto apresentado na seção de portfólio.
     </td>
@@ -312,8 +312,8 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 
 ### Regras para imagens no README
 
-- Prefira imagens rastreadas neste repositório e use URLs absolutas de `raw.githubusercontent.com` apontadas para `main`.
-- Não use caminhos relativos como `./imagem.png` no README: eles podem ser interpretados de forma diferente quando o conteúdo é exibido fora da raiz do repositório.
+- Prefira imagens rastreadas neste repositório e use caminhos relativos a partir da raiz do README (por exemplo, `./assets/imagem.webp`).
+- Evite depender de `raw.githubusercontent.com` para imagens incorporadas quando o próprio repositório já contém os arquivos.
 - Evite badges hospedados em serviços externos quando uma linha de texto ou link direto para o workflow resolver o mesmo problema.
 - Toda imagem deve ter texto alternativo descritivo; não repita o mesmo texto em todas as imagens.
 - Antes de adicionar uma captura, confirme que o arquivo existe no Git e que a URL pública responde com sucesso. Mantenha os arquivos de imagem otimizados e prefira WebP para capturas de interface.
