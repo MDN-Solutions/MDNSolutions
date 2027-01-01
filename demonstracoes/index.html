@@ -195,7 +195,8 @@
         </div>
 
         <div class="container bancada__grade">
-          <form class="painel painel--negocio" data-com-js autocomplete="off" onsubmit="return false">
+          <!-- method="dialog" fora de um <dialog>: Enter não envia nem recarrega, mesmo antes de o script chegar -->
+          <form class="painel painel--negocio" data-com-js autocomplete="off" method="dialog">
             <div class="ajuste">
               <div class="ajuste__linha"><label class="ajuste__titulo" for="nome-negocio">Nome do negócio</label><p class="ajuste__nota" id="nome-nota" data-guardado>Só neste aparelho</p></div>
               <input class="campo" id="nome-negocio" name="nome" type="text" maxlength="26" placeholder="Ex.: Salão da Praia" enterkeyhint="done" spellcheck="false" aria-describedby="nome-nota" />
@@ -258,7 +259,7 @@
             <p class="palco__semjs">Para funcionar, o exemplo precisa de JavaScript, que não carregou aqui. Você pode ver <a href="/#projetos">os projetos que já estão no ar</a> ou <a href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Testei%20as%20demonstra%C3%A7%C3%B5es%20no%20site%20da%20MDN%20Solutions%20e%20quero%20um%20or%C3%A7amento.">pedir um orçamento pelo WhatsApp</a>.</p>
           </div>
 
-          <form class="painel painel--ajustes" data-com-js data-ferramenta="cor" data-aberta="cores" autocomplete="off" onsubmit="return false">
+          <form class="painel painel--ajustes" data-com-js data-ferramenta="cor" data-aberta="cores" autocomplete="off" method="dialog">
             <!-- no computador, quatro gavetas; no celular, uma ferramenta por vez, colada na tela -->
             <div class="gavetas" role="group" aria-label="O que mudar">
               <button class="gaveta" type="button" data-abre="cores" aria-pressed="true">Cores</button>

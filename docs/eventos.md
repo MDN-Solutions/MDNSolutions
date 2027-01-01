@@ -48,12 +48,14 @@ O envio está pronto para o [Umami Cloud](https://umami.is) em `assets/premium/m
 páginas mandam só o que está escrito ali. Confira o limite do plano gratuito antes de criar a conta.
 
 1. Crie a conta no Umami Cloud, adicione o site `www.mdnsolutions.com.br` e copie o *Website ID*.
-2. Ponha o id em `medicao`, no arquivo `tools/partes/dados.mjs`, e rode `node tools/partes/atualizar.mjs`. Ele liga o envio e troca o
-   trecho "Medição de visitas" de `/privacidade/`, para o aviso nunca dizer uma coisa e o site fazer outra.
+2. Ponha o id em `medicao`, no arquivo `tools/partes/dados.mjs`, e rode `node tools/partes/atualizar.mjs` e
+   `node tools/seguranca/csp.mjs`. O primeiro liga o envio e troca o trecho "Medição de visitas" de `/privacidade/`, para o aviso nunca dizer
+   uma coisa e o site fazer outra. O segundo libera o endereço do Umami na política de segurança; sem ele, o navegador barra o envio e
+   SEG-001 reprova.
 3. Leia `/privacidade/`, rode os testes e abra o pull request.
 4. Depois de publicar, abra o site, toque em "Falar no WhatsApp" e veja os dois registros no painel do Umami.
 
-Para desligar, apague o id e rode o mesmo comando.
+Para desligar, apague o id e rode os mesmos comandos.
 
 ### O que é enviado
 
