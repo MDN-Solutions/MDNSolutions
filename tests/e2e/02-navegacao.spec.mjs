@@ -125,13 +125,13 @@ for (const [id, rota, nome] of [["NAV-012", HOME, "Página inicial"], ["NAV-027"
   });
 }
 
-caso("NAV-013", { cat, descricao: "Página inicial: links do rodapé levam a destinos válidos", proc: "Ler os links de navegação do rodapé e conferir alvo (#id) ou rota (GET)", esperado: "Sete links (incluindo o catálogo e o orçamento), todos válidos" }, async ({ page, request, r }) => {
+caso("NAV-013", { cat, descricao: "Página inicial: links do rodapé levam a destinos válidos", proc: "Ler os links de navegação do rodapé e conferir alvo (#id) ou rota (GET)", esperado: "Oito links (incluindo o catálogo, a página de Olinda e Recife e o orçamento), todos válidos" }, async ({ page, request, r }) => {
   await abrir(page, HOME, DESKTOP);
   const hrefs = await page.$$eval("footer nav a", (as) => as.map((a) => a.getAttribute("href")));
   const ok = [];
   for (const h of hrefs) ok.push(h.startsWith("#") ? await page.evaluate((id) => !!document.getElementById(id), h.slice(1)) : (await request.get(h)).status() === 200);
   r(`links: ${hrefs.join(", ")}; válidos: ${ok.filter(Boolean).length}/${hrefs.length}`);
-  expect(hrefs).toHaveLength(7); expect(hrefs).toContain("/catalogo/"); expect(hrefs).toContain("/orcamento/");
+  expect(hrefs).toHaveLength(8); for (const h of ["/catalogo/", "/criacao-de-sites-olinda-recife/", "/orcamento/"]) expect(hrefs).toContain(h);
   expect(ok.every(Boolean)).toBe(true);
 });
 
