@@ -1,53 +1,212 @@
-# MDN Solutions — site estático
+# MDN Solutions
 
-Abra `index.html` direto no navegador. Não precisa de build nem de servidor. Para testar do jeito
-que a Vercel serve (inclusive `/catalogo` sem barra, a página 404 e os cabeçalhos de `vercel.json`),
-use `node tests/server.mjs` e abra `http://127.0.0.1:4173/`.
+<p align="center">
+  <img src="./og-image.png" alt="MDN Solutions — soluções digitais" width="860">
+</p>
 
+<p align="center">
+  <strong>Site institucional, catálogo de soluções e demonstrações interativas da MDN Solutions.</strong>
+</p>
+
+<p align="center">
+  <a href="https://www.mdnsolutions.com.br/">Site oficial</a> ·
+  <a href="https://www.mdnsolutions.com.br/catalogo/">Catálogo</a> ·
+  <a href="https://www.mdnsolutions.com.br/demonstracoes/">Demonstrações</a> ·
+  <a href="https://www.mdnsolutions.com.br/duvidas/">Dúvidas</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MDN-Solutions/MDNSolutions/actions/workflows/qa.yml"><img src="https://github.com/MDN-Solutions/MDNSolutions/actions/workflows/qa.yml/badge.svg" alt="QA do site"></a>
+  <img src="https://img.shields.io/badge/HTML5-est%C3%A1tico-E34F26?logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS3-estilos-1572B6?logo=css3&logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript-intera%C3%A7%C3%B5es-F7DF1E?logo=javascript&logoColor=111" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Vercel">
+</p>
+
+---
+
+## Visão geral
+
+Este repositório contém o frontend do site institucional da **MDN Solutions**. A aplicação é construída com HTML, CSS e JavaScript e publicada como site estático na Vercel. A raiz do projeto não exige etapa de build nem instalação de dependências para servir o site; as dependências de automação ficam isoladas em `tests/`.
+
+O site apresenta a empresa, seus projetos, seu catálogo de soluções e experiências interativas que ajudam visitantes a entender possibilidades para o próprio negócio e iniciar uma solicitação de orçamento.
+
+## Páginas públicas
+
+| Rota | Finalidade |
+| --- | --- |
+| [`/`](https://www.mdnsolutions.com.br/) | Apresentação da MDN Solutions, projetos, serviços, processo de trabalho, MDN Flow e contato. |
+| [`/catalogo/`](https://www.mdnsolutions.com.br/catalogo/) | Catálogo das soluções e caminhos para conhecer ou solicitar uma proposta. |
+| [`/demonstracoes/`](https://www.mdnsolutions.com.br/demonstracoes/) | Experiências configuráveis para visualizar exemplos de site, catálogo, agenda e painel. |
+| [`/duvidas/`](https://www.mdnsolutions.com.br/duvidas/) | Respostas para dúvidas comuns antes do contato. |
+| `404.html` | Página apresentada para endereços não encontrados. |
+
+## Principais experiências
+
+- **Projetos:** apresentação de trabalhos como Trio Vilela, Tio Pet, Studio Monique Marques e Make Express. As informações exibidas devem continuar limitadas ao que pode ser confirmado nos projetos.
+- **Catálogo:** organização das soluções oferecidas, incluindo experiências relacionadas a pedidos, placa NFC e MDN Flow.
+- **Demonstrações interativas:** exemplos configuráveis por tipo de negócio, identidade visual e composição. Os dados usados nos exemplos são fictícios e servem apenas para demonstração.
+- **Orçamento guiado:** fluxo em etapas que organiza as escolhas do visitante e prepara uma mensagem para contato pelo WhatsApp.
+- **Exploração de projetos:** visualização dos projetos dentro da experiência do site, além dos links para abrir os endereços publicados.
+- **Perguntas frequentes:** conteúdo de apoio que conecta dúvidas a páginas, exemplos ou caminhos de contato.
+
+## Arquitetura e tecnologias
+
+| Camada | Implementação |
+| --- | --- |
+| Estrutura | HTML estático, com páginas independentes. |
+| Estilos | CSS organizado em base, componentes, seções e cenas de movimento. |
+| Interações | JavaScript dividido entre funcionalidades gerais, movimento e módulos carregados sob demanda. |
+| Movimento e animação | CSS, Three.js no hero quando o dispositivo atende aos requisitos, além de GSAP e Lenis em experiências específicas. |
+| Hospedagem | Vercel. |
+| Qualidade | Playwright, axe-core, html-validate e Lighthouse, mantidos em `tests/`. |
+
+A aplicação prioriza carregamento progressivo e alternativas: recursos visuais mais pesados são adiados quando possível, o hero possui alternativa em HTML/imagem e o movimento respeita `prefers-reduced-motion`. A ausência de um recurso avançado não deve impedir o acesso ao conteúdo principal.
+
+## Estrutura do repositório
+
+```text
+.
+├── index.html                 # Página inicial
+├── 404.html                   # Página de endereço não encontrado
+├── catalogo/                  # Catálogo de soluções
+├── demonstracoes/             # Experiências interativas
+├── duvidas/                   # Perguntas frequentes
+├── css/                       # Estilos globais, componentes, seções e cenas
+├── js/                        # Navegação, interações e motor de movimento
+├── assets/                    # Fontes, imagens, ícones e recursos locais
+├── tests/                     # Suíte automatizada e servidor local de teste
+├── tools/                     # Scripts de geração e atualização de conteúdo
+├── docs/                      # Guias, eventos e documentação de QA
+├── .github/workflows/qa.yml   # Automação de qualidade no GitHub Actions
+├── robots.txt                 # Regras para robôs de busca
+├── sitemap.xml                # Mapa das páginas públicas
+└── vercel.json                # Headers e regras de cache da Vercel
 ```
-index.html                 Conteúdo da página (seções marcadas com <!-- ===== NOME ===== -->)
-404.html                   Página de endereço não encontrado (a Vercel usa este arquivo sozinha)
-catalogo/                  Catálogo de soluções (página própria, com CSS, JS, fontes e imagens em catalogo/assets/)
-demonstracoes/             Exemplos de site, catálogo, agenda e painel com o nome e a cor da pessoa (docs/demonstracoes.md)
-duvidas/                   Perguntas e respostas (o texto está no HTML)
-robots.txt                 Libera a indexação e aponta para o sitemap
-sitemap.xml                Páginas do site para o Google (as quatro)
-og-image.png               Imagem que aparece ao compartilhar o link (1200×630)
-vercel.json                Cabeçalhos: segurança em todas as rotas e cache de fontes e imagens
-.vercelignore              Deixa tests/, docs/, tools/ e .github/ fora do site publicado
-tests/                     Testes automatizados (Playwright, axe-core, html-validate, Lighthouse); ver "Testes e QA"
-tools/                     Scripts que regravam o que é gerado: hero 3D, objetos das demonstrações, exemplo e dúvidas
-docs/demonstracoes.md      Demonstrações, orçamento em etapas, comparador e dúvidas: como funcionam e como acrescentar
-docs/eventos.md            Eventos anotados no navegador e como ligar uma ferramenta de estatísticas
-docs/qa/                   Relatório da auditoria, casos de teste e resultados
-.github/workflows/qa.yml   Roda os testes no GitHub a cada pull request (não publica nada)
-css/
-  base.css                 Fontes, variáveis (cores, tamanhos, espaçamentos), reset e utilitários
-  components.css           Botões, logo e molduras de dispositivo (navegador e celular)
-  header.css               Header fixo e menu mobile
-  footer.css               Rodapé
-  sections/                Um arquivo por seção: hero, projects, services, flow (MDN Flow), process, about, contact,
-                           clients (faixa de logos de clientes)
-  motion.css               Movimento extra (entradas escalonadas, micro-interações, barra de progresso)
-  scenes/                  Cenas de rolagem (scrollytelling): core + hero, projects, services, process,
-                           flow, about, closing e lite (movimentos extras do celular)
-js/main.js                 Header, menu, link ativo, entrada ao rolar, ano no rodapé
-js/motion/core.js          Núcleo de movimento: um só laço de quadros, progresso das cenas, inclinação pelo ponteiro
-js/motion/scenes.js        Coreografia das seções (as fórmulas do movimento de cada cena)
-js/motion/hero.js          Hero "Monumento" e a passagem para Projetos (3D ou versão em HTML)
-js/hero3d.min.js           Cena Three.js do hero, gerada de tools/hero3d/ (baixada só depois do carregamento)
-js/motion/gestures.js      Encaixe nos projetos, arrastar o trilho, trackpad e setas (telas largas com mouse)
-js/motion/process-art.js   Desenhos de "Como funciona": a animação de cada etapa
-js/motion/process-drawings.js  Os três desenhos (fora do HTML: só são baixados quando a seção chega perto)
-js/extras.js               Numerais que contam e % de leitura
-assets/premium/            Movimento e funções das páginas: rolagem suave, rolagem automática, visor de projetos,
-                           pedido, orçamento em etapas, simulações (ver "Funções do site")
-assets/shared/             Cores e medidas comuns (tokens.css), montagem de tela e letras de monumento
-assets/vendor/             Bibliotecas de animação servidas pelo próprio site (licenças em LICENCAS.md)
-assets/mdn-solutions.vcf   Cartão de contato ("Salvar na agenda", nos rodapés)
-assets/                    Fontes, logo, ícones, capturas dos projetos (assets/projects/), imagem de reserva do hero
-                           (assets/hero/) e logos de clientes (assets/clients/)
+
+Os testes, documentos internos e ferramentas de geração são excluídos do conteúdo publicado por meio de `.vercelignore`.
+
+## Executar localmente
+
+### Pré-visualização rápida
+
+Para uma conferência simples da página inicial, abra `index.html` no navegador. Essa opção não reproduz todas as regras de roteamento, headers e respostas da Vercel.
+
+### Simular a publicação local
+
+Use Node.js 22 ou compatível com o ambiente de CI. Na raiz do repositório, execute:
+
+```bash
+node tests/server.mjs
 ```
+
+Depois, acesse `http://127.0.0.1:4173/`. Esse servidor de teste reproduz comportamentos importantes da publicação, incluindo `/catalogo` e `/catalogo/`, a resposta 404 e os headers definidos em `vercel.json`.
+
+## Testes e qualidade
+
+A suíte automatizada fica isolada em `tests/`, com dependências próprias. Ela não é necessária para publicar o site.
+
+| Ferramenta | Uso no projeto |
+| --- | --- |
+| Playwright | Fluxos funcionais, navegação, responsividade, compatibilidade e regressões. |
+| axe-core | Verificações automatizadas de acessibilidade integradas aos testes. |
+| html-validate | Validação estrutural das páginas HTML. |
+| Lighthouse | Relatórios de performance, acessibilidade, SEO e boas práticas. |
+
+### Instalação e execução
+
+Em um terminal:
+
+```bash
+cd tests
+npm ci
+npx playwright install chromium firefox webkit
+```
+
+Para validar o HTML e executar a suíte, ainda dentro de `tests/`:
+
+```bash
+npm run validate:html
+npx playwright test
+npm run report
+```
+
+Para gerar o relatório Lighthouse, mantenha o servidor local ativo em outro terminal (`cd tests && node server.mjs`) e execute:
+
+```bash
+cd tests
+npm run lighthouse
+```
+
+Os resultados automatizados são registrados em `docs/qa/`. Os casos documentam pré-condições, passos, resultado esperado e resultado observado; situações não executadas devem permanecer identificadas como bloqueadas ou não executadas.
+
+### Verificações no site publicado
+
+O projeto também possui um conjunto separado de verificações de produção. Ele faz somente leituras do site publicado e não deve enviar formulários, abrir conversas reais nem alterar dados.
+
+```bash
+cd tests
+npm ci
+npx playwright install chromium
+npm run test:prod
+```
+
+### GitHub Actions
+
+O workflow [`QA do site`](.github/workflows/qa.yml) executa validações em pull requests e atualizações da branch `main`. Também oferece execução manual e uma rotina agendada de verificações somente de leitura em produção. Os relatórios são publicados como artefatos do workflow.
+
+**O workflow de QA não faz deploy, não publica alterações e não modifica o ambiente de produção.**
+
+## Segurança, privacidade e comportamento
+
+- `vercel.json` configura headers HTTP para as rotas do site, incluindo `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e `X-Frame-Options`.
+- A configuração de headers é uma camada de proteção e não representa, isoladamente, uma auditoria completa de segurança.
+- Os testes automatizados interceptam navegações externas para não abrir WhatsApp, redes sociais ou sites de clientes durante a execução.
+- Nas demonstrações, os dados de negócio são fictícios. As escolhas visuais e o nome ficam no armazenamento da sessão do navegador; links compartilhados codificam apenas os parâmetros previstos pelo formato da demonstração.
+- O fluxo de orçamento prepara a mensagem para o visitante revisar antes de abrir o WhatsApp. Não introduza envio automático de mensagens ou coleta de dados sem revisar o fluxo e a política de privacidade.
+- Não adicione credenciais, tokens, chaves privadas ou dados pessoais ao repositório.
+
+## Design, movimento e acessibilidade
+
+A linguagem visual combina preto, grafite e branco, com violeta como cor de destaque. A tipografia principal é Bricolage Grotesque. A composição usa elementos de interface, linhas técnicas, projetos apresentados em molduras e cenas de rolagem para comunicar o trabalho da MDN.
+
+O movimento deve complementar a informação, nunca bloquear a navegação. Respeite `prefers-reduced-motion`, preserve o conteúdo sem JavaScript sempre que previsto e mantenha os estados de foco e os alvos de toque utilizáveis. Antes de alterar uma cena, confira desktop, telas baixas e dispositivos móveis.
+
+A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não comprova sozinha conformidade integral com WCAG. Navegação por teclado, leitura do conteúdo e comportamento em dispositivos reais também precisam de validação.
+
+## SEO e publicação
+
+- O domínio canônico do projeto é `https://www.mdnsolutions.com.br/`.
+- `robots.txt` aponta para `sitemap.xml`; atualize o sitemap quando uma página pública for adicionada ou removida.
+- `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la.
+- Canonical, Open Graph e dados estruturados devem permanecer coerentes com o conteúdo visível e com o domínio publicado.
+- `vercel.json` concentra as regras de headers e cache. Confira o impacto de cache ao substituir arquivos mantendo o mesmo nome.
+
+## Documentação complementar
+
+| Documento | Conteúdo |
+| --- | --- |
+| [`docs/demonstracoes.md`](docs/demonstracoes.md) | Arquitetura das demonstrações, orçamento em etapas, comparador, compartilhamento e como adicionar opções. |
+| [`docs/eventos.md`](docs/eventos.md) | Eventos registrados no navegador e integração com ferramentas de estatísticas. |
+| [`docs/qa/`](docs/qa/) | Relatórios, casos de teste e resultados da auditoria de qualidade. |
+| [`tests/package.json`](tests/package.json) | Scripts e dependências de desenvolvimento da suíte de testes. |
+| [`.github/workflows/qa.yml`](.github/workflows/qa.yml) | Configuração da automação de QA. |
+
+## Fluxo recomendado para mudanças
+
+1. Identifique a página, seção ou componente afetado antes de editar.
+2. Preserve o comportamento existente e confira se a informação continua correta.
+3. Quando alterar conteúdo compartilhado, atualize todas as páginas que usam o mesmo menu ou componente.
+4. Se adicionar uma página pública, atualize navegação, metadados, canonical, `robots.txt` quando necessário e `sitemap.xml`.
+5. Execute `npm run validate:html` e os testes Playwright relevantes.
+6. Confira a mudança visualmente em desktop e mobile, com e sem movimento reduzido.
+7. Não publique números, depoimentos, prazos, avaliações ou informações de clientes sem confirmação e autorização.
+
+## Guia técnico detalhado
+
+As seções a seguir preservam as instruções operacionais do projeto: edição de conteúdo, manutenção dos projetos, sistema visual, cenas de rolagem, orçamento, demonstrações, funções do site e detalhes do motor de animação.
+
+---
 
 ## Como editar
 
