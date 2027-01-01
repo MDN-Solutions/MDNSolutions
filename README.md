@@ -58,13 +58,6 @@ As imagens abaixo são arquivos reais versionados neste repositório e usados pe
   </tr>
 </table>
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/flow/flow-app-sm.webp">
-    <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/flow/flow-app-sm.webp" alt="Tela de apresentação do produto MDN Flow" width="860">
-  </a>
-  <br>
-  <strong>MDN Flow</strong> — imagem de interface do produto próprio.
-</p>
 
 > **Sobre o GIF animado:** o repositório ainda não contém uma gravação da página em movimento. Para evitar publicar uma animação fabricada ou um arquivo quebrado, esta revisão inclui um gerador local de GIF que grava a página pública de verdade com Playwright e FFmpeg. As instruções estão em [Gerar uma captura animada do site](#gerar-uma-captura-animada-do-site).
 
