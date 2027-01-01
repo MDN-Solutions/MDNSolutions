@@ -44,3 +44,16 @@ caso("FAL-003", { cat, descricao: "Simulações sem o módulo: avisam, sem botã
   expect(res[0]).toMatchObject({ botoes: 0, papel: "status", abriu: false, captura: true }); expect(res[0].aviso).toContain("não carregou");
   expect(res[1]).toMatchObject({ botoes: 0, abriu: true }); // o caixa funciona sem animação; a placa depende do GSAP e avisa
 });
+
+caso("FAL-004", { cat, descricao: "Comparação com projeto real: o lado escolhido não volta sozinho para o meio", proc: "Com menos da metade do quadro na tela, tocar em 'O seu teste'; trazer o quadro inteiro para a tela e esperar. Repetir arrastando", esperado: "O corte continua onde a pessoa deixou; sem mexer, a chegada o leva ao meio (50%)" }, async ({ page, r }) => {
+  const corte = () => page.evaluate(() => parseFloat(document.querySelector("[data-cotejo-quadro]").style.getPropertyValue("--corte"))), visto = [];
+  for (const acao of ["nenhuma", "botão", "arrastar"]) {
+    await abrir(page, "/demonstracoes/", DESKTOP); await page.waitForSelector("[data-bancada][data-pronta]");
+    // só a ponta de cima do quadro: a demonstração da chegada ainda não começou
+    await page.evaluate(() => { const q = document.querySelector("[data-cotejo-quadro]"); window.scrollTo({ top: q.getBoundingClientRect().top + scrollY - innerHeight + q.offsetHeight * 0.3, behavior: "instant" }); }); await page.waitForSelector("[data-cotejo-teste] .ex"); await page.waitForTimeout(400);
+    if (acao === "botão") await page.evaluate(() => document.querySelector('[data-cotejo-ir="100"]').click());
+    if (acao === "arrastar") { const q = await page.locator("[data-cotejo-quadro]").boundingBox(); await page.mouse.move(q.x + q.width * 0.5, q.y + 60); await page.mouse.down(); await page.mouse.move(q.x + q.width * 0.8, q.y + 60, { steps: 4 }); await page.mouse.up(); }
+    await page.evaluate(() => document.querySelector("[data-cotejo-quadro]").scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForTimeout(700); visto.push([acao, Math.round(await corte())]);
+  }
+  r(visto.map(([a, c]) => `${a}: ${c}%`).join("; ")); expect(visto).toEqual([["nenhuma", 50], ["botão", 100], ["arrastar", 80]]);
+});
