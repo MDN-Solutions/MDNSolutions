@@ -123,26 +123,8 @@
     <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { if (/\/funcoes\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes", "com-pedido"); }, true); })(document.documentElement);</script>
     <link rel="stylesheet" href="/assets/shared/tokens.css" />
     <link rel="stylesheet" href="/assets/shared/partes.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/sections/hero.css" />
-    <link rel="stylesheet" href="css/sections/projects.css" />
-    <link rel="stylesheet" href="css/sections/services.css" />
-    <link rel="stylesheet" href="css/sections/flow.css" />
-    <link rel="stylesheet" href="css/sections/process.css" />
-    <link rel="stylesheet" href="css/sections/about.css" />
-    <link rel="stylesheet" href="css/sections/contact.css" />
-    <link rel="stylesheet" href="css/sections/clients.css" />
-    <link rel="stylesheet" href="css/motion.css" />
-    <link rel="stylesheet" href="css/scenes/core.css" />
-    <link rel="stylesheet" href="css/scenes/hero.css" />
-    <link rel="stylesheet" href="css/scenes/projects.css" />
-    <link rel="stylesheet" href="css/scenes/services.css" />
-    <link rel="stylesheet" href="css/scenes/process.css" />
-    <link rel="stylesheet" href="css/scenes/flow.css" />
-    <link rel="stylesheet" href="css/scenes/about.css" />
-    <link rel="stylesheet" href="css/scenes/closing.css" />
-    <link rel="stylesheet" href="css/scenes/lite.css" />
+    <!-- css/base.css, css/sections/, css/motion.css, css/scenes/ e assets/premium/premium.css, juntos por tools/css/juntar.mjs -->
+    <link rel="stylesheet" href="/css/inicio.css" />
 
     <!-- Cenas de rolagem: o modo é decidido antes da 1ª pintura para o layout não "pular".
          Cada recurso tem o seu requisito (veja window.MDNMotion abaixo); faltar um só não desliga tudo:
@@ -218,7 +200,6 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="/assets/premium/premium.css" />
     <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
     <script src="js/motion/core.js" defer></script>
     <script src="js/motion/scenes.js" defer></script>
@@ -1107,13 +1088,13 @@
       </section>
 
       <!-- ==================== CLIENTES ==================== -->
-      <!-- Uma linha parada, cada cliente uma vez. Para incluir um: o SVG em assets/clients/ e um <li>. Nome e logo só com autorização -->
+      <!-- Uma linha parada, cada cliente uma vez. Para incluir um: o arquivo em assets/clients/ (SVG simples ou WebP com 228 px de altura) e um <li>. Nome e logo só com autorização -->
       <section class="clients" data-parada="Clientes" aria-labelledby="clientes-title">
         <div class="container">
           <h2 class="clients__title" id="clientes-title">Clientes que confiam na MDN Solutions</h2>
           <ul class="clients__lista">
             <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-            <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
+            <li class="clients__item"><img src="assets/clients/assis-tattoo.webp" alt="Assis Tattoo" width="176" height="228" loading="lazy" decoding="async" /></li>
             <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
             <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
             <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
