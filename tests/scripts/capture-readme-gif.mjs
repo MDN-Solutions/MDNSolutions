@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +26,10 @@ function runFfmpeg(args) {
 }
 
 async function main() {
-  requireCommand("ffmpeg", "brew install ffmpeg (macOS), sudo dnf install ffmpeg (Fedora) ou sudo apt-get install ffmpeg (Debian/Ubuntu)");
+  requireCommand(
+    "ffmpeg",
+    "brew install ffmpeg (macOS), sudo dnf install ffmpeg (Fedora) ou sudo apt-get install ffmpeg (Debian/Ubuntu)"
+  );
 
   const tempDir = await mkdtemp(path.join(tmpdir(), "mdn-readme-gif-"));
   await mkdir(path.dirname(outputPath), { recursive: true });
@@ -58,51 +61,45 @@ async function main() {
       Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
     );
     const positions = [];
-    for (let i = 0; i < framesPerLeg; i += 1) {
-      positions.push(Math.round((maxScroll * i) / (framesPerLeg - 1)));
+    for (let index = 0; index < framesPerLeg; index += 1) {
+      positions.push(Math.round((maxScroll * index) / (framesPerLeg - 1)));
     }
-    for (let i = framesPerLeg - 2; i >= 0; i -= 1) {
-      positions.push(positions[i]);
+    for (let index = framesPerLeg - 2; index >= 0; index -= 1) {
+      positions.push(positions[index]);
     }
 
     for (let index = 0; index < positions.length; index += 1) {
-      const scrollY = positions[index];
-      await page.evaluate((y) => window.scrollTo(0, y), scrollY);
-      await page.waitForTimeout(150);
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), positions[index]);
+      await page.waitForTimeout(180);
       await page.evaluate(async () => {
-        const viewportImages = [...document.images].filter((image) => {
+        const visibleImages = [...document.images].filter((image) => {
           const rect = image.getBoundingClientRect();
           return rect.bottom > 0 && rect.top < window.innerHeight;
         });
-        await Promise.all(viewportImages.map((image) => image.decode().catch(() => {})));
+        await Promise.all(visibleImages.map((image) => image.decode().catch(() => {})));
       });
+
       const frameName = `frame-${String(index).padStart(3, "0")}.png`;
       await page.screenshot({
         path: path.join(tempDir, frameName),
         type: "png",
         fullPage: false,
       });
-      process.stdout.write(`\rCapturando quadro ${index + 1}/${positions.length}`);
+      process.stdout.write(`\\rCapturando quadro ${index + 1}/${positions.length}`);
     }
-    process.stdout.write("\n");
+    process.stdout.write("\\n");
 
-    const palettePath = path.join(tempDir, "palette.png");
     const framePattern = path.join(tempDir, "frame-%03d.png");
-    const gifFilter = `fps=${frameRate},scale=${width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=112[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3`;
+    const paletteFilter =
+      `fps=${frameRate},scale=${width}:-1:flags=lanczos,split[s0][s1];` +
+      "[s0]palettegen=max_colors=112[p];" +
+      "[s1][p]paletteuse=dither=bayer:bayer_scale=3";
 
     runFfmpeg([
       "-y",
       "-framerate", String(frameRate),
       "-i", framePattern,
-      "-vf", "fps=8,scale=960:-1:flags=lanczos,palettegen=max_colors=112",
-      palettePath,
-    ]);
-    runFfmpeg([
-      "-y",
-      "-framerate", String(frameRate),
-      "-i", framePattern,
-      "-i", palettePath,
-      "-lavfi", "fps=8,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=3",
+      "-filter_complex", paletteFilter,
       "-loop", "0",
       outputPath,
     ]);
