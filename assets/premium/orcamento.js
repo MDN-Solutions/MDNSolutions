@@ -26,9 +26,14 @@ const tem = (lista, id) => Object.prototype.hasOwnProperty.call(lista, id); // i
 const minuscula = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const registrar = (nome, dados) => { if (window.MDNEventos) window.MDNEventos.registrar(nome, dados); };
 
+// A data vale de hoje até daqui a cinco anos. O min do campo só limita o calendário: quem digita passa por ele.
+const dia = (anos = 0) => { const d = new Date(); return `${d.getFullYear() + anos}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const dataVale = (v) => /^\d{4}-\d\d-\d\d$/.test(v) && v >= dia() && v <= dia(5);
+
 /* ---------- Respostas ---------- */
 const vazio = () => ({ negocio: "", outro: "", hoje: new Set(), quero: new Set(), itens: new Set(), prazo: "", data: "", texto: "", demo: null, demoLink: "", comDemo: false });
 let R = vazio(), sugeridos = new Set(), trouxe = new Set(), escolheu = false, editado = null, etapa = 0;
+let segurar = null; // a etapa à vista pode segurar o avanço: devolve false e mostra o motivo
 
 // respostas em ids, do armazenamento ou de um link compartilhado: entram só as que existem, sem tirar as que já estavam
 function somar(bruto) {
@@ -75,7 +80,7 @@ function blocos() {
   if (R.itens.size) b.push(["O que pode entrar no projeto:", ...Object.keys(SOLUCOES).filter((id) => R.itens.has(id)).map((id) => `- ${SOLUCOES[id]}`)]);
   if (R.demo && R.comDemo) b.push(["Testei a demonstração do site:", ...R.demo.map((l) => `- ${l}`), ...(R.demoLink ? [`Para abrir igual: ${R.demoLink}`] : [])]);
   const fim = [];
-  if (R.prazo) fim.push(`Prazo: ${R.prazo === "data" && R.data ? R.data.split("-").reverse().join("/") : minuscula(PRAZOS[R.prazo])}`);
+  if (R.prazo) fim.push(`Prazo: ${R.prazo === "data" && dataVale(R.data) ? R.data.split("-").reverse().join("/") : minuscula(PRAZOS[R.prazo])}`);
   if (R.texto.trim()) fim.push(R.texto.trim());
   if (fim.length) b.push(fim);
   return b;
@@ -132,11 +137,19 @@ const TELAS = [
     ]];
   },
   () => {
-    const hoje = new Date(), minimo = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
-    const quando = h("label", { class: "orc__texto", hidden: R.prazo !== "data" }, h("span", {}, "Para quando?"), h("input", { type: "date", min: minimo, value: R.data, onchange: (e) => { R.data = e.target.value; gravar(); } }));
+    const erro = h("p", { class: "orc__erro", id: "orc-data-erro", role: "alert" });
+    const data = h("input", { type: "date", min: dia(), max: dia(5), value: R.data, "aria-describedby": "orc-data-erro", oninput: () => { R.data = data.value; gravar(); if (erro.textContent) avisar(); }, onblur: () => avisar() });
+    const quando = h("div", { class: "orc__quando", hidden: R.prazo !== "data" }, h("label", { class: "orc__texto" }, h("span", {}, "Para quando?"), data), erro);
+    const avisar = () => { // a data é opcional: só avisa quando há algo escrito que não serve
+      const motivo = R.prazo !== "data" ? "" : data.validity.badInput ? "Complete a data com dia, mês e ano." : !data.value || dataVale(data.value) ? "" : data.value < dia() ? "Essa data já passou. Escolha de hoje em diante." : "Confira o ano da data.";
+      if (erro.textContent !== motivo) erro.textContent = motivo;
+      if (motivo) data.setAttribute("aria-invalid", "true"); else data.removeAttribute("aria-invalid");
+      return !motivo;
+    };
+    segurar = () => { const pode = avisar(); if (!pode) data.focus(); return pode; };
     return ["Quer contar mais alguma coisa?", [
       h("label", { class: "orc__texto" }, h("span", {}, "O que ajuda a entender o projeto"), h("textarea", { rows: "4", maxlength: "400", placeholder: "Ex.: já tenho fotos e logo, falta organizar o cardápio.", oninput: (e) => { R.texto = e.target.value; gravar(); } }, R.texto)),
-      conjunto("Tem prazo?", "", Object.entries(PRAZOS).map(([id, nome]) => opcao({ tipo: "radio", nome: "orc-prazo", valor: id, marcado: R.prazo === id, muda: () => { R.prazo = id; quando.hidden = id !== "data"; gravar(); } }, nome))),
+      conjunto("Tem prazo?", "", Object.entries(PRAZOS).map(([id, nome]) => opcao({ tipo: "radio", nome: "orc-prazo", valor: id, marcado: R.prazo === id, muda: () => { R.prazo = id; quando.hidden = id !== "data"; gravar(); avisar(); } }, nome))),
       quando,
       R.demo && h("div", { class: "orc__campo orc__demo" }, opcao({ nome: "orc-demo", valor: "1", marcado: R.comDemo, muda: (sim) => { R.comDemo = sim; gravar(); } }, "Levar o que testei nas demonstrações"), h("p", { class: "orc__nota" }, `${R.demo[0]}. Vão as suas escolhas de visual${R.demoLink ? " e um link que abre a mesma demonstração. O nome do negócio não entra no link" : ""}.`),
         document.querySelector("[data-bancada]") && h("button", { class: "orc__simples", type: "button", onclick: () => caixa.close() }, "Mudar a demonstração")),
@@ -201,8 +214,15 @@ function pintarPe() {
   ui.seguir.textContent = etapa === ETAPAS.length - 2 ? "Revisar mensagem" : respondida() ? "Continuar" : "Pular";
 }
 
+const DETALHES = 3;
 function ir(n) {
-  etapa = Math.max(0, Math.min(ETAPAS.length - 1, n));
+  let destino = Math.max(0, Math.min(ETAPAS.length - 1, n));
+  if (destino > etapa && segurar && !segurar()) return;
+  // quem salta pela barra de etapas passaria por cima do aviso da data: para em Detalhes
+  const volta = destino > DETALHES && R.prazo === "data" && R.data && !dataVale(R.data);
+  if (volta) destino = DETALHES;
+  etapa = destino;
+  segurar = null;
   const [pergunta, conteudo] = TELAS[etapa]();
   const titulo = h("h2", { class: "orc__pergunta", id: "orc-titulo", tabindex: "-1" }, pergunta);
   trocar(ui.corpo, titulo, conteudo);
@@ -214,6 +234,7 @@ function ir(n) {
   pintarPe();
   pintarFolha();
   titulo.focus({ preventScroll: true });
+  if (volta) segurar();
 }
 
 function recomecar() {

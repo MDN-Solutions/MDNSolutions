@@ -116,6 +116,24 @@ caso("VIS-008", { cat, descricao: "Visor em celular de 320 px: tudo cabe e os í
   expect(m.fora).toEqual([]); expect(m.icones.length).toBe(2); expect(Math.min(...m.icones)).toBeGreaterThanOrEqual(16);
 });
 
+caso("VIS-009", { cat, descricao: "Visor: a frase serve também quando o site do cliente não abre", pre: "Endereço do Tio Pet recusando a conexão.", proc: "Abrir o Tio Pet no visor com o site fora do ar e ler a frase; repetir com o site respondendo", esperado: "Nos dois casos, nenhuma afirmação de que o site está no ar, e a saída pela nova aba é dita" }, async ({ page, r }) => {
+  const ditos = [];
+  for (const fora of [true, false]) {
+    await page.route(/^https:\/\/tio-pet\.vercel\.app\//, (rota) => (fora ? rota.abort("connectionrefused") : rota.fulfill({ contentType: "text/html; charset=utf-8", body: "<!doctype html><html lang=pt-BR><title>Tio Pet</title><h1>Site do cliente</h1></html>" })));
+    await abrir(page, CATALOGO, DESKTOP); await irPara(page, "[data-id='tio-pet']");
+    await page.locator("[data-id='tio-pet'] .project__actions [data-visor]").click(); await expect(visor(page)).toBeVisible();
+    await expect(page.locator("dialog.visor[data-pronto]")).toHaveCount(1, { timeout: 15000 });
+    ditos.push(await page.locator(".visor__estado").textContent()); await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+  r(ditos.join(" | ")); for (const d of ditos) { expect(d).not.toContain("no ar"); expect(d).toContain("nova aba"); }
+});
+
+caso("VIS-010", { cat, descricao: "Visor: quem comanda por voz encontra o link pelo texto que vê", proc: "Abrir cada projeto e comparar o texto visível do link com o nome acessível", esperado: "O nome começa com 'Abrir em nova aba' e diz qual é o site (WCAG 2.5.3)" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO, DESKTOP); await irPara(page, "[data-id='tio-pet']"); await page.locator("[data-id='tio-pet'] .project__actions [data-visor]").click(); await expect(visor(page)).toBeVisible(); const res = [];
+  for (let i = 0; i < 4; i += 1) { res.push(await page.evaluate(() => { const l = document.querySelector(".visor__link"); return [l.innerText.trim(), l.getAttribute("aria-label"), document.querySelector(".visor__nome").textContent]; })); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(700); }
+  r(JSON.stringify(res)); expect(new Set(res.map((x) => x[2])).size).toBe(4); for (const [visto, nome, projeto] of res) { expect(nome.startsWith(visto)).toBe(true); expect(nome).toContain(projeto); }
+});
+
 caso("PED-001", { cat, descricao: "Marcar soluções monta a mensagem do WhatsApp", proc: "Na página inicial, marcar Landing pages, WhatsApp e Instagram e Placas NFC, e abrir o pedido (interceptado)", esperado: `Nova aba em wa.me/${WA_NUMERO} com as três soluções, uma por linha` }, async ({ page, context, r }) => {
   await solucoes(page, HOME, DESKTOP);
   for (const id of ["landing", "whatsapp", "nfc"]) await marcar(page, id);
@@ -248,6 +266,19 @@ caso("SIM-005", { cat, descricao: "Celular pequeno: tocar no botão traz a placa
   }
   r(res.map((x) => `${x.tela}: palco começa em ${x.topo}px e termina ${x.sobra}px antes do fim da tela`).join("; "));
   for (const x of res) { expect(x.sobra).toBeGreaterThanOrEqual(0); expect(x.topo).toBeGreaterThan(60); }
+});
+
+caso("SIM-006", { cat, descricao: "Placa NFC: textos do celular desenhado com contraste suficiente", proc: "Encostar o celular nos três modelos e medir a cor de cada texto sobre o fundo dele", esperado: "Pelo menos 4,5:1 em todos" }, async ({ page, r }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); await abrir(page, CATALOGO, DESKTOP); await page.locator(".toque").scrollIntoViewIfNeeded(); await expect(page.locator(".placa")).toBeVisible(); const res = [];
+  for (const id of ["google", "whatsapp", "instagram"]) {
+    await page.locator(`.toque__modelos [data-modelo="${id}"]`).click(); await expect(page.locator(`.tl--${id}`)).toBeVisible();
+    res.push(...await page.evaluate((modelo) => {
+      const luz = (c) => { const [x, y, z] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
+      const fundo = (el) => { for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor, a = c.match(/[\d.]+/g); if (a.length === 3 || Number(a[3]) === 1) return c; } return "rgb(0, 0, 0)"; };
+      return [...document.querySelectorAll(".fone__app p, .fone__app p *")].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((el) => { const a = luz(getComputedStyle(el).color), b = luz(fundo(el)); return [modelo, el.textContent.trim().slice(0, 24), Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100]; });
+    }, id));
+  }
+  r(res.map((x) => x.join(" ")).join("; ")); expect(res.length).toBeGreaterThan(7); expect(res.filter((x) => x[2] < 4.5)).toEqual([]);
 });
 
 caso("PRE-001", { cat, descricao: "Prévia das soluções acompanha a linha em foco", proc: "Em 1440×900, passar o mouse e depois o foco do teclado pelas linhas de Presença digital", esperado: "O desenho troca com a linha; em 390 px a prévia não existe na tela" }, async ({ page, r }) => {

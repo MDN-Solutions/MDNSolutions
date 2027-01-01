@@ -136,6 +136,15 @@ for (const [id, descricao, rota, esperado] of prod) {
   });
 }
 
+// O visor mostra o site do cliente ao vivo: se um deles sair do ar ou passar a recusar o quadro, a verificação semanal avisa
+caso("HTTP-037", { cat, descricao: "Produção: os quatro projetos abrem e aceitam ser mostrados no visor", pre: "Acesso à internet; PROD_URL definido. Uma visita por site, somente leitura.", proc: "Ler no catálogo publicado o endereço de cada projeto, abrir cada um com GET e ler os cabeçalhos", esperado: "Status 200 nos quatro; nenhum X-Frame-Options nem frame-ancestors que impeça o visor" }, async ({ request, r }) => {
+  test.skip(!PROD, motivoProd);
+  const html = await (await request.get(PROD + "/catalogo/")).text(), res = [];
+  const sites = [...new Set([...html.matchAll(/<article[^>]*data-project[\s\S]*?<\/article>/g)].map((m) => (m[0].match(/href="(https:\/\/[^"]+)"/) || [])[1]).filter(Boolean))];
+  for (const url of sites) { const res1 = await request.get(url), h = res1.headers(); res.push({ url, status: res1.status(), trava: [h["x-frame-options"], (h["content-security-policy"] || "").match(/frame-ancestors[^;]*/)?.[0]].filter(Boolean).join(" ") }); }
+  r(JSON.stringify(res)); expect(res).toHaveLength(4); for (const x of res) { expect(x.status).toBe(200); expect(x.trava).toBe(""); }
+});
+
 caso("HTTP-027", { cat, descricao: "Produção: /catalogo sem barra carrega o CSS do catálogo", pre: "Acesso à internet; PROD_URL definido. Somente leitura.", proc: "Abrir PROD/catalogo e registrar respostas com erro", esperado: "Nenhum recurso com 404" }, async ({ page, r }) => {
   test.skip(!PROD, motivoProd);
   const m = monitorar(page);

@@ -376,6 +376,26 @@
   max-width: 20rem;
 }
 
+.orc__quando {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.orc__texto [aria-invalid] {
+  border-color: var(--mdn-danger);
+  box-shadow: 0 0 0 1px var(--mdn-danger);
+}
+
+.orc__erro {
+  color: var(--mdn-danger);
+  font-size: var(--mdn-fs-small);
+  font-weight: 600;
+}
+
+.orc__erro:empty {
+  display: none;
+}
+
 .orc__texto ::placeholder {
   color: #9a99a7;
   opacity: 1;

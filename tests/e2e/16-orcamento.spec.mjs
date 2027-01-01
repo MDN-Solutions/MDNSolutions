@@ -119,3 +119,48 @@ for (const [id, vp] of [["ORC-016", CELULAR], ["ORC-017", { width: 320, height: 
     const l = await larguras(page); r(`${ruins.join("; ") || "todas cabem"}; página ${l.scroll}/${l.cliente}`); expect(ruins).toEqual([]);
   });
 }
+
+// ---------- Data do prazo ----------
+// dia no fuso do navegador, n dias a partir de hoje, como o campo de data guarda (aaaa-mm-dd)
+const dia = (page, n) => page.evaluate((k) => { const d = new Date(); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }, n);
+const ateDetalhes = async (page) => { await abrirEtapas(page, "/duvidas/", ".falta [data-orcamento]"); await page.locator(".orc__passos button").nth(3).click(); await marcar(page, "prazo", "data"); };
+const conta = (page) => page.locator(".orc__conta").textContent();
+
+caso("ORC-021", { cat, descricao: "Data que já passou não entra no pedido, e o campo diz por quê", proc: "Em Detalhes, escolher 'Tenho uma data', pôr 01/01/2020 e tocar em 'Revisar mensagem'; depois pôr ontem, hoje e daqui a 30 dias", esperado: "Com data vencida continua em Detalhes, com aviso ligado ao campo e foco nele; hoje e datas futuras passam e saem na mensagem" }, async ({ page, r }) => {
+  await ateDetalhes(page); const campo = page.locator(".orc input[type=date]"), res = [];
+  for (const valor of ["2020-01-01", await dia(page, -1)]) {
+    await campo.fill(valor); await seguir(page);
+    res.push(await page.evaluate(() => { const c = document.querySelector(".orc input[type=date]"), aviso = document.getElementById(c.getAttribute("aria-describedby")); return { invalido: c.getAttribute("aria-invalid"), foco: document.activeElement === c, aviso: aviso && aviso.textContent, previa: document.querySelector(".orc__linhas").textContent }; }));
+    expect(await conta(page)).toBe("Etapa 4 de 5");
+  }
+  const mensagens = [];
+  for (const n of [0, 30]) {
+    const valor = await dia(page, n); await campo.fill(valor); await seguir(page); await expect(page.locator(".orc__papel")).toBeVisible();
+    mensagens.push([(await texto(page)).includes(`Prazo: ${valor.split("-").reverse().join("/")}`), await page.locator("[data-orc-abrir]").getAttribute("href")]);
+    await page.click("text=Voltar e mudar uma resposta");
+  }
+  const limpo = await campo.getAttribute("aria-invalid");
+  r(`${JSON.stringify(res)}; hoje e +30 dias na mensagem: ${mensagens.map((m) => m[0])}; aria-invalid depois de corrigir: ${limpo}`);
+  for (const x of res) { expect(x).toMatchObject({ invalido: "true", foco: true, aviso: "Essa data já passou. Escolha de hoje em diante." }); expect(x.previa).not.toMatch(/2020/); }
+  expect(mensagens.every((m) => m[0])).toBe(true); expect(limpo).not.toBe("true");
+});
+
+caso("ORC-022", { cat, descricao: "Nenhum caminho leva a data vencida até a mensagem", proc: "Com 01/01/2020 no campo: pular pela barra de etapas, voltar uma etapa e saltar para a Revisão, fechar e abrir de novo, trocar para 'Sem pressa'", esperado: "A barra não passa de Detalhes enquanto a data estiver vencida; voltar é livre; sem 'Tenho uma data', o prazo escolhido vale" }, async ({ page, r }) => {
+  await ateDetalhes(page); await page.locator(".orc input[type=date]").fill("2020-01-01"); const passos = page.locator(".orc__passos button"), vistos = [];
+  await passos.nth(4).click(); vistos.push(await conta(page));
+  await page.locator(".orc__pe .orc__simples").click(); vistos.push(await conta(page));
+  await passos.nth(4).click(); vistos.push(await conta(page)); const aviso = await page.locator("#orc-data-erro").textContent();
+  await page.keyboard.press("Escape"); await expect(caixa(page)).toBeHidden(); await page.locator(".falta [data-orcamento]").click(); await expect(caixa(page)).toBeVisible(); vistos.push(await conta(page));
+  await marcar(page, "prazo", "calma"); await seguir(page); vistos.push(await conta(page)); const t = await texto(page);
+  r(`${vistos.join(" → ")}; aviso: ${aviso}; ${t.replace(/\n/g, " / ")}`);
+  expect(vistos).toEqual(["Etapa 4 de 5", "Etapa 3 de 5", "Etapa 4 de 5", "Etapa 4 de 5", "Etapa 5 de 5"]); expect(aviso).toContain("já passou"); expect(t).toContain("Prazo: sem pressa"); expect(t).not.toContain("2020");
+});
+
+caso("ORC-023", { cat, descricao: "Data pela metade ou com ano errado também é avisada; campo vazio continua opcional", proc: "Digitar só dia e mês pelo teclado e avançar; pôr o ano 2099; deixar vazio e avançar", esperado: "Aviso para completar; aviso para conferir o ano; vazio passa e a mensagem diz 'tenho uma data'" }, async ({ page, r }) => {
+  await ateDetalhes(page); const campo = page.locator(".orc input[type=date]"), aviso = page.locator("#orc-data-erro"), ditos = [];
+  await campo.focus(); await page.keyboard.type("0101"); await seguir(page); ditos.push(await aviso.textContent(), await conta(page));
+  await campo.fill("2099-05-10"); await seguir(page); ditos.push(await aviso.textContent(), await conta(page));
+  await campo.fill(""); await seguir(page); ditos.push(await conta(page)); const t = await texto(page);
+  r(`${ditos.join(" | ")} | ${t.replace(/\n/g, " / ")}`);
+  expect(ditos).toEqual(["Complete a data com dia, mês e ano.", "Etapa 4 de 5", "Confira o ano da data.", "Etapa 4 de 5", "Etapa 5 de 5"]); expect(t).toContain("Prazo: tenho uma data");
+});

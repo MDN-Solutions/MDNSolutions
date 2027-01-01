@@ -621,7 +621,9 @@ painel mostra o nome da parte, "3 de 15", voltar, avançar e a velocidade (1×, 
 
 `assets/premium/funcoes.js` é a porta de entrada: cada função é baixada quando a parte dela chega perto da tela ou no primeiro
 uso. O HTML já traz o lugar de cada uma com o tamanho final (`data-com-js`), então nada empurra a página quando o arquivo chega.
-Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de antes.
+Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de antes. Quando a pessoa já tocou num botão (caixa de
+exemplo) ou a função tem botões próprios (placa NFC), a página avisa no lugar. O formulário do catálogo depende de `catalogo.js`: o
+botão de enviar nasce travado e só abre quando o script assume; se ele não chegar, o formulário dá lugar aos outros caminhos.
 
 | Função | Onde | Arquivo |
 | --- | --- | --- |
@@ -640,7 +642,11 @@ Sem JavaScript, ou se um módulo falhar, essas partes somem e ficam os links de 
   (`sessionStorage`), para o pedido passar de uma página a outra. Nas demonstrações, também as escolhas visuais, o nome do
   negócio e o logo escolhido. Nada é enviado, e tudo some quando a aba fecha. Para guardar ou mostrar uma ideia, a pessoa usa
   Compartilhar: as escolhas vão escritas no próprio link (formato em `docs/demonstracoes.md`).
-- **Visor:** o site do cliente roda isolado (`sandbox`): não troca a página da MDN nem baixa arquivos.
+- **Visor:** o site do cliente roda isolado (`sandbox`): não troca a página da MDN nem baixa arquivos. O navegador diz "carregou"
+  também quando o site não abriu, então a frase do visor serve para os dois casos. A verificação semanal de produção visita os quatro
+  sites (HTTP-037).
+- **Data do prazo:** o orçamento aceita de hoje até daqui a cinco anos (`dataVale`, em `orcamento.js`). Fora disso o campo avisa e a
+  data não entra na mensagem.
 - **Trocou o telefone?** Além dos links `wa.me`, mude `NUMERO` em `pedido.js`, o cartão `.vcf` e o QR Code.
 
 ### Desempenho da rolagem

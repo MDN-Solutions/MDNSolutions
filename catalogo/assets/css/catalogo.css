@@ -445,7 +445,11 @@ a:hover { color: var(--white); }
 
 /* 14. Pedido de orçamento: monta a mensagem; nada sai daqui sem a pessoa abrir o WhatsApp ---- */
 .quote { display: grid; gap: var(--s4); width: 100%; max-width: 44rem; margin-top: var(--s8); padding: var(--s6) var(--s5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); text-align: left; }
-.no-js .quote { display: none; }
+.no-js .quote, .sem-formulario .quote { display: none; }
+/* o script do formulário não chegou: no lugar dele, os outros caminhos */
+.quote__falha { max-width: 44rem; margin-top: var(--s8); padding: var(--s5); border: 1px solid var(--line-strong); border-radius: var(--r-md); text-align: left; }
+html:not(.sem-formulario) .quote__falha { display: none; }
+.quote__submit:disabled { opacity: 0.6; cursor: progress; }
 .quote [hidden] { display: none !important; }
 .quote__title { font-size: var(--t-h4); }
 .quote__hint { color: var(--muted); font-size: var(--t-caption); }

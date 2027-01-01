@@ -196,7 +196,8 @@ function carregarSite(p) {
     if (ui.site !== site) return;
     window.clearTimeout(espera);
     caixa.setAttribute("data-pronto", "");
-    ui.estado.textContent = "Este é o site no ar. Role e toque à vontade.";
+    // o navegador avisa "carregou" também quando o site não abriu: a frase serve para os dois casos
+    ui.estado.textContent = "Role e toque à vontade. Se o site não aparecer, abra em nova aba.";
   });
   espera = window.setTimeout(() => { ui.estado.textContent = "O site está demorando. Se preferir, abra em nova aba."; }, 9000);
   site.src = p.url;
@@ -214,7 +215,7 @@ function mostrar(i) {
   ui.endereco.textContent = p.endereco;
   ui.link.href = p.url;
   ui.estado.textContent = "Abrindo o site…";
-  ui.link.setAttribute("aria-label", `Abrir o site ${p.nome} em nova aba`);
+  ui.link.setAttribute("aria-label", `Abrir em nova aba: site ${p.nome}`); // começa pelo texto visível: é por ele que se chama por voz
   ui.passos.forEach((b) => {
     const outro = projetos[(atual + Number(b.dataset.passo) + projetos.length) % projetos.length];
     b.querySelector("span").textContent = outro.nome;

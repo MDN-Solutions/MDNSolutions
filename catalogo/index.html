@@ -66,8 +66,9 @@
   </script>
   <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/catalogo/assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- O que só funciona com JavaScript ([data-com-js]) já nasce visível, com o tamanho final. Sem JS, ou se o arquivo das funções falhar, some (assets/premium/premium.css) -->
-  <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { if (/\/funcoes\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes", "com-pedido"); }, true); })(document.documentElement);</script>
+  <!-- O que só funciona com JavaScript ([data-com-js]) já nasce visível, com o tamanho final. Sem JS, ou se o arquivo das funções falhar, some (assets/premium/premium.css).
+       O formulário depende do catalogo.js: se ele não chegar, sai o formulário e fica um aviso com os outros caminhos (.sem-formulario, em catalogo.css) -->
+  <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { var s = (e.target && e.target.src) || ""; if (/\/funcoes\.js/.test(s)) d.classList.remove("com-funcoes", "com-pedido"); if (/\/catalogo\.js/.test(s)) d.classList.add("sem-formulario"); }, true); })(document.documentElement);</script>
   <!-- A primeira pintura espera a abertura inteira: ela não aparece pela metade (navegador sem suporte ignora) -->
   <link rel="expect" href="#solucoes" blocking="render">
   <link rel="stylesheet" href="/assets/shared/tokens.css">
@@ -520,7 +521,7 @@
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"></use></svg>
             Quero minha placa NFC<span class="sr-only"> (abre o WhatsApp em nova aba)</span>
           </a>
-          <p class="buy__note">Preço informado pela MDN Solutions. Consulte disponibilidade e entrega.</p>
+          <p class="buy__note">Consulte disponibilidade e entrega.</p>
         </div>
       </div>
     </section>
@@ -539,6 +540,8 @@
             @mdnsolutions<span class="sr-only"> no Instagram (abre em nova aba)</span>
           </a>
         </div>
+        <p class="quote__falha">O formulário não carregou. Você pode <a href="#contato" data-orcamento="" data-origem="catalogo">responder em etapas</a> ou falar pelo WhatsApp, no botão acima.</p>
+        <!-- O botão de enviar só funciona depois que catalogo.js assume o formulário: antes disso, o texto iria perdido para o WhatsApp -->
         <form class="quote" id="orcamento" action="https://wa.me/5581998576040" method="get" target="_blank" novalidate data-wa-form aria-labelledby="orcamento-titulo">
           <h3 class="quote__title" id="orcamento-titulo">Ou monte seu pedido de orçamento</h3>
           <p class="quote__hint">Campos com * são obrigatórios. Nada é enviado daqui: o texto só vai para o WhatsApp quando você abrir a conversa. <a href="#orcamento" data-orcamento="" data-origem="catalogo" data-com-js>Prefere responder em etapas?</a></p>
@@ -588,7 +591,7 @@
             <textarea id="f-descricao" name="descricao" rows="4" maxlength="600" placeholder="O que você precisa, para quando e o que já tem pronto."></textarea>
           </div>
           <div class="field--full">
-            <button class="button button--primary quote__submit" type="submit">Preparar mensagem</button>
+            <button class="button button--primary quote__submit" type="submit" disabled>Preparar mensagem</button>
           </div>
           <div class="quote__result field--full" data-wa-result hidden>
             <p class="quote__result-title">Sua mensagem está pronta</p>
@@ -642,7 +645,7 @@
         <!-- Só no computador: passa a conversa para o celular -->
         <p class="site-footer__qr"><img src="/assets/img/qr-whatsapp.svg" alt="QR Code que abre a conversa com a MDN Solutions no WhatsApp" width="112" height="112" loading="lazy" decoding="async"><span>Prefere falar pelo celular? Aponte a câmera.</span></p>
       </div>
-      <p class="site-footer__bottom">© 2026 MDN Solutions</p>
+      <p class="site-footer__bottom">© <span data-year>2026</span> MDN Solutions</p>
     </div>
   </footer>
 </body>
