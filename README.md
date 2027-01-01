@@ -1,7 +1,7 @@
 # MDN Solutions
 
 <p align="center">
-  <img src="./og-image.png" alt="MDN Solutions — soluções digitais" width="860">
+  <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/og-image.png" alt="MDN Solutions — soluções digitais" width="860">
 </p>
 
 <p align="center">
@@ -16,14 +16,70 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MDN-Solutions/MDNSolutions/actions/workflows/qa.yml"><img src="https://github.com/MDN-Solutions/MDNSolutions/actions/workflows/qa.yml/badge.svg" alt="QA do site"></a>
-  <img src="https://img.shields.io/badge/HTML5-est%C3%A1tico-E34F26?logo=html5&logoColor=white" alt="HTML5">
-  <img src="https://img.shields.io/badge/CSS3-estilos-1572B6?logo=css3&logoColor=white" alt="CSS3">
-  <img src="https://img.shields.io/badge/JavaScript-intera%C3%A7%C3%B5es-F7DF1E?logo=javascript&logoColor=111" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel&logoColor=white" alt="Vercel">
+  <strong>Stack:</strong> HTML5 · CSS3 · JavaScript · CSS Motion · Playwright · axe-core · Lighthouse · Vercel
+  <br>
+  <a href="https://github.com/MDN-Solutions/MDNSolutions/actions/workflows/qa.yml">Ver workflow de QA no GitHub Actions</a>
 </p>
 
 ---
+
+## Visão visual
+
+As imagens abaixo são arquivos reais versionados neste repositório e usados pelo próprio site. Os links apontam diretamente para o conteúdo bruto da branch principal, em vez de depender de caminhos relativos ou de serviços externos de badges.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/trio-desktop-720.webp">
+        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/trio-desktop-720.webp" alt="Captura desktop do projeto Trio Vilela apresentado no portfólio" width="100%">
+      </a>
+      <strong>Trio Vilela</strong><br>Projeto apresentado na seção de portfólio.
+    </td>
+    <td align="center" width="50%">
+      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/tiopet-desktop-720.webp">
+        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/tiopet-desktop-720.webp" alt="Captura desktop do projeto Tio Pet apresentado no portfólio" width="100%">
+      </a>
+      <strong>Tio Pet</strong><br>Projeto apresentado na seção de portfólio.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/monique-desktop-720.webp">
+        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/monique-desktop-720.webp" alt="Captura desktop do site do Studio Monique Marques" width="100%">
+      </a>
+      <strong>Studio Monique Marques</strong><br>Projeto apresentado na seção de portfólio.
+    </td>
+    <td align="center" width="50%">
+      <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/makeexpress-desktop-720.webp">
+        <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/projects/makeexpress-desktop-720.webp" alt="Captura desktop da loja Make Express" width="100%">
+      </a>
+      <strong>Make Express</strong><br>Projeto apresentado na seção de portfólio.
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/flow/flow-app-sm.webp">
+    <img src="https://raw.githubusercontent.com/MDN-Solutions/MDNSolutions/main/assets/flow/flow-app-sm.webp" alt="Tela de apresentação do produto MDN Flow" width="860">
+  </a>
+  <br>
+  <strong>MDN Flow</strong> — imagem de interface do produto próprio.
+</p>
+
+> **Sobre o GIF animado:** o repositório ainda não contém uma gravação da página em movimento. Para evitar publicar uma animação fabricada ou um arquivo quebrado, esta revisão inclui um gerador local de GIF que grava a página pública de verdade com Playwright e FFmpeg. As instruções estão em [Gerar uma captura animada do site](#gerar-uma-captura-animada-do-site).
+
+## Navegação rápida
+
+- [Visão visual](#visão-visual)
+- [Visão geral e páginas públicas](#visão-geral)
+- [Arquitetura e tecnologias](#arquitetura-e-tecnologias)
+- [Estrutura e organização do repositório](#estrutura-do-repositório)
+- [Executar localmente](#executar-localmente)
+- [Testes, qualidade e captura animada](#testes-e-qualidade)
+- [Segurança, privacidade e acessibilidade](#segurança-privacidade-e-comportamento)
+- [SEO e publicação](#seo-e-publicação)
+- [Documentação complementar](#documentação-complementar)
+- [Guia técnico detalhado](#guia-técnico-detalhado)
 
 ## Visão geral
 
@@ -61,6 +117,29 @@ O site apresenta a empresa, seus projetos, seu catálogo de soluções e experi�
 | Hospedagem | Vercel. |
 | Qualidade | Playwright, axe-core, html-validate e Lighthouse, mantidos em `tests/`. |
 
+
+
+### Fluxo de execução
+
+```mermaid
+flowchart TD
+    A[Visitante] --> B[HTML da rota]
+    B --> C[CSS base e componentes]
+    B --> D[JavaScript principal]
+    D --> E[Motor de movimento]
+    D --> F[Módulos sob demanda]
+    F --> G[Pedido e orçamento]
+    F --> H[Visor e demonstrações]
+    G --> I[Mensagem preparada para revisão]
+    I --> J[WhatsApp]
+    H --> K[Estado da sessão e link compartilhável]
+    B --> L[Assets estáticos]
+    C --> L
+    E --> M[Fallback sem movimento]
+```
+
+**Leitura do fluxo:** o HTML fornece estrutura e conteúdo; CSS e JavaScript acrescentam a experiência visual. Os módulos de maior escopo são carregados quando necessários. O fluxo de orçamento prepara o texto para revisão antes de abrir o WhatsApp. As demonstrações trabalham com dados fictícios e não devem ser tratadas como cadastros reais.
+
 A aplicação prioriza carregamento progressivo e alternativas: recursos visuais mais pesados são adiados quando possível, o hero possui alternativa em HTML/imagem e o movimento respeita `prefers-reduced-motion`. A ausência de um recurso avançado não deve impedir o acesso ao conteúdo principal.
 
 ## Estrutura do repositório
@@ -83,6 +162,28 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 ├── sitemap.xml                # Mapa das páginas públicas
 └── vercel.json                # Headers e regras de cache da Vercel
 ```
+
+### Organização por responsabilidade
+
+| Diretório | Responsabilidade | Quando consultar |
+| --- | --- | --- |
+| `assets/clients/` | Marcas e símbolos exibidos na faixa de clientes. | Ao atualizar a lista de clientes e suas autorizações de uso. |
+| `assets/flow/` | Capturas da interface do MDN Flow. | Ao atualizar as telas ilustrativas do produto. |
+| `assets/fonts/` | Arquivos tipográficos locais e respectivas licenças. | Ao trocar fontes ou revisar redistribuição. |
+| `assets/hero/` | Imagens estáticas e alternativas visuais do hero. | Ao alterar a arte da abertura ou seu fallback. |
+| `assets/img/` | Logo, favicon, ícones e QR Code. | Ao atualizar identidade visual ou contatos. |
+| `assets/premium/` | Funcionalidades carregadas sob demanda: pedido, orçamento, visor, NFC e caixa. | Ao mudar uma interação específica. |
+| `assets/projects/` | Capturas WebP desktop e mobile dos projetos. | Ao incluir ou revisar um projeto do portfólio. |
+| `assets/shared/` | Tokens e helpers compartilhados entre páginas. | Ao alterar comportamento ou estilo reutilizado. |
+| `assets/vendor/` | Bibliotecas de terceiros locais e licenças. | Ao atualizar GSAP, SplitText, Flip ou Lenis. |
+| `css/sections/` | Estilos de cada seção de conteúdo. | Ao alterar aparência ou layout de uma seção. |
+| `css/scenes/` | Layouts e adaptações das cenas ligadas à rolagem. | Ao alterar palco, trilho ou fallback visual. |
+| `js/motion/` | Motor, gestos, cenas e desenhos do movimento. | Ao mudar a coreografia ou o cálculo de progresso. |
+| `docs/` | Guias funcionais, eventos e documentação de QA. | Antes de alterar regras documentadas. |
+| `tests/e2e/` | Casos Playwright organizados por área de comportamento. | Ao criar ou corrigir testes ponta a ponta. |
+| `tests/scripts/` | Utilitários para relatórios, Lighthouse e capturas. | Ao automatizar uma tarefa de manutenção. |
+| `tools/` | Fontes e geradores de conteúdo/arte. | Ao regenerar assets derivados. |
+| `.github/workflows/` | Rotinas de validação contínua. | Ao mudar o pipeline de QA. |
 
 Os testes, documentos internos e ferramentas de geração são excluídos do conteúdo publicado por meio de `.vercelignore`.
 
@@ -151,6 +252,40 @@ npx playwright install chromium
 npm run test:prod
 ```
 
+### Gerar uma captura animada do site
+
+O repositório inclui um script para gravar a página pública real em uma animação GIF. A captura percorre a página de cima para baixo e retorna ao início, mantendo o movimento vinculado à rolagem. Ela é gerada localmente: não depende de TinyFish, serviço externo de captura ou API paga.
+
+Pré-requisitos: Node.js compatível com a suíte de testes, Chromium do Playwright e FFmpeg instalado no sistema.
+
+```bash
+cd tests
+npm ci
+npx playwright install chromium
+npm run capture:gif
+```
+
+Por padrão, o arquivo é salvo em `docs/media/site-overview.gif`. Para gravar uma URL diferente, defina `SITE_URL` antes do comando:
+
+```bash
+SITE_URL=https://www.mdnsolutions.com.br/catalogo/ npm run capture:gif
+```
+
+O gerador não envia formulários nem interage com WhatsApp: ele apenas abre a página e registra quadros durante a rolagem. Depois de conferir o resultado, adicione o GIF ao Git e use um link absoluto no README para que a visualização também funcione fora do clone local.
+
+Instalação do FFmpeg, caso ainda não esteja disponível:
+
+```bash
+# macOS com Homebrew
+brew install ffmpeg
+
+# Fedora
+sudo dnf install ffmpeg
+
+# Debian ou Ubuntu
+sudo apt-get install ffmpeg
+```
+
 ### GitHub Actions
 
 O workflow [`QA do site`](.github/workflows/qa.yml) executa validações em pull requests e atualizações da branch `main`. Também oferece execução manual e uma rotina agendada de verificações somente de leitura em produção. Os relatórios são publicados como artefatos do workflow.
@@ -181,6 +316,15 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 - `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la.
 - Canonical, Open Graph e dados estruturados devem permanecer coerentes com o conteúdo visível e com o domínio publicado.
 - `vercel.json` concentra as regras de headers e cache. Confira o impacto de cache ao substituir arquivos mantendo o mesmo nome.
+
+### Regras para imagens no README
+
+- Prefira imagens rastreadas neste repositório e use URLs absolutas de `raw.githubusercontent.com` apontadas para `main`.
+- Não use caminhos relativos como `./imagem.png` no README: eles podem ser interpretados de forma diferente quando o conteúdo é exibido fora da raiz do repositório.
+- Evite badges hospedados em serviços externos quando uma linha de texto ou link direto para o workflow resolver o mesmo problema.
+- Toda imagem deve ter texto alternativo descritivo; não repita o mesmo texto em todas as imagens.
+- Antes de adicionar uma captura, confirme que o arquivo existe no Git e que a URL pública responde com sucesso. Mantenha os arquivos de imagem otimizados e prefira WebP para capturas de interface.
+- Não publique telas de demonstração como se fossem dados reais de clientes. Preserve as autorizações e as orientações da seção [Segurança, privacidade e comportamento](#segurança-privacidade-e-comportamento).
 
 ## Documentação complementar
 

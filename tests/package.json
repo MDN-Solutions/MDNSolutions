@@ -11,7 +11,8 @@
     "test:prod": "PROD_URL=https://www.mdnsolutions.com.br playwright test --project=producao",
     "validate:html": "html-validate -c .htmlvalidate.json ../index.html ../404.html ../catalogo/index.html ../demonstracoes/index.html ../duvidas/index.html",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "report": "node scripts/report.mjs"
+    "report": "node scripts/report.mjs",
+    "capture:gif": "node scripts/capture-readme-gif.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
