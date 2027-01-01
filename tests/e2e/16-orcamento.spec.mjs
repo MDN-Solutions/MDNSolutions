@@ -15,18 +15,18 @@ const seguir = (page) => page.locator(".orc__pe .orc__botao").click();
 const marcar = (page, nome, valor) => page.locator(`[name="orc-${nome}"][value="${valor}"]`).evaluate((e) => e.click());
 const texto = (page) => page.locator(".orc__papel").inputValue();
 const INICIO = "Olá! Vim pelo site da MDN Solutions e quero um orçamento.";
-const ONDE = [["início", HOME, ".solutions__more [data-orcamento]"], ["catálogo", CATALOGO, "#orcamento [data-orcamento]"], ["demonstrações", "/demonstracoes/", ".proximo [data-orcamento]"], ["dúvidas", "/duvidas/", ".falta [data-orcamento]"]];
+const ONDE = [["início", HOME, ".solutions__more [data-orcamento]"], ["catálogo", CATALOGO, ".contact__actions [data-orcamento]"], ["demonstrações", "/demonstracoes/", ".proximo [data-orcamento]"], ["dúvidas", "/duvidas/", ".falta [data-orcamento]"]];
 
-ONDE.forEach(([nome, rota, seletor], i) => caso(`ORC-00${i + 1}`, { cat, descricao: `Abre em ${nome}, prende o foco e devolve ao fechar`, proc: `Em ${rota}, tocar no link do orçamento, ler foco e título, apertar Tab 30 vezes e Esc`, esperado: "Diálogo com nome, foco sempre dentro dele; ao fechar, volta ao link e a página rola de novo" }, async ({ page, context, r }) => {
+ONDE.forEach(([nome, rota, seletor], i) => caso(`ORC-00${i + 1}`, { cat, descricao: `Abre em ${nome}, prende o foco e devolve ao fechar`, proc: `Em ${rota}, tocar no link do orçamento, ler foco e título, apertar Tab 30 vezes e Esc`, esperado: "Diálogo com nome, na mesma página, foco sempre dentro dele; ao fechar, volta ao link e a página rola de novo" }, async ({ page, context, r }) => {
   const janelas = []; context.on("page", (p) => janelas.push(p.url()));
   await abrirEtapas(page, rota, seletor);
   const a = await page.evaluate(() => ({ modal: document.querySelector("dialog.orc").matches(":modal"), foco: document.activeElement.textContent, nome: document.getElementById(document.querySelector("dialog.orc").getAttribute("aria-labelledby")).textContent }));
   let fora = 0; for (let k = 0; k < 30; k += 1) { await page.keyboard.press("Tab"); fora += await page.evaluate(() => (document.activeElement === document.body || document.querySelector("dialog.orc").contains(document.activeElement) ? 0 : 1)); }
   await page.keyboard.press("Escape"); await expect(caixa(page)).toBeHidden();
   await page.waitForFunction(() => !document.documentElement.classList.contains("orc-aberto"), null, { timeout: 3000 }).catch(() => {}); // o evento close vem num passo depois
-  const b = await page.evaluate(() => ({ foco: document.activeElement.matches("[data-orcamento]"), trava: document.documentElement.classList.contains("orc-aberto") }));
+  const b = await page.evaluate(() => ({ foco: document.activeElement.matches("[data-orcamento]"), trava: document.documentElement.classList.contains("orc-aberto"), rota: location.pathname }));
   r(`${JSON.stringify(a)}; foco fora: ${fora}; ${JSON.stringify(b)}; janelas: ${janelas.length}`);
-  expect(a).toEqual({ modal: true, foco: "Qual é o seu negócio?", nome: "Qual é o seu negócio?" }); expect(fora).toBe(0); expect(b).toEqual({ foco: true, trava: false }); expect(janelas).toEqual([]);
+  expect(a).toEqual({ modal: true, foco: "Qual é o seu negócio?", nome: "Qual é o seu negócio?" }); expect(fora).toBe(0); expect(b).toEqual({ foco: true, trava: false, rota }); expect(janelas).toEqual([]);
 }));
 
 caso("ORC-005", { cat, descricao: "Dá para pular tudo", proc: "Abrir e tocar em 'Pular' até a revisão", esperado: "O botão diz 'Pular' enquanto nada foi respondido; a mensagem sai só com o pedido" }, async ({ page, r }) => {
@@ -104,9 +104,10 @@ caso("ORC-014", { cat, descricao: "A conversa só abre no toque final", proc: "P
   r(`${url.slice(0, 60)} | ${dica}`); expect(url).toContain(`wa.me/${WA_NUMERO}`); expect(dica).toContain("(81) 99857-6040");
 });
 
-caso("ORC-015", { cat, descricao: "Se o módulo falhar, o link abre o WhatsApp como antes", proc: "Bloquear orcamento.js e tocar no link", esperado: "Navega para wa.me com a mensagem inicial" }, async ({ page, r }) => {
-  await page.route("**/orcamento.js", (rota) => rota.abort()); await abrir(page, "/duvidas/", DESKTOP); await page.locator(".falta [data-orcamento]").click(); await page.waitForURL(/wa\.me/);
-  const l = lerWhatsApp(page.url()); r(JSON.stringify(l)); expect(l).toEqual({ host: "wa.me", numero: WA_NUMERO, texto: INICIO });
+caso("ORC-015", { cat, descricao: "Se o módulo falhar, o link leva à página do orçamento, que oferece o WhatsApp", proc: "Bloquear orcamento.js, tocar no link e ler o que a página mostra", esperado: "Chega a /orcamento/ com o aviso, sem o botão das perguntas e com a conversa pronta" }, async ({ page, r }) => {
+  await page.route("**/orcamento.js", (rota) => rota.abort()); await abrir(page, "/duvidas/", DESKTOP); await page.locator(".falta [data-orcamento]").click(); await page.waitForURL("**/orcamento/");
+  await expect(page.locator(".pedir__falha")).toBeVisible(); await expect(page.locator("[data-orcamento-ja]")).toBeHidden();
+  const l = lerWhatsApp(await page.locator("main a[href*='wa.me']").getAttribute("href")); r(JSON.stringify(l)); expect(l).toEqual({ host: "wa.me", numero: WA_NUMERO, texto: "Olá! Conheci a MDN Solutions pelo site e gostaria de solicitar um orçamento." });
 });
 
 for (const [id, vp] of [["ORC-016", CELULAR], ["ORC-017", { width: 320, height: 568 }], ["ORC-018", { width: 844, height: 390 }]]) {

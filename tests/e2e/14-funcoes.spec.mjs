@@ -130,7 +130,7 @@ caso("VIS-009", { cat, descricao: "Visor: a frase serve também quando o site do
 
 caso("VIS-010", { cat, descricao: "Visor: quem comanda por voz encontra o link pelo texto que vê", proc: "Abrir cada projeto e comparar o texto visível do link com o nome acessível", esperado: "O nome começa com 'Abrir em nova aba' e diz qual é o site (WCAG 2.5.3)" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP); await irPara(page, "[data-id='tio-pet']"); await page.locator("[data-id='tio-pet'] .project__actions [data-visor]").click(); await expect(visor(page)).toBeVisible(); const res = [];
-  for (let i = 0; i < 4; i += 1) { res.push(await page.evaluate(() => { const l = document.querySelector(".visor__link"); return [l.innerText.trim(), l.getAttribute("aria-label"), document.querySelector(".visor__nome").textContent]; })); await page.keyboard.press("ArrowRight"); await page.waitForTimeout(700); }
+  for (let i = 0; i < 4; i += 1) { res.push(await page.evaluate(() => { const l = document.querySelector(".visor__link"); return [l.innerText.trim(), l.getAttribute("aria-label"), document.querySelector(".visor__nome").textContent]; })); await page.keyboard.press("ArrowRight"); await expect(page.locator(".visor__nome")).not.toHaveText(res[i][2]); }
   r(JSON.stringify(res)); expect(new Set(res.map((x) => x[2])).size).toBe(4); for (const [visto, nome, projeto] of res) { expect(nome.startsWith(visto)).toBe(true); expect(nome).toContain(projeto); }
 });
 
@@ -138,7 +138,7 @@ caso("PED-001", { cat, descricao: "Marcar soluções monta a mensagem do WhatsAp
   await solucoes(page, HOME, DESKTOP);
   for (const id of ["landing", "whatsapp", "nfc"]) await marcar(page, id);
   await expect(page.locator(".bandeja__item")).toHaveCount(3);
-  const [aba] = await Promise.all([context.waitForEvent("page"), page.locator(".bandeja__acoes a").click()]);
+  const [aba] = await Promise.all([context.waitForEvent("page"), page.locator(".bandeja__direto").click()]);
   const z = lerWhatsApp(aba.url());
   r(`${z.numero}: ${z.texto.replace(/\n/g, " ⏎ ")}`);
   expect(z.numero).toBe(WA_NUMERO);
@@ -161,13 +161,12 @@ caso("PED-002", { cat, descricao: "Escolher o tipo de negócio marca um ponto de
   expect(guardado).toBeNull();
 });
 
-caso("PED-003", { cat, descricao: "O pedido passa da página inicial para o formulário do catálogo", proc: "Marcar 'Loja' na página inicial, ir ao catálogo, abrir 'Revisar pedido' e preparar a mensagem só com o nome", esperado: "As soluções aparecem no lugar da lista de uma opção, o segmento vem preenchido e a mensagem traz tudo" }, async ({ page, r }) => {
+caso("PED-003", { cat, descricao: "O pedido passa da página inicial para o formulário do catálogo", proc: "Marcar 'Loja' na página inicial, ir ao formulário do catálogo e preparar a mensagem só com o nome", esperado: "As soluções aparecem no lugar da lista de uma opção, o segmento vem preenchido e a mensagem traz tudo" }, async ({ page, r }) => {
   await solucoes(page, HOME, DESKTOP);
   await page.locator('[data-negocio="loja"]').click(); await expect(page.locator(".bandeja__item")).toHaveCount(4);
   await abrir(page, CATALOGO, DESKTOP);
   await expect(page.locator(".bandeja__item")).toHaveCount(5); // no catálogo WhatsApp e Instagram são duas linhas
-  await page.locator("#solucoes").scrollIntoViewIfNeeded();
-  await page.locator(".bandeja__acoes a").click(); await aguardarRolagem(page);
+  await page.locator("#orcamento").scrollIntoViewIfNeeded(); await aguardarRolagem(page);
   await expect(page.locator("[data-campo-pedido]")).toBeVisible(); await expect(page.locator("[data-campo-solucao]")).toBeHidden();
   await page.fill("#f-nome", "Teste QA"); await page.locator(".quote__submit").click();
   const texto = lerWhatsApp(await page.locator(".quote__result a[href*='wa.me']").getAttribute("href")).texto;
@@ -176,11 +175,11 @@ caso("PED-003", { cat, descricao: "O pedido passa da página inicial para o form
   expect(texto).toContain("Loja"); expect(texto).toContain("Teste QA");
 });
 
-caso("PED-004", { cat, descricao: "Com a folha do pedido à vista nada fica por cima dela no celular", proc: "Em 390×844, marcar duas soluções no catálogo e procurar botões fixos sobre a folha", esperado: "Botão do WhatsApp e da rolagem automática escondidos; 'Revisar pedido' ao alcance do dedo" }, async ({ page, r }) => {
+caso("PED-004", { cat, descricao: "Com a folha do pedido à vista nada fica por cima dela no celular", proc: "Em 390×844, marcar duas soluções no catálogo e procurar botões fixos sobre a folha", esperado: "Botão do WhatsApp e da rolagem automática escondidos; 'Pedir orçamento' e 'Enviar direto' ao alcance do dedo" }, async ({ page, r }) => {
   await solucoes(page, CATALOGO, CELULAR);
   await marcar(page, "landing"); await marcar(page, "site"); await page.waitForTimeout(900);
-  const e = await page.evaluate(() => { const a = document.querySelector(".bandeja__acoes a").getBoundingClientRect(); return { livre: document.querySelector(".bandeja__acoes a").contains(document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2)), dentro: a.right <= innerWidth && a.bottom <= innerHeight, zap: getComputedStyle(document.querySelector(".wa-float")).visibility, tour: getComputedStyle(document.querySelector(".tour")).visibility }; });
-  r(JSON.stringify(e)); expect(e).toEqual({ livre: true, dentro: true, zap: "hidden", tour: "hidden" });
+  const e = await page.evaluate(() => { const l = [...document.querySelectorAll(".bandeja__acoes a")], caixas = l.map((x) => x.getBoundingClientRect()); return { botoes: l.length, livre: l.every((x, i) => x.contains(document.elementFromPoint(caixas[i].x + caixas[i].width / 2, caixas[i].y + caixas[i].height / 2))), dentro: caixas.every((c) => c.left >= 0 && c.right <= innerWidth && c.bottom <= innerHeight), zap: document.querySelector(".wa-float").checkVisibility({ visibilityProperty: true }), tour: document.querySelector(".tour").checkVisibility({ visibilityProperty: true }) }; });
+  r(JSON.stringify(e)); expect(e).toEqual({ botoes: 2, livre: true, dentro: true, zap: false, tour: false });
 });
 
 caso("PED-005", { cat, descricao: "Sem JavaScript ficam a lista e os links de antes", pre: "JavaScript desligado.", proc: "Abrir as duas páginas sem JS e procurar o que depende dele", esperado: "Nenhum botão sem função à vista; botões de orçamento de cada frente e links dos projetos visíveis" }, async ({ browser, r }) => {

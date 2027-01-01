@@ -44,7 +44,7 @@ for (const pg of PAGINAS) for (const vp of VIEWPORTS) {
     await page.waitForTimeout(1400);
     const res = await page.evaluate(() => {
       const h1 = document.querySelector("h1").getBoundingClientRect();
-      const botoes = [...document.querySelectorAll("main a.button, main .button, .header__cta, .site-nav__cta")]
+      const botoes = [...document.querySelectorAll("main a.button, main .button, .header__cta")]
         .filter((b) => { const x = b.getBoundingClientRect(); const cs = getComputedStyle(b); return x.height > 0 && x.top >= 0 && x.bottom <= innerHeight && cs.visibility !== "hidden" && Number(cs.opacity) > 0.5; })
         .map((b) => b.textContent.replace(/\s+/g, " ").trim());
       return { h1: [Math.round(h1.top), Math.round(h1.bottom)], altura: innerHeight, botoes };

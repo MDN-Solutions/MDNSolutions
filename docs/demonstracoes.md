@@ -10,22 +10,26 @@ Como as páginas `/demonstracoes/` e `/duvidas/` funcionam, como acrescentar coi
 | `/catalogo/` | O que a MDN oferece, solução por solução | Pedido, placa NFC, MDN Flow, formulário |
 | `/demonstracoes/` | Como ficaria **para o meu negócio** | Orçamento, com as escolhas já escritas |
 | `/duvidas/` | O que preciso saber antes de falar com alguém | Demonstração, projeto ou orçamento |
+| `/orcamento/` | Quero pedir agora | A mensagem pronta no WhatsApp |
 
 Os projetos são trabalhos reais. As demonstrações são exemplos inventados, e a página diz isso na abertura, no endereço
 (`.exemplo`, que não existe na internet), no rodapé do exemplo e na nota embaixo dele.
 
 ```
-Início ─┬─ Projetos, Serviços, Sobre, Contato (seções)
+Menu (igual em todas) ── Soluções (catálogo) · Projetos · Demonstrações · Sobre · Dúvidas · [Pedir orçamento]
+Início ─┬─ Testar um exemplo (abertura) ──► Demonstrações
         ├─ Veja com o nome do seu negócio ──► Demonstrações
         └─ Como funciona (rodapé)
 Catálogo ── Demonstrações ─┬─ Site · Catálogo · Agenda · Painel  (/demonstracoes/#agenda abre direto)
                            ├─ Compartilhar ──► link com a ideia (/demonstracoes/#ideia=...) ──► outra pessoa continua o pedido
                            ├─ Comparador (#comparar)
                            └─ O teste ao lado de um projeto real (#projeto-real)
-Dúvidas (rodapé das quatro páginas; cada resposta leva a um exemplo, projeto ou orçamento)
+Dúvidas (menu, rodapé e perto de preço, domínio e contato; cada resposta leva a um exemplo, projeto ou orçamento)
+Orçamento ── /orcamento/ · /orcamento/#catalogo · /orcamento/#pet,site ──► as cinco etapas, abertas
 ```
 
-"Como funciona" deixou o menu do topo da página inicial para dar lugar a Demonstrações. A seção continua na página e no rodapé.
+"Como funciona" deixou o menu do topo da página inicial para dar lugar a Demonstrações. A seção continua na página e no rodapé. O menu
+é um só e sai de `tools/partes/dados.mjs`.
 
 ## Arquivos
 
@@ -46,6 +50,7 @@ Dúvidas (rodapé das quatro páginas; cada resposta leva a um exemplo, projeto 
 | `demonstracoes/assets/js/comparador.js` | Escolhe as colunas da tabela, que já está inteira no HTML |
 | `demonstracoes/assets/css/pagina.css`, `exemplos.css`, `janelas.css` | A página (cores da MDN), o que aparece dentro da tela (cores da pessoa) e as janelas, que descem no uso |
 | `assets/premium/orcamento.js` e `.css` | Orçamento em etapas, em qualquer página |
+| `orcamento/` | A página que abre as etapas sozinha e o que fica atrás delas (e para quem está sem JavaScript) |
 | `assets/premium/prova.js` e o fim de `premium.css` | Bloco "Veja com o nome do seu negócio", na página inicial |
 | `assets/shared/dom.js`, `letreiro.js` | Montagem de tela sem HTML vindo de texto e letras de monumento. Os eventos ficam em `assets/premium/funcoes.js` (`docs/eventos.md`) |
 | `assets/img/objetos/` | Os sete objetos 3D, em cinza. A cor vem do CSS |

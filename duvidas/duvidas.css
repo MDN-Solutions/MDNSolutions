@@ -186,6 +186,10 @@
   text-decoration-thickness: 2px;
 }
 
+.duvida__balao a:not(:last-child) {
+  margin-right: 1.25rem;
+}
+
 .duvida__balao :focus-visible {
   outline-color: #4b27b8;
 }

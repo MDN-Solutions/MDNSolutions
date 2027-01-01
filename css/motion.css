@@ -121,7 +121,7 @@
   }
 
   /* anel que se expande no botão do contato (2 ciclos, ~4,8 s) */
-  .contact__actions[data-reveal-state="shown"] .button--primary {
+  .contact__actions[data-reveal-state="shown"] .button--action {
     animation: m-ring 2.4s ease-out 1s 2;
   }
 

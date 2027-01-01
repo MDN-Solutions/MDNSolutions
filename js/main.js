@@ -1,19 +1,20 @@
 /*
- * Interações da página MDN Solutions (JavaScript puro, sem dependências).
+ * O que é comum a todas as páginas da MDN Solutions (JavaScript puro, sem dependências).
  *
  * 1. Header fica sólido ao rolar a página
  * 2. Link do menu da seção visível fica marcado como ativo
  * 3. Menu mobile (abrir/fechar, Esc, foco, trava de rolagem)
  * 4. Animação de entrada dos elementos com [data-reveal] (com plano B se o observador falhar)
  * 5. Ano atual no rodapé
+ * 6. Botão de WhatsApp do celular: aparece depois da primeira tela e sai de onde a página já tem contato
  *
  * As cenas de rolagem, a inclinação pelo ponteiro e o hero 3D ficam em js/motion/.
  */
 (function () {
   "use strict";
 
-  // na ordem em que aparecem na página (as que não têm link no menu encerram a anterior: ninguém fica aceso à toa)
-  const SECTION_IDS = ["inicio", "projetos", "servicos", "demonstracoes", "como-funciona", "mdn-flow", "sobre", "contato"];
+  // as que não têm link no menu encerram a anterior: ninguém fica aceso à toa
+  const SECTION_IDS = ["inicio", "projetos", "servicos", "demonstracoes", "como-funciona", "mdn-flow", "nfc", "sobre", "contato"];
   const DESKTOP_QUERY = "(min-width: 60em)"; // acima disso o menu mobile some
   const MAX_REVEAL_STAGGER = 4; // máximo de itens escalonados por vez
 
@@ -56,6 +57,40 @@
   }
   updateScrolled();
 
+  /* ---------- 6. Botão de WhatsApp do celular ---------- */
+  // Só aparece depois da abertura (ela já tem botões) e sai onde o pé da tela tem contato próprio ou controles na borda
+  // ([data-sem-flutuante]): um botão por cima do outro era o que ele não podia fazer. Declarado antes de quem lê a rolagem.
+  const float = document.querySelector(".wa-float");
+  const busy = new Set();
+  let pastFold = false;
+
+  function paintFloat() {
+    if (float) float.toggleAttribute("data-recolhido", !pastFold || busy.size > 0);
+  }
+
+  function updateFloat() {
+    const next = window.scrollY > window.innerHeight * 0.5;
+    if (next === pastFold) return;
+    pastFold = next;
+    paintFloat();
+  }
+
+  function initFloat() {
+    if (!float) return;
+    updateFloat();
+    paintFloat();
+    float.setAttribute("data-pronto", "");
+    if (!hasObserver) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) busy.add(entry.target); else busy.delete(entry.target); });
+        paintFloat();
+      },
+      { rootMargin: "-86% 0px 0px 0px" }, // só a faixa de baixo da tela, onde o botão mora
+    );
+    document.querySelectorAll("[data-sem-flutuante]").forEach((el) => observer.observe(el));
+  }
+
   /* ---------- 2. Link ativo no menu ---------- */
   const navLinks = document.querySelectorAll(".header__nav-link, .header__panel-link");
 
@@ -75,7 +110,8 @@
   // geometria a cada quadro obrigava o navegador a recalcular o estilo da página no meio da rolagem.
   // Com as cenas de rolagem as seções ficam altas e se sobrepõem (a próxima sobe por cima da
   // anterior), então a seção ativa é a última cuja borda de cima já passou do meio da tela.
-  const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean);
+  const inOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1); // cada página tem a sua ordem
+  const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(Boolean).sort(inOrder);
   let tops = [];
   let activeId = "";
 
@@ -101,7 +137,7 @@
   const core = window.MDNMotion && window.MDNMotion.core;
   if (core) {
     core.onMeasure(measureSections);
-    core.onRead((y, vh, max) => { updateScrolled(); updateActiveSection(y, vh, max); });
+    core.onRead((y, vh, max) => { updateScrolled(); updateFloat(); updateActiveSection(y, vh, max); });
   } else {
     // sem o núcleo: um ouvinte simples de rolagem, medindo no quadro
     let ticking = false;
@@ -109,6 +145,7 @@
       ticking = false;
       measureSections();
       updateScrolled();
+      updateFloat();
       updateActiveSection(window.scrollY, window.innerHeight, root.scrollHeight - window.innerHeight);
     };
     const request = () => { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } };
@@ -154,9 +191,11 @@
 
     menuButton.addEventListener("click", () => setMenuOpen(!menuOpen));
 
-    // Fecha o menu ao clicar em qualquer link do painel, na marca ou no "pular para o conteúdo"
+    // Fecha o menu ao clicar em qualquer link do painel, na marca, no "pular para o conteúdo" ou num botão que o painel
+    // ganhou depois (a rolagem automática, [data-fecha-menu])
+    menuPanel.addEventListener("click", (event) => { if (event.target.closest("a, [data-fecha-menu]")) setMenuOpen(false); });
     document
-      .querySelectorAll(".header__panel-link, .header__brand, .skip-link")
+      .querySelectorAll(".header__brand, .skip-link")
       .forEach((link) => link.addEventListener("click", () => setMenuOpen(false)));
 
     // Fecha o menu se a tela aumentar para o tamanho desktop
@@ -166,6 +205,7 @@
   }
 
   safe("menu", initMenu);
+  safe("botão do WhatsApp", initFloat);
 
   /* ---------- 4. Animação de entrada ([data-reveal]) ---------- */
   // Só anima o que ainda está abaixo da dobra; o que já está visível aparece direto. O conteúdo nunca

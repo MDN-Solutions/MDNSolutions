@@ -1,0 +1,908 @@
+/* ==========================================================================
+   Partes comuns a todas as páginas: variáveis, botões, cabeçalho, menu do celular, trilha, botão de WhatsApp e rodapé.
+   O HTML do cabeçalho, do botão e do rodapé sai de tools/partes/ (uma alteração, todas as páginas). Carregue logo depois
+   de tokens.css. A página de catálogo tem variáveis próprias: aqui só se usa o que está neste arquivo ou nos tokens.
+   ========================================================================== */
+
+:root {
+  /* Cores: apelidos dos tokens, reatribuídos no tom "papel" */
+  --c-ink: var(--mdn-ink);
+  --c-graphite: var(--mdn-graphite);
+  --c-graphite-2: var(--mdn-graphite-2);
+  --c-line: #23232c;
+  --c-line-strong: #3b3b3b;
+  --c-pencil: var(--mdn-muted);
+  --c-chalk: #c4c4c4;
+  --c-paper: var(--mdn-text);
+  --c-white: #fff;
+  --c-violet: var(--mdn-violet-rgb); /* canais RGB, use como rgb(var(--c-violet) / .5) */
+
+  /* Tipografia */
+  --font-sans: var(--mdn-font);
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+
+  /* Layout */
+  --container: 75rem;
+  --gutter: clamp(1.25rem, 0.8rem + 2.4vw, 2.5rem);
+  --header-h: 4.25rem;
+  --tap: 2.75rem; /* alvo de toque mínimo (44px) */
+  --space-section: clamp(5rem, 3.6rem + 6vw, 9.5rem);
+  --r-pill: 999px;
+
+  /* Movimento */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.16s;
+  --dur: 0.28s;
+}
+
+/* ---------- Tom "papel" (seção clara) ----------
+   Um respiro entre as seções escuras: dentro de [data-tone="paper"] os tokens de cor são reatribuídos
+   (fundo off-white, texto escuro, violeta mais fundo para ter contraste no claro). Atenção: aqui
+   --c-white vira o tom mais forte do TEXTO, não "branco". Contrastes medidos: texto 10,6:1,
+   texto secundário 6:1, violeta 5,4:1. */
+
+[data-tone="paper"] {
+  --c-ink: #efece4;
+  --c-graphite: #e6e2d8;
+  --c-graphite-2: #f9f7f2;
+  --c-line: #d9d4c8;
+  --c-line-strong: #bdb6a6;
+  --c-pencil: #5a5864;
+  --c-chalk: #34333e;
+  --c-paper: #1a1921;
+  --c-white: #0c0b11;
+  --c-violet: 92 58 240;
+  --grid-line: rgb(12 11 17 / 0.06);
+  background: var(--c-ink);
+  color: var(--c-paper);
+  color-scheme: light;
+}
+
+/* ---------- Utilitários das partes ---------- */
+
+.container {
+  --gutter-x: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  width: min(100% - 2 * var(--gutter-x), var(--container));
+  margin-inline: auto;
+}
+
+/* Ícones do sprite (<svg class="icon"><use href="#icon-..."></svg>) */
+.icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a folha de ícones: o atributo hidden não esconde um <svg> sozinho */
+.sprite {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Linha com ícone de localização */
+.location {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--c-pencil);
+  font-size: var(--fs-sm);
+}
+
+/* ==========================================================================
+   Botão
+   --primary    branco: navegação em destaque ("Ver projetos")
+   --action     violeta: conversão ("Pedir orçamento", "Falar no WhatsApp"). Só ela usa o violeta da marca
+   --secondary  contorno: o segundo caminho ao lado de outro botão
+   ========================================================================== */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font: 560 1rem / 1.2 var(--font-sans);
+  letter-spacing: -0.005em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur-fast) ease;
+}
+
+.button svg {
+  flex: none;
+}
+
+/* Tamanhos */
+.button--sm {
+  min-height: var(--tap);
+  padding: 0.5rem 1.125rem;
+  font-size: 0.875rem;
+}
+
+.button--lg {
+  min-height: 3.5rem;
+  padding: 0.875rem clamp(1.25rem, 0.9rem + 1vw, 1.5rem);
+  font-size: 1rem;
+}
+
+.button--block {
+  width: 100%;
+}
+
+/* Variantes */
+.button--primary,
+.button--primary:hover {
+  background: var(--c-white);
+  color: var(--c-ink);
+}
+
+.button--primary:hover {
+  box-shadow:
+    0 0 0 5px rgb(var(--c-violet) / 0.16),
+    0 14px 34px -14px rgb(var(--c-violet) / 0.7);
+}
+
+.button--action,
+.button--action:hover {
+  background: var(--mdn-violet);
+  color: #fff;
+}
+
+.button--action:hover {
+  background: var(--mdn-violet-hover);
+  box-shadow: var(--mdn-glow);
+}
+
+.button--action:focus-visible {
+  outline: 2px solid var(--mdn-violet-soft);
+  outline-offset: 3px;
+}
+
+.button--secondary,
+.button--secondary:hover {
+  border-color: var(--c-line-strong);
+  color: var(--c-paper);
+}
+
+.button--secondary:hover {
+  border-color: var(--c-pencil);
+  background: var(--c-graphite-2);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Depois do :hover para ter prioridade ao clicar */
+.button:active {
+  transform: translateY(0) scale(0.98);
+}
+
+@media (width < 24em) {
+  .button--lg {
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ==========================================================================
+   Cabeçalho fixo + menu do celular
+   Estados controlados por js/main.js:
+   - .header[data-solid="true"]       fundo escuro ao rolar a página
+   - .header__panel[data-open="true"] menu do celular aberto
+   - [aria-current]                   link da seção visível (location) ou da página atual (page)
+   ========================================================================== */
+
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  color: var(--c-paper);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  transition: border-color var(--dur) ease;
+}
+
+/* Fundo com blur, só aparece quando o cabeçalho fica sólido */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(0 0 0 / 0.92); /* quase opaco: sobre a seção em papel continua escuro, sem virar cinza */
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  backdrop-filter: saturate(140%) blur(14px);
+  opacity: 0;
+  transition: opacity var(--dur) ease;
+}
+
+.header[data-solid="true"] {
+  border-bottom-color: var(--c-line);
+}
+
+.header[data-solid="true"]::before {
+  opacity: 1;
+}
+
+.header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: var(--header-h);
+}
+
+:where(.header, .footer) :where(ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.header, .footer) :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Marca ---------- */
+
+.header__brand,
+.header__brand:hover {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--c-paper);
+}
+
+.header__brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  border-radius: 0.75rem;
+  background: var(--c-ink);
+}
+
+.header__brand-name {
+  font-size: 1.0625rem;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--c-ink);
+}
+
+/* ---------- Navegação no computador ---------- */
+
+.header__nav {
+  display: none;
+}
+
+.header__nav-list {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.header__nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 0.875rem;
+  border-radius: var(--r-pill);
+  color: var(--c-chalk);
+  font-size: var(--fs-sm);
+  transition: color var(--dur-fast) ease;
+}
+
+/* Sublinhado que cresce no link ativo */
+.header__nav-link::after {
+  content: "";
+  position: absolute;
+  right: 0.875rem;
+  bottom: 0.375rem;
+  left: 0.875rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.header__nav-link:hover,
+.header__nav-link[aria-current] {
+  color: var(--c-white);
+}
+
+.header__nav-link[aria-current]::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Ações: orçamento e botão do menu ---------- */
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* No celular o botão diz só "Orçamento"; o nome completo continua para leitores de tela */
+.header__cta {
+  gap: 0;
+  padding-inline: 0.875rem;
+}
+
+.header__cta-verbo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.header__cta-nome {
+  text-transform: capitalize;
+}
+
+.header__menu-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--c-paper);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease;
+}
+
+.header__menu-button:hover {
+  border-color: var(--c-pencil);
+}
+
+/* Mostra o ícone "menu" ou "fechar" conforme o estado */
+.header__menu-button[aria-expanded="false"] .header__icon-close,
+.header__menu-button[aria-expanded="true"] .header__icon-open {
+  display: none;
+}
+
+/* ---------- Painel do menu do celular ---------- */
+
+.header__panel {
+  position: fixed;
+  inset: var(--header-h) 0 0;
+  z-index: -1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--c-ink);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    visibility 0s linear 0.2s;
+}
+
+.header__panel[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.26s var(--ease-out),
+    transform 0.26s var(--ease-out),
+    visibility 0s;
+}
+
+.header__panel-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  min-height: 100%;
+  padding-block: 0.5rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+.header__panel-list {
+  display: grid;
+}
+
+.header__panel-link {
+  display: block;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-chalk);
+  font-size: 1.625rem;
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.header__panel-link:hover,
+.header__panel-link[aria-current] {
+  color: var(--c-white);
+}
+
+.header__panel-footer {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.header__panel-extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 1.5rem;
+}
+
+.header__panel-extra {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-chalk);
+  font: 400 var(--fs-sm) / 1.4 var(--font-sans);
+  cursor: pointer;
+}
+
+.header__panel-extra:hover {
+  color: var(--c-white);
+}
+
+/* ---------- Animações ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Itens do menu entram em sequência (longhands para não zerar os delays abaixo) */
+  .header__panel[data-open="true"] :is(.header__panel-list > li, .header__panel-footer) {
+    animation-name: header-item-in;
+    animation-duration: 0.42s;
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: backwards;
+  }
+
+  .header__panel-list > li:nth-child(2) { animation-delay: 35ms; }
+  .header__panel-list > li:nth-child(3) { animation-delay: 70ms; }
+  .header__panel-list > li:nth-child(4) { animation-delay: 105ms; }
+  .header__panel-list > li:nth-child(5) { animation-delay: 140ms; }
+  .header__panel-footer { animation-delay: 190ms; }
+
+  /* Troca do ícone do botão (o "X" entra girando) */
+  .header__menu-button svg {
+    animation: header-icon-in 0.22s var(--ease-out);
+  }
+
+  .header__menu-button[aria-expanded="true"] svg {
+    animation-name: header-icon-in-turn;
+  }
+}
+
+@keyframes header-item-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+
+@keyframes header-icon-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+@keyframes header-icon-in-turn {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+    scale: 0.7;
+  }
+}
+
+/* ---------- Responsivo ---------- */
+
+.header__brand-name,
+.header__nav-link,
+.header__cta {
+  white-space: nowrap;
+}
+
+/* 320 px: marca, orçamento e menu não cabem na mesma linha; o orçamento fica no menu e no botão do WhatsApp */
+@media (width < 22.5em) {
+  .header__cta {
+    display: none;
+  }
+}
+
+@media (width < 40em) {
+  .header__bar,
+  .header__actions {
+    gap: 0.5rem;
+  }
+
+  .header__brand {
+    gap: 0.625rem;
+  }
+}
+
+@media (width >= 40em) {
+  .header__cta {
+    padding-inline: 1.125rem;
+  }
+
+  .header__cta-verbo {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: pre;
+  }
+
+  .header__cta-nome {
+    text-transform: none;
+  }
+}
+
+@media (width >= 60em) {
+  .header__nav {
+    display: block;
+  }
+
+  .header__menu-button,
+  .header__panel {
+    display: none;
+  }
+}
+
+@media (width >= 60em) and (width < 75em) {
+  .header__nav-link {
+    padding-inline: 0.6rem;
+  }
+}
+
+/* Sem JavaScript ninguém abre o menu nem marca a rolagem: o fundo fica sempre, e em telas estreitas os links vão para uma
+   segunda linha, à vista, no lugar de um botão que não faria nada */
+@media (scripting: none) {
+  .header::before {
+    opacity: 1;
+  }
+}
+
+@media (scripting: none) and (width < 60em) {
+  .header {
+    position: relative;
+  }
+
+  .header__bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 0.5rem;
+  }
+
+  .header__nav {
+    display: block;
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .header__nav-list {
+    flex-wrap: wrap;
+  }
+
+  .header__nav-link {
+    padding-inline: 0 1rem;
+  }
+
+  .header__menu-button,
+  .header__panel {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Trilha (Início / página) das páginas internas
+   ========================================================================== */
+
+.trilha ol {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  color: var(--c-pencil);
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.trilha li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  color: var(--c-line-strong);
+}
+
+.trilha a {
+  display: inline-block;
+  margin-block: -0.5rem;
+  padding-block: 0.5rem; /* alvo de toque */
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-decoration-thickness: auto;
+  text-underline-offset: 0.25em;
+}
+
+.trilha a:hover {
+  color: var(--c-white);
+}
+
+/* ==========================================================================
+   Botão de WhatsApp sempre à vista (celular)
+   É o único botão fixo dessas telas: só o ícone, num círculo de 52px. De 640px em diante o cabeçalho já traz "Pedir orçamento"
+   por extenso e o canto fica livre. js/main.js o mostra depois da primeira tela e o recolhe ([data-recolhido]) onde o pé da tela
+   já tem contato ou controles encostados na borda ([data-sem-flutuante]). O menu e as janelas abrem por cima dele.
+   ========================================================================== */
+
+.wa-float {
+  position: fixed;
+  right: max(0.875rem, env(safe-area-inset-right));
+  bottom: calc(0.875rem + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--mdn-violet);
+  box-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.85);
+  color: #fff;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s var(--ease-out),
+    visibility 0.25s;
+}
+
+.wa-float:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* recolhido, ou com o menu aberto (o <main> fica inerte) */
+.wa-float[data-recolhido],
+main[inert] ~ aside .wa-float {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+
+/* até js/main.js assumir, não aparece por cima da abertura; sem JavaScript fica sempre à vista */
+@media (scripting: enabled) {
+  .wa-float:not([data-pronto]) {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@media (width >= 40em) {
+  .wa-float {
+    display: none;
+  }
+}
+
+/* quem anda com Tab não para embaixo do botão */
+@media (width < 40em) {
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
+@media print {
+  .wa-float {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+
+.footer {
+  margin-top: var(--space-section);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--c-line);
+  color: var(--c-paper);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+.footer p,
+.footer h2 {
+  margin: 0;
+}
+
+.footer__grid {
+  display: grid;
+  gap: 2.75rem;
+  padding-block: clamp(3.5rem, 2.5rem + 3vw, 5rem) 3rem;
+}
+
+/* ---------- Coluna da marca ---------- */
+
+.footer__brand,
+.footer__brand:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  border-radius: 0.75rem;
+  color: var(--c-paper);
+}
+
+.footer__mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border: 1px solid var(--c-line);
+  border-radius: 0.875rem;
+  background: var(--c-ink);
+}
+
+.footer__name {
+  font-size: 1.25rem;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+
+.footer__brand-column .footer__description {
+  max-width: 30rem;
+  margin-top: 1.25rem;
+  color: var(--c-chalk);
+}
+
+.footer__brand-column .footer__location {
+  margin-top: 1rem;
+}
+
+/* ---------- Colunas de links ---------- */
+
+.footer__column-title {
+  color: var(--c-pencil);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+
+.footer .footer__links {
+  display: grid;
+  margin-top: 0.5rem;
+}
+
+/* duas colunas, lidas de cima para baixo */
+.footer .footer__links--duas {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  justify-content: start;
+  column-gap: 2rem;
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  gap: 0.5rem;
+  padding: 0.375rem 0;
+  color: var(--c-chalk);
+  transition: color var(--dur-fast) ease;
+}
+
+.footer__link:hover {
+  color: var(--c-white);
+}
+
+/* ---------- QR Code (só no computador) ---------- */
+
+.footer__qr {
+  display: none;
+  width: 8.5rem;
+  color: var(--c-chalk);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.footer__qr img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem; /* a margem clara que os leitores de QR Code pedem */
+  border-radius: 0.875rem;
+  background: var(--mdn-text);
+}
+
+/* ---------- Última linha ---------- */
+
+.footer__bottom {
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--c-line);
+  color: var(--c-pencil);
+  font-size: 0.875rem;
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (width >= 40em) {
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__brand-column {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 64em) {
+  .footer__grid {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: clamp(2.75rem, 5vw, 5rem);
+  }
+
+  .footer__brand-column {
+    grid-column: auto;
+  }
+
+  .footer__bottom {
+    padding-right: 13rem; /* à direita fica o botão da rolagem automática */
+  }
+}
+
+@media (width >= 64em) and (hover: hover) and (pointer: fine) {
+  .footer__grid {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+
+  .footer__qr {
+    display: block;
+  }
+}

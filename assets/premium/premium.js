@@ -114,7 +114,7 @@
   const pagina = (caminho) => caminho.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
   document.addEventListener("click", (event) => {
     if (!cortina || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest("a[href]");
+    const link = event.target.closest("a[href]:not([data-orcamento])"); // idem: as etapas abrem na própria página
     if (!link || link.target || link.hasAttribute("download")) return;
     const destino = new URL(link.href, location.href);
     if (destino.origin !== location.origin || pagina(destino.pathname) === pagina(location.pathname)) return;
@@ -171,8 +171,8 @@
     document.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
     document.documentElement.addEventListener("pointerleave", () => { x = -1; cursor.classList.remove("is-on"); });
 
-    document.querySelectorAll(".button--primary, .button--secondary, .button--ghost, .header__cta, .site-nav__cta").forEach((botao) => {
-      if (botao.closest(".header__panel, .site-nav")) { if (!botao.matches(".header__cta, .site-nav__cta")) return; }
+    document.querySelectorAll(".button--primary, .button--secondary, .button--action").forEach((botao) => {
+      if (botao.closest(".header__panel")) return;
       botao.setAttribute("data-magnetic", "");
       const mx = gsap.quickTo(botao, "--mag-x", { duration: 0.5, ease: "power3" });
       const my = gsap.quickTo(botao, "--mag-y", { duration: 0.5, ease: "power3" });

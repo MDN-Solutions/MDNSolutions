@@ -478,6 +478,7 @@ caso("EST-004", { cat: est, descricao: "O aviso com 'Desfazer' ou 'Tentar de nov
 });
 
 caso("EST-005", { cat: est, descricao: "Outra ideia chega com uma janela aberta: a janela fecha e a faixa aparece", proc: "Em 390 e 1440 px, com Compartilhar, a apresentação, o orçamento ou o passo a passo abertos, abrir outro link na mesma aba", esperado: "Nada aberto falando da ideia de antes, a faixa à vista, a tela de volta ao lugar e, ao tocar em 'Voltar à minha', o que já estava marcado no orçamento" }, async ({ browser, r }) => {
+  test.slow(); // abre a página muitas vezes: numa máquina ocupada passa de 1 minuto
   const base = test.info().project.use.baseURL, vistos = [], ruins = [];
   const janelas = { ...JANELAS, orçamento: [, async (p) => { await p.locator(".saida [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); await p.locator("[name=orc-hoje][value=redes]").evaluate((e) => e.click()); }], "passo a passo": [, async (p) => { await p.click("[data-guia]"); await p.waitForSelector(".passeio"); }] };
   for (const vp of [CELULAR, DESKTOP]) for (const nome of ["partilha", "apresenta", "orçamento", "passo a passo"]) {
@@ -548,6 +549,7 @@ for (const [nome, hash, preparar] of ESTADOS) for (const vp of [CELULAR, DESKTOP
 }
 
 caso("EST-041", { cat: "Acessibilidade e movimento reduzido", descricao: "Com o mouse em cima, pressionado ou com foco, nenhum texto fica ilegível", proc: "Na bancada (cor clara), em Compartilhar, na apresentação e nas etapas 1 e 5 do orçamento, forçar hover, active e focus-visible em todos os controles e medir o contraste", esperado: "Contraste de 4,5:1 ou mais em todos, e nenhum texto da cor do fundo" }, async ({ browser, r }) => {
+  test.slow(); // abre a página muitas vezes: numa máquina ocupada passa de 1 minuto
   const base = test.info().project.use.baseURL, ruins = []; let controles = 0, mudaram = 0;
   const cenas = [["bancada", "#ideia=1&r=pet&c=ffe600&f=tom&l=cartaz&s=site", async () => {}], ["compartilhar", "", async (p) => { await partilhar(p); }], ["apresentação", "", async (p) => { await p.click("[data-apresentar]"); await p.waitForSelector("dialog.apresenta[open]"); }], ...[1, 5].map((n) => [`orçamento ${n}`, "", async (p) => { await p.locator(".saida [data-orcamento]").click(); await p.waitForSelector("dialog.orc[open]"); await p.locator(".orc__passos button").nth(n - 1).click(); }])];
   for (const [nome, hash, preparar] of cenas) {

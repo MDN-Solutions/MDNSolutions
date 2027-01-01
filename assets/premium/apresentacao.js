@@ -1,6 +1,7 @@
 /*
  * Rolagem automática: uma apresentação guiada da página (página inicial e catálogo).
  *
+ * No computador o botão fica no canto; no celular e no tablet a apresentação começa pelo menu.
  * A pessoa toca no botão e a página anda sozinha de parada em parada: acelera e freia com suavidade, espera o tempo de
  * leitura do que ficou na tela e segue. O painel diz em que parte está, volta, avança e muda a velocidade.
  *
@@ -26,7 +27,7 @@
 
     const raiz = document.documentElement;
     const nucleo = window.MDNMotion && window.MDNMotion.core;
-    const cabecalho = document.querySelector(".header, .site-header");
+    const cabecalho = document.querySelector(".header");
     const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
     const maximo = () => Math.max(0, raiz.scrollHeight - window.innerHeight);
     const VELOCIDADES = [1, 1.5, 2];
@@ -63,7 +64,6 @@
     const painel = $(".tour__painel"), botao = $(".autoplay"), rotulo = $(".autoplay__label");
     const nome = $(".tour__nome"), n = $(".tour__n"), fio = $(".tour__fio"), botaoVel = $(".tour__vel");
     const passos = Array.from(caixa.querySelectorAll("[data-passo]"));
-    if (document.querySelector(".wa-float")) caixa.classList.add("tour--esquerda"); // no catálogo o canto direito é do WhatsApp
     document.body.appendChild(caixa);
     raiz.dataset.tour = "fechado"; // quem divide o pé da tela com o botão abre espaço (css/scenes/projects.css)
 
@@ -272,6 +272,18 @@
     }
 
     botao.addEventListener("click", () => (tocando ? pausar() : comecar()));
+
+    // a entrada pelo menu do celular: o menu fecha (js/main.js escuta o clique) e o foco vai para o botão de pausar
+    const extras = document.querySelector(".header__panel-extras");
+    if (extras) {
+      const entrada = document.createElement("button");
+      entrada.type = "button";
+      entrada.className = "header__panel-extra";
+      entrada.dataset.fechaMenu = "";
+      entrada.innerHTML = '<svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Rolagem automática';
+      entrada.addEventListener("click", () => window.setTimeout(() => { comecar(); botao.focus({ preventScroll: true }); }, 0));
+      extras.append(entrada);
+    }
     passos.forEach((b) => b.addEventListener("click", () => saltar(Number(b.dataset.passo))));
     botaoVel.addEventListener("click", () => { vel = (vel + 1) % VELOCIDADES.length; pintarVelocidade(); });
 
@@ -306,7 +318,7 @@
     };
     if (nucleo) { let primeira = true; nucleo.onMeasure(() => { if (!primeira) refazer(); primeira = false; }); }
     else window.addEventListener("resize", refazer);
-    if (reduzir.addEventListener) reduzir.addEventListener("change", (e) => { if (e.matches) { parar(); caixa.remove(); delete raiz.dataset.tour; } });
+    if (reduzir.addEventListener) reduzir.addEventListener("change", (e) => { if (e.matches) { parar(); caixa.remove(); document.querySelectorAll("[data-fecha-menu]").forEach((b) => b.remove()); delete raiz.dataset.tour; } });
 
     pintarVelocidade();
     pintar();

@@ -65,11 +65,11 @@ caso("ROL-004", { cat, descricao: "A velocidade muda e encurta a pausa de leitur
   expect(rotulos).toEqual(["1×", "1,5×", "2×"]); expect(Math.abs(dois - um / 2)).toBeLessThanOrEqual(2);
 });
 
-caso("ROL-005", { cat, descricao: "No celular, tocar em pausar pausa de verdade", pre: "Contexto com toque (isMobile, hasTouch), 390×844.", proc: "Tocar no botão, esperar a página andar, tocar de novo e medir a rolagem por 1 s", esperado: "Estado 'paused' e página parada (antes, o toque parava e o clique recomeçava)" }, async ({ browser, r }) => {
+caso("ROL-005", { cat, descricao: "No celular, tocar em pausar pausa de verdade", pre: "Contexto com toque (isMobile, hasTouch), 390×844.", proc: "Começar pelo menu, esperar a página andar, tocar em pausar e medir a rolagem por 1 s", esperado: "Estado 'paused' e página parada (antes, o toque parava e o clique recomeçava)" }, async ({ browser, r }) => {
   const ctx = await browser.newContext({ viewport: CELULAR, isMobile: true, hasTouch: true, baseURL: process.env.BASE_URL || "http://127.0.0.1:4173" });
   try {
     const page = await ctx.newPage(); await page.goto(HOME); await page.waitForTimeout(600);
-    await botao(page).tap(); await page.waitForFunction(() => scrollY > 200, null, { timeout: 8000 });
+    await page.locator(".header__menu-button").tap(); await page.locator("[data-fecha-menu]").tap(); await page.waitForFunction(() => scrollY > 200, null, { timeout: 8000 });
     await botao(page).tap(); await page.waitForTimeout(300);
     const a = await page.evaluate(() => [document.querySelector(".autoplay").dataset.state, Math.round(scrollY)]);
     await page.waitForTimeout(1000);

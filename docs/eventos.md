@@ -16,15 +16,16 @@ pedido de rede. A lista abaixo é o contrato; ligar uma ferramenta é uma linha,
 | `open_presentation` | Abriu a apresentação | `exemplo` |
 | `compare_real_project` | Mexeu na comparação com um projeto real (uma vez por projeto) | `projeto` (id do cartão) |
 | `start_demo_tour`, `end_demo_tour` | Abriu e fechou os 4 passos | `passo` (em qual parou), `completo` (sim ou não) |
-| `start_quote_assistant` | Abriu o orçamento em etapas | `origem` (`inicio`, `catalogo`, `demonstracao`, `comparador`, `fechamento` ou `duvidas`) |
+| `start_quote_assistant` | Abriu o orçamento em etapas | `origem` (`cabecalho`, `menu`, `rodape`, `inicio`, `pedido`, `catalogo`, `contato`, `demonstracao`, `comparador`, `fechamento`, `duvidas` ou `link`, quando abriu por `/orcamento/`) |
 | `complete_quote_assistant` | Tocou em "Abrir no WhatsApp" na revisão | `solucoes` (quantas), `demonstracao` (sim ou não) |
 | `select_solution` | Marcou ou tirou uma solução | `solucao`, `incluida` |
 | `compare_solutions` | Mudou o comparador e ficaram duas ou mais | `solucoes` (ids separados por vírgula) |
-| `click_whatsapp` | Clicou num link do WhatsApp | `origem` (id da seção, `header`, `footer` ou `orcamento-em-etapas`) |
+| `click_whatsapp` | Clicou num link do WhatsApp | `origem` (id da seção, `header`, `footer`, `aside`, que é o botão do canto, ou `orcamento-em-etapas`) |
+| `contact_support` | Clicou em "Já sou cliente" | `origem` (id da seção, `header` ou `footer`) |
 | `faq_open` | Abriu uma dúvida | `pergunta` (id) |
 
 `click_whatsapp` diz que o link foi clicado, não que a mensagem foi enviada: o site não tem como saber. O mesmo vale para
-`share_demo`.
+`share_demo`. `contact_support` conta à parte porque é pedido de ajuda de quem já contratou, não interesse em contratar.
 
 ## O que não entra
 

@@ -53,14 +53,14 @@ export function abrir(figura, botao) {
         <label><input type="radio" name="tipo" value="1" checked><span>Receita</span></label>
         <label><input type="radio" name="tipo" value="-1"><span>Despesa</span></label>
       </div>
-      <label class="caixa__campo"><span class="sr-only">Descrição (opcional)</span><input name="nome" type="text" maxlength="40" placeholder="Descrição" autocomplete="off"></label>
-      <label class="caixa__campo caixa__campo--valor"><span class="sr-only">Valor em reais</span><input name="valor" type="text" inputmode="decimal" maxlength="12" placeholder="R$ 0,00" autocomplete="off" aria-describedby="caixa-erro"></label>
+      <label class="caixa__campo"><span class="visually-hidden">Descrição (opcional)</span><input name="nome" type="text" maxlength="40" placeholder="Descrição" autocomplete="off"></label>
+      <label class="caixa__campo caixa__campo--valor"><span class="visually-hidden">Valor em reais</span><input name="valor" type="text" inputmode="decimal" maxlength="12" placeholder="R$ 0,00" autocomplete="off" aria-describedby="caixa-erro"></label>
       <button type="submit" class="button button--primary button--sm">Registrar</button>
       <p class="caixa__erro" id="caixa-erro" role="alert"></p>
     </form>
     <ul class="caixa__lista" role="list" aria-label="Últimos lançamentos"></ul>
     <p class="caixa__nota">Simulação: nada fica salvo. O MDN Flow completo também tem contas, categorias, relatórios e exportação.</p>
-    <p class="sr-only" role="status"></p>`;
+    <p class="visually-hidden" role="status"></p>`;
   const $ = (s) => caixa.querySelector(s);
   const lista = $(".caixa__lista"), aviso = $("[role='status']"), erro = $(".caixa__erro"), form = $("form");
 

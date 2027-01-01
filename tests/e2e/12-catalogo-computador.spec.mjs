@@ -74,12 +74,12 @@ caso("CAT-008", { cat, descricao: "A roda do mouse rola a caixa de texto cheia, 
   expect(vazia[1]).toBeLessThan(meio[1] - 100);
 });
 
-caso("CAT-009", { cat, descricao: "Janela estreita no computador: o menu aberto alinha com o cabeçalho", proc: "Em 700, 860 e 1000 px de largura, abrir o menu e comparar a borda esquerda dos links com a do logotipo", esperado: "Diferença de no máximo 2 px" }, async ({ page, r }) => {
+caso("CAT-009", { cat, descricao: "Janela estreita no computador: o menu aberto alinha com o cabeçalho", proc: "Em 700, 860 e 940 px de largura, abrir o menu e comparar a borda esquerda dos links com a do logotipo", esperado: "Diferença de no máximo 2 px" }, async ({ page, r }) => {
   const res = [];
-  for (const width of [700, 860, 1000]) {
+  for (const width of [700, 860, 940]) {
     await abrir(page, CATALOGO, { width, height: 760 });
-    await page.locator("[data-menu-toggle]").click();
-    res.push([width, await page.evaluate(() => Math.round(Math.abs(document.querySelector(".site-nav__link").getBoundingClientRect().left - document.querySelector(".brand").getBoundingClientRect().left)))]);
+    await page.locator(".header__menu-button").click();
+    res.push([width, await page.evaluate(() => Math.round(Math.abs(document.querySelector(".header__panel-link").getBoundingClientRect().left - document.querySelector(".header__brand").getBoundingClientRect().left)))]);
   }
   r(res.map(([w, d]) => `${w}px: ${d}px`).join("; "));
   for (const [, d] of res) expect(d).toBeLessThanOrEqual(2);

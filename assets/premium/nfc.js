@@ -17,12 +17,12 @@ const MODELOS = {
     tela: `<p class="tl__topo">Avaliar no Google</p><p class="tl__nome">Sua empresa</p><p class="tl__estrelas">${ESTRELA.repeat(5)}</p><p class="tl__caixa">Conte como foi a sua experiência</p><p class="tl__botao">Publicar</p>`,
   },
   whatsapp: {
-    nome: "WhatsApp", chamada: "Chame a gente no", icone: uso("i-message"),
+    nome: "WhatsApp", chamada: "Chame a gente no", icone: uso("icon-whatsapp"),
     dito: "O celular abriu uma conversa no WhatsApp com a mensagem já escrita.",
     tela: `<p class="tl__contato"><i></i><b>Sua empresa</b></p><p class="tl__balao">Olá! Vi a placa e quero saber mais.</p><p class="tl__escrever"><span>Mensagem</span><i>${uso("i-arrow-up")}</i></p>`,
   },
   instagram: {
-    nome: "Instagram", chamada: "Siga a gente no", icone: uso("i-instagram"),
+    nome: "Instagram", chamada: "Siga a gente no", icone: uso("icon-instagram"),
     dito: "O celular abriu o perfil da empresa no Instagram.",
     tela: `<p class="tl__topo">suaempresa</p><p class="tl__perfil"><i></i><span><b></b><b></b><b></b></span></p><p class="tl__botao">Seguir</p><p class="tl__grade">${"<i></i>".repeat(9)}</p>`,
   },

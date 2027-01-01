@@ -5,76 +5,29 @@
 /* ---------- Fontes ----------
    As faces da Bricolage Grotesque e os fallbacks estão em /assets/shared/tokens.css. */
 
-/* ---------- Variáveis ---------- */
+/* ---------- Variáveis ----------
+   Cores, tom "papel", larguras e movimento comuns às páginas estão em /assets/shared/partes.css. Aqui, só o que é das
+   páginas que usam este arquivo. */
 
 :root {
-  /* Cores */
-  /* Cores: apelidos dos tokens compartilhados (assets/shared/tokens.css) */
-  --c-ink: var(--mdn-ink);
-  --c-graphite: var(--mdn-graphite);
-  --c-graphite-2: var(--mdn-graphite-2);
-  --c-line: #23232c;
-  --c-line-strong: #3b3b3b;
-  --c-pencil: var(--mdn-muted);
-  --c-chalk: #c4c4c4;
-  --c-paper: var(--mdn-text);
-  --c-white: #fff;
-  --c-violet: var(--mdn-violet-rgb); /* canais RGB, use como rgb(var(--c-violet) / .5) */
-
   /* Tipografia */
-  --font-sans: var(--mdn-font);
-  --fs-xs: 0.8125rem;
-  --fs-sm: 0.9375rem;
   --fs-base: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
   --fs-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.3125rem);
   --fs-h3: clamp(1.25rem, 1.16rem + 0.42vw, 1.5rem);
   --fs-h2: clamp(2.125rem, 1.6rem + 2.3vw, 3.375rem);
   --lh-body: 1.6;
 
-  /* Layout */
-  --container: 75rem;
-  --gutter: clamp(1.25rem, 0.8rem + 2.4vw, 2.5rem);
-  --header-h: 4.25rem;
-  --tap: 2.75rem; /* alvo de toque mínimo (44px) */
-  --space-section: clamp(5rem, 3.6rem + 6vw, 9.5rem);
   --grid-line: rgb(255 255 255 / 0.055); /* linhas da "planta" (fundos quadriculados) */
 
   /* Bordas arredondadas */
   --r-sm: 0.75rem;
   --r-md: 1.25rem;
   --r-lg: 2rem;
-  --r-pill: 999px;
 
   /* Movimento */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 0.16s;
-  --dur: 0.28s;
   --dur-reveal: 0.72s;
   --reveal-shift: 1rem;
   --stagger: 90ms; /* atraso entre itens que aparecem juntos (lido pelo JS) */
-}
-
-/* ---------- Tom "papel" (seção clara) ----------
-   Um respiro entre as seções escuras: dentro de [data-tone="paper"] os tokens de cor são reatribuídos
-   (fundo off-white, texto escuro, violeta mais fundo para ter contraste no claro). Atenção: aqui
-   --c-white vira o tom mais forte do TEXTO, não "branco". Contrastes medidos: texto 10,6:1,
-   texto secundário 6:1, violeta 5,4:1. */
-
-[data-tone="paper"] {
-  --c-ink: #efece4;
-  --c-graphite: #e6e2d8;
-  --c-graphite-2: #f9f7f2;
-  --c-line: #d9d4c8;
-  --c-line-strong: #bdb6a6;
-  --c-pencil: #5a5864;
-  --c-chalk: #34333e;
-  --c-paper: #1a1921;
-  --c-white: #0c0b11;
-  --c-violet: 92 58 240;
-  --grid-line: rgb(12 11 17 / 0.06);
-  background: var(--c-ink);
-  color: var(--c-paper);
-  color-scheme: light;
 }
 
 /* ---------- Reset ---------- */
@@ -174,12 +127,6 @@ main:focus {
 
 /* ---------- Utilitários ---------- */
 
-.container {
-  --gutter-x: max(var(--gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  width: min(100% - 2 * var(--gutter-x), var(--container));
-  margin-inline: auto;
-}
-
 .section {
   padding-top: var(--space-section);
 }
@@ -223,36 +170,6 @@ main:focus {
   width: 2rem;
   height: 1px;
   background: currentColor;
-}
-
-/* Linha com ícone de localização (hero, sobre, rodapé) */
-.location {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--c-pencil);
-  font-size: var(--fs-sm);
-}
-
-/* Ícones do sprite (<svg class="icon"><use href="#icon-..."></svg>) */
-.icon {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.visually-hidden {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .skip-link {

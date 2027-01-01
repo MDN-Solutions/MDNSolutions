@@ -24,7 +24,7 @@ for (const pg of PAGINAS) for (const vp of VIEWPORTS) {
 const estados = [
   ["A11Y-019", "Catálogo com os erros do formulário à mostra", async (page) => { await abrir(page, CATALOGO, CELULAR); await page.locator("#orcamento").scrollIntoViewIfNeeded(); await page.click("#orcamento .quote__submit"); }],
   ["A11Y-020", "Catálogo com a mensagem do pedido pronta", async (page) => { await abrir(page, CATALOGO, CELULAR); await page.fill("#f-nome", "Teste"); await page.selectOption("#f-solucao", { index: 2 }); await page.click("#orcamento .quote__submit"); }],
-  ["A11Y-021", "Catálogo com o menu do celular aberto", async (page) => { await abrir(page, CATALOGO, CELULAR); await page.click("[data-menu-toggle]"); }],
+  ["A11Y-021", "Catálogo com o menu do celular aberto", async (page) => { await abrir(page, CATALOGO, CELULAR); await page.click(".header__menu-button"); }],
   ["A11Y-022", "Página inicial com o menu do celular aberto", async (page) => { await abrir(page, HOME, CELULAR); await page.click(".header__menu-button"); await page.waitForTimeout(500); }],
   ["A11Y-023", "Página 404", async (page) => { await abrir(page, "/nao-existe", CELULAR); }],
   ["A11Y-050", "Página inicial com 'reduzir movimento'", async (page) => { await page.emulateMedia({ reducedMotion: "reduce" }); await abrir(page, HOME, CELULAR); }]

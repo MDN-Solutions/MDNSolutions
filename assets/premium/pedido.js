@@ -3,7 +3,8 @@
  *
  *  - [data-solucao="id"]    item que pode entrar no pedido (aceita mais de um id, separados por espaço)
  *  - [data-guia]            "Qual é o seu negócio?": marca uma sugestão de partida, que a pessoa ajusta
- *  - [data-bandeja]         a folha do pedido, com o que foi marcado e o botão que leva ao WhatsApp
+ *  - [data-bandeja]         a folha do pedido, com o que foi marcado: pedir orçamento (em etapas, com tudo já marcado) ou mandar
+ *                           direto para o WhatsApp
  * O HTML já traz os dois, com a altura final: quando este arquivo chega, nada muda de lugar na página.
  * A seleção vale para as duas páginas na mesma aba (sessionStorage) e guarda só os ids das soluções e do tipo de
  * negócio: nenhum dado pessoal. Sem nada marcado, nada é guardado. Sem JavaScript ficam a lista e os links de antes.
@@ -11,7 +12,8 @@
  * etapas (orcamento.js) lê com selecao() e devolve com definir(): a folha e o assistente mostram sempre o mesmo pedido.
  */
 const CHAVE = "mdn-pedido";
-export const NUMERO = "5581998576040";
+export const NUMERO = "5581998576040"; // troque em tools/partes/dados.mjs e rode node tools/partes/atualizar.mjs
+export const TELEFONE = NUMERO.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3");
 const parado = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 export const SOLUCOES = {
@@ -117,7 +119,6 @@ export function definir(novo) {
 
 /* ---------- Tela ---------- */
 const SINAL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="mais__v" d="M12 5v14"/><path class="mais__h" d="M5 12h14"/><path class="mais__ok" pathLength="1" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-const ZAP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>';
 
 function prepararItens() {
   alvos.forEach((alvo) => {
@@ -160,13 +161,13 @@ function prepararGuia() {
 
 function prepararBandeja() {
   if (!bandeja) return;
-  const destino = bandeja.dataset.bandeja; // vazio: vai direto ao WhatsApp; "#id": leva ao formulário da página
   bandeja.insertAdjacentHTML("beforeend", `<ul class="bandeja__lista" aria-label="Soluções no pedido"></ul>
-    <div class="bandeja__acoes"><button type="button" class="bandeja__limpar">Limpar</button>
-      ${destino ? `<a class="${bandeja.dataset.botao}" href="${destino}">Revisar pedido</a>` : `<a class="${bandeja.dataset.botao}" target="_blank" rel="noopener noreferrer">${ZAP}<span>Pedir orçamento</span><span class="visually-hidden sr-only"> pelo WhatsApp (abre em nova aba)</span></a>`}</div>
-    <p class="visually-hidden sr-only" role="status"></p>`);
+    <button type="button" class="bandeja__limpar">Limpar</button>
+    <div class="bandeja__acoes"><a class="bandeja__direto" target="_blank" rel="noopener noreferrer">Enviar direto<span class="visually-hidden"> no WhatsApp (abre em nova aba)</span></a>
+      <a class="button button--action button--sm" href="/orcamento/" data-orcamento="" data-origem="pedido">Pedir orçamento</a></div>
+    <p class="visually-hidden" role="status"></p>`);
   const $ = (s) => bandeja.querySelector(s);
-  Object.assign(ui, { n: $(".bandeja__n"), lista: $(".bandeja__lista"), enviar: $(".bandeja__acoes a"), aviso: $("[role='status']"), destino });
+  Object.assign(ui, { n: $(".bandeja__n"), lista: $(".bandeja__lista"), direto: $(".bandeja__direto"), aviso: $("[role='status']") });
   $(".bandeja__limpar").addEventListener("click", () => {
     itens.clear(); negocio = "";
     atualizar();
@@ -237,7 +238,7 @@ function atualizar(de) {
     bandeja.classList.toggle("is-on", total > 0);
     ui.n.textContent = total || "";
     ui.aviso.textContent = total ? `${total} ${total === 1 ? "solução" : "soluções"} no pedido` : "Pedido vazio";
-    if (!ui.destino) { if (total) ui.enviar.href = `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensagem())}`; else ui.enviar.removeAttribute("href"); }
+    if (total) ui.direto.href = `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensagem())}`; else ui.direto.removeAttribute("href");
     vistaBandeja();
     if (novos.length) voar(novos, antes);
   }

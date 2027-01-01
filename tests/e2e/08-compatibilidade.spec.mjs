@@ -42,16 +42,16 @@ const fluxos = [
   }],
   ["4", "menu do catálogo abre e fecha no celular", async (page) => {
     await page.setViewportSize(CELULAR); await page.goto(BASE + CATALOGO);
-    await page.click("[data-menu-toggle]"); const aberto = await page.locator("#menu-principal .site-nav__link").first().isVisible();
-    await page.keyboard.press("Escape"); const fechado = !(await page.locator("#menu-principal .site-nav__link").first().isVisible());
+    await page.click(".header__menu-button"); const primeiro = page.locator("#menu-mobile .header__panel-link").first(); await primeiro.waitFor({ state: "visible" }); const aberto = await primeiro.isVisible();
+    await page.keyboard.press("Escape"); await primeiro.waitFor({ state: "hidden" }); const fechado = !(await primeiro.isVisible());
     return { real: `abriu ${aberto}, fechou com Esc ${fechado}`, ok: aberto && fechado };
   }],
   ["5", "menu da página inicial abre e leva à seção no celular", async (page) => {
     await page.setViewportSize(CELULAR); await page.goto(BASE + HOME);
-    await page.click(".header__menu-button"); await page.locator("#menu-mobile").getByRole("link", { name: "Contato", exact: true }).click();
+    await page.click(".header__menu-button"); await page.locator("#menu-mobile").getByRole("link", { name: "Sobre", exact: true }).click();
     await page.waitForTimeout(2500);
-    const topo = await page.evaluate(() => Math.round(document.getElementById("contato").getBoundingClientRect().top));
-    return { real: `topo de #contato a ${topo}px`, ok: topo > -4 && topo < 500 };
+    const topo = await page.evaluate(() => Math.round(document.getElementById("sobre").getBoundingClientRect().top));
+    return { real: `topo de #sobre a ${topo}px`, ok: topo > -4 && topo < 500 };
   }],
   ["6", "rolagem automática só começa quando a pessoa pede", async (page) => {
     await page.setViewportSize({ width: 1280, height: 800 }); await page.goto(BASE + HOME); await page.waitForTimeout(3500);
@@ -70,7 +70,7 @@ const fluxos = [
     const aberto = await page.evaluate(() => document.querySelector("dialog.visor").open);
     await page.keyboard.press("Escape"); await page.waitForFunction(() => !document.querySelector("dialog.visor").open && !document.querySelector("iframe"), null, { timeout: 8000 });
     await page.locator("#solucoes").scrollIntoViewIfNeeded(); await page.locator('[data-solucao="agenda"] button').click();
-    const w = lerWhatsApp(await page.locator(".bandeja__acoes a").getAttribute("href", { timeout: 10000 }));
+    const w = lerWhatsApp(await page.locator(".bandeja__direto").getAttribute("href", { timeout: 10000 }));
     return { real: `visor abriu ${aberto} e fechou com Esc; pedido: ${JSON.stringify(w.texto)}; erros: ${erros.join(" | ") || "nenhum"}`, ok: aberto && w.numero === WA_NUMERO && w.texto.includes("Agendamento") && !erros.length };
   }],
   ["8", "painel da rolagem automática passa de projeto e pausa", async (page) => {
@@ -187,7 +187,7 @@ for (const [nome, base] of aparelhos) for (const [i, pg] of PAGINAS.entries()) {
     try {
       await page.goto(BASE + pg.path, { waitUntil: "load" });
       const l = await larguras(page);
-      const botao = page.locator(pg.path === HOME ? ".header__menu-button" : "[data-menu-toggle]");
+      const botao = page.locator(".header__menu-button");
       let menu = "menu em linha (sem botão)";
       if (await botao.isVisible()) { await botao.tap(); menu = `aria-expanded=${await botao.getAttribute("aria-expanded")} após toque`; }
       r(`${opcoes.viewport.width}×${opcoes.viewport.height} @${opcoes.deviceScaleFactor}x; scrollWidth ${l.scroll}/${l.cliente}; ${menu}`);
@@ -210,11 +210,11 @@ caso("COMP-039", { cat, descricao: "Página inicial sem JavaScript mostra todo o
 caso("COMP-040", { cat, descricao: "Catálogo sem JavaScript: menu em linha e fotos visíveis", pre: "Contexto com JavaScript desligado.", proc: "Abrir sem JS e ler a visibilidade dos links do menu e das fotos NFC", esperado: "Links do menu visíveis e três fotos com src" }, async ({ browser, r }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: CELULAR }); const page = await ctx.newPage();
   await page.goto(BASE + CATALOGO);
-  const links = await page.locator("#menu-principal .site-nav__link").evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height > 0).length);
+  const links = await page.locator(".header__nav-link").evaluateAll((as) => as.filter((a) => a.getBoundingClientRect().height > 0).length);
   const fotos = await page.locator(".models img").count();
   await ctx.close();
   r(`links do menu visíveis: ${links}; fotos NFC: ${fotos}`);
-  expect([links, fotos]).toEqual([6, 3]); // Início, Soluções, Projetos, NFC, Demonstrações e Contato
+  expect([links, fotos]).toEqual([5, 3]); // Soluções, Projetos, Demonstrações, Sobre e Dúvidas
 });
 
 for (const [id, pg] of [["COMP-041", PAGINAS[0]], ["COMP-042", PAGINAS[1]]]) {
@@ -246,7 +246,7 @@ caso("COMP-043", { cat, descricao: "Rede lenta (perfil 3G rápido): conteúdo pr
 
 // 4. Validação de HTML (html-validate, regras de conformidade com o padrão)
 const validador = new HtmlValidate({ extends: ["html-validate:standard"], rules: { "no-inline-style": "off", "void-style": "off", "attribute-boolean-style": "off", "no-trailing-whitespace": "off" } });
-for (const [id, arquivo] of [["COMP-044", "index.html"], ["COMP-045", "catalogo/index.html"], ["COMP-046", "404.html"]]) {
+for (const [id, arquivo] of [["COMP-044", "index.html"], ["COMP-045", "catalogo/index.html"], ["COMP-046", "404.html"], ["COMP-047", "orcamento/index.html"]]) {
   caso(id, { cat, descricao: `HTML válido: ${arquivo}`, pre: "html-validate com o preset 'standard' (conformidade com a especificação; regras só de estilo de escrita desligadas).", proc: `Validar ${arquivo}`, esperado: "0 erros" }, async ({ r }) => {
     const rel = await validador.validateFile(path.join(RAIZ, arquivo));
     const erros = rel.results.flatMap((x) => x.messages).map((m) => `${m.ruleId} l.${m.line}: ${m.message}`);
@@ -256,23 +256,24 @@ for (const [id, arquivo] of [["COMP-044", "index.html"], ["COMP-045", "catalogo/
 }
 
 // 5. Regressão: o que já funcionava continua igual
-caso("REG-001", { cat, descricao: "Aba 'Catálogo' continua no menu da página inicial (PR #9)", proc: "Ler os links do menu do topo e do painel do celular", esperado: "'Catálogo' → /catalogo/ nos dois menus" }, async ({ page, r }) => {
+caso("REG-001", { cat, descricao: "O catálogo continua no menu da página inicial (PR #9), agora como 'Soluções'", proc: "Ler os links do menu do topo e do painel do celular", esperado: "'Soluções' → /catalogo/ nos dois menus" }, async ({ page, r }) => {
   await abrir(page, HOME);
-  const hrefs = await page.$$eval(".header__nav-link, .header__panel-link", (as) => as.filter((a) => a.textContent.trim() === "Catálogo").map((a) => a.getAttribute("href")));
-  r(`links 'Catálogo': ${hrefs.join(", ")}`);
+  const hrefs = await page.$$eval(".header__nav-link, .header__panel-link", (as) => as.filter((a) => a.textContent.trim() === "Soluções").map((a) => a.getAttribute("href")));
+  r(`links 'Soluções': ${hrefs.join(", ")}`);
   expect(hrefs).toEqual(["/catalogo/", "/catalogo/"]);
 });
-caso("REG-002", { cat, descricao: "Catálogo mantém os cinco links originais de WhatsApp", proc: "Procurar os cinco links do catálogo original (topo, abertura, NFC, contato e rodapé)", esperado: "Os cinco presentes, sem alteração" }, async ({ page, r }) => {
+caso("REG-002", { cat, descricao: "Catálogo mantém as conversas próprias: solução, MDN Flow e placa NFC", proc: "Decodificar os links de WhatsApp do conteúdo e procurar as três mensagens de sempre", esperado: "As três presentes, sem alteração: dizem à MDN de onde a pessoa veio" }, async ({ page, r }) => {
   await abrir(page, CATALOGO);
-  const originais = ["https://wa.me/5581998576040", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20quero%20conhecer%20as%20solu%C3%A7%C3%B5es%20da%20MDN%20Solutions.", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento.", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20tenho%20interesse%20nas%20placas%20NFC%20da%20MDN%20Solutions%20por%20R%24%2079%2C90.", "https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20conversar%20sobre%20uma%20solu%C3%A7%C3%A3o."];
-  const hrefs = new Set(await page.$$eval("a[href*='wa.me']", (as) => as.map((a) => a.getAttribute("href"))));
-  const faltam = originais.filter((o) => !hrefs.has(o));
-  r(`${originais.length - faltam.length}/5 presentes${faltam.length ? "; faltam: " + faltam.join(", ") : ""}`);
+  const originais = ["Olá, vim pelo catálogo da MDN Solutions e quero conversar sobre uma solução.", "Olá, vim pelo catálogo da MDN Solutions e quero uma demonstração do MDN Flow.", "Olá, tenho interesse nas placas NFC da MDN Solutions por R$ 79,90."];
+  const textos = new Set((await page.$$eval("main a[href*='wa.me']", (as) => as.map((a) => a.href))).map((h) => lerWhatsApp(h).texto));
+  const faltam = originais.filter((o) => !textos.has(o));
+  r(`${originais.length - faltam.length}/3 presentes${faltam.length ? "; faltam: " + faltam.join(", ") : ""}`);
   expect(faltam).toEqual([]);
 });
-caso("REG-003", { cat, descricao: "Mensagem do botão de orçamento da página inicial inalterada", proc: "Decodificar o link do botão 'Solicitar orçamento' do topo", esperado: "'Olá! Conheci a MDN Solutions pelo site e gostaria de solicitar um orçamento.'" }, async ({ page, r }) => {
-  await abrir(page, HOME);
-  const w = lerWhatsApp(await page.getAttribute(".header__cta", "href"));
+caso("REG-003", { cat, descricao: "Mensagem de orçamento de quem prefere a conversa continua a mesma", proc: "Decodificar o link do WhatsApp de /orcamento/, para onde o botão do topo leva sem JavaScript", esperado: "'Olá! Conheci a MDN Solutions pelo site e gostaria de solicitar um orçamento.'" }, async ({ page, r }) => {
+  await abrir(page, HOME); const destino = await page.getAttribute(".header__cta", "href");
+  await abrir(page, destino);
+  const w = lerWhatsApp(await page.getAttribute("main a[href*='wa.me']", "href"));
   r(`"${w.texto}"`);
   expect(w.texto).toBe("Olá! Conheci a MDN Solutions pelo site e gostaria de solicitar um orçamento.");
 });
@@ -308,12 +309,13 @@ caso("REG-007", { cat, descricao: "Entradas animadas da página inicial continua
   expect(antes.some((o) => o < 1)).toBe(true);
   expect(depois.every((o) => o === 1)).toBe(true);
 });
-caso("REG-008", { cat, descricao: "Título e descrição do catálogo iguais aos publicados no PR #10", proc: "Ler <title> e meta description do catálogo", esperado: "Mesmos textos da versão em produção" }, async ({ page, r }) => {
+caso("REG-008", { cat, descricao: "Título e descrição do catálogo dizem o que a página oferece (MDN-20)", proc: "Ler <title>, meta description e h1 do catálogo", esperado: "Título e descrição com as soluções; h1 que diz o que é e para quem; a frase da marca continua na abertura" }, async ({ page, r }) => {
   await abrir(page, CATALOGO);
   const t = await page.title(); const d = await page.getAttribute("meta[name='description']", "content");
   r(`"${t}" / "${d.slice(0, 60)}…"`);
-  expect(t).toBe("MDN Solutions | Tecnologia, Sites e Soluções Digitais");
-  expect(d).toBe("Catálogo da MDN Solutions: sites, landing pages, catálogos digitais, sistemas, MDN Flow, placas NFC e domínios. Veja projetos reais e fale com a MDN pelo WhatsApp.");
+  expect(t).toBe("Sites, sistemas, MDN Flow e placas NFC | MDN Solutions");
+  expect(d).toBe("As soluções da MDN para negócios locais: landing page, site, catálogo, sistema, agenda, MDN Flow e placa NFC. Veja projetos e peça orçamento.");
+  await expect(page.locator("h1")).toHaveText("Soluções digitais para negócios locais"); await expect(page.locator(".hero__title")).toContainText("Tecnologia que aproxima. Soluções que transformam.");
 });
 caso("REG-009", { cat, descricao: "Canonical e Open Graph da página inicial iguais aos de produção", proc: "Ler canonical, og:title, og:url e og:image", esperado: "Mesmos valores publicados" }, async ({ page, r }) => {
   await abrir(page, HOME);
@@ -333,18 +335,18 @@ caso("REG-011", { cat, descricao: "Links de Trio Vilela e Tio Pet inalterados", 
   r(l.join(", "));
   expect(l).toEqual(["https://trio-vilela.vercel.app/", "https://tio-pet.vercel.app/"]);
 });
-caso("REG-012", { cat, descricao: "Botões diretos de orçamento continuam ao lado do novo formulário", proc: "Contar os botões .svc de WhatsApp no catálogo", esperado: "13 botões de serviço" }, async ({ page, r }) => {
+caso("REG-012", { cat, descricao: "Botões diretos de orçamento continuam ao lado do novo formulário", proc: "Contar as linhas .svc que abrem as etapas no catálogo", esperado: "13 linhas de serviço" }, async ({ page, r }) => {
   await abrir(page, CATALOGO);
-  const n = await page.locator("a.svc[href*='wa.me']").count();
+  const n = await page.locator("a.svc[data-orcamento]").count();
   r(`${n} botões de serviço`);
   expect(n).toBe(13);
 });
-caso("REG-013", { cat, descricao: "Catálogo sem JavaScript continua utilizável (menu em linha, links funcionando)", pre: "Contexto com JavaScript desligado.", proc: "Abrir o catálogo sem JS e clicar em 'NFC' no menu", esperado: "Endereço muda para #nfc" }, async ({ browser, r }) => {
+caso("REG-013", { cat, descricao: "Catálogo sem JavaScript continua utilizável (menu em linha, links funcionando)", pre: "Contexto com JavaScript desligado.", proc: "Abrir o catálogo sem JS, clicar em 'Projetos' no menu e no atalho da placa NFC", esperado: "Endereço muda para #projetos e para #nfc" }, async ({ browser, r }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: CELULAR }); const page = await ctx.newPage();
   await page.goto(BASE + CATALOGO);
-  await page.locator("#menu-principal").getByRole("link", { name: "NFC", exact: true }).click();
-  const hash = await page.evaluate(() => location.hash);
+  await page.locator(".header__nav").getByRole("link", { name: "Projetos", exact: true }).click(); const a = await page.evaluate(() => location.hash);
+  await page.locator(".atalhos").getByRole("link", { name: "Placa NFC" }).click(); const b = await page.evaluate(() => location.hash);
   await ctx.close();
-  r(`hash após clicar: ${hash}`);
-  expect(hash).toBe("#nfc");
+  r(`hash após clicar: ${a}, ${b}`);
+  expect([a, b]).toEqual(["#projetos", "#nfc"]);
 });

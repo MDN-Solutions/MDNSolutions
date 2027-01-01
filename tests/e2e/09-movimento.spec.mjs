@@ -44,7 +44,7 @@ caso("MOT-004", { cat, descricao: "Cursor segue o mouse, cresce em links e mostr
   await abrir(page, CATALOGO, DESKTOP);
   await page.mouse.move(700, 500); await page.waitForTimeout(200);
   const ligado = await page.evaluate(() => document.querySelector(".cursor")?.classList.contains("is-on"));
-  await page.locator("#menu-principal .site-nav__link").first().hover(); await page.waitForTimeout(200);
+  await page.locator(".header__nav-link").first().hover(); await page.waitForTimeout(200);
   const link = await page.evaluate(() => document.querySelector(".cursor").className);
   await page.locator(".project__open").first().scrollIntoViewIfNeeded(); await page.locator(".project__open").first().hover(); await page.waitForTimeout(300);
   const ver = await page.evaluate(() => [document.querySelector(".cursor").className, document.querySelector(".cursor__label").textContent]);
@@ -97,7 +97,7 @@ caso("MOT-008", { cat, descricao: "Nenhum título fica escondido depois de entra
 
 caso("MOT-009", { cat, descricao: "Cortina cobre a tela na ida do catálogo para a página inicial e sai sozinha na chegada", proc: "Clicar na marca do catálogo, medir a cortina antes da troca e na página inicial depois de 1,5 s", esperado: "Antes da troca: cortina no topo (≈ 0px); depois: página inicial com a cortina já escondida" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP);
-  await page.click(".brand");
+  await page.click(".header__brand");
   await page.waitForFunction(() => document.documentElement.classList.contains("curtain-out") && Math.abs(document.querySelector(".curtain").getBoundingClientRect().top) < 2, null, { timeout: 3000 });
   await page.waitForURL((u) => u.pathname === "/");
   await page.waitForTimeout(1500);
@@ -108,7 +108,7 @@ caso("MOT-009", { cat, descricao: "Cortina cobre a tela na ida do catálogo para
 
 caso("MOT-010", { cat, descricao: "Âncoras suaves chegam ao mesmo ponto da âncora nativa e atualizam o endereço", proc: "No catálogo, clicar em 'Projetos' no menu, esperar e comparar com a posição de scrollIntoView", esperado: "Diferença ≤ 2px e endereço com #projetos" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP);
-  await page.locator("#menu-principal").getByRole("link", { name: "Projetos", exact: true }).click();
+  await page.locator(".header__nav").getByRole("link", { name: "Projetos", exact: true }).click();
   const y = await aguardarRolagem(page, { mudar: true, de: 0 });
   const nativo = await page.evaluate(() => { const antes = scrollY; document.getElementById("projetos").scrollIntoView({ behavior: "instant" }); const n = scrollY; window.scrollTo({ top: antes, behavior: "instant" }); return n; });
   const hash = await page.evaluate(() => location.hash);
