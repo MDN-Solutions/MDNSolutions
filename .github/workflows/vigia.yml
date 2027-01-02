@@ -1,0 +1,55 @@
+# Vigia: abre as páginas no endereço público e, se alguma não responder, abre um aviso (issue) neste repositório. Quem acompanha o
+# repositório recebe por e-mail e no aplicativo do GitHub. Quando tudo volta, o aviso é fechado sozinho.
+# Só lê o site (GET). O GitHub pode atrasar horários agendados; para resposta em poucos minutos, use também um monitor externo.
+name: Vigia do site
+
+on:
+  schedule:
+    - cron: "4-59/15 * * * *" # a cada 15 minutos: as páginas da MDN
+    - cron: "40 11 * * *" # 8h40 em Recife: também os sites do visor e o vencimento do domínio
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "Endereço para conferir. Use um que não existe para testar o aviso"
+        default: "https://www.mdnsolutions.com.br"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vigia
+  cancel-in-progress: false
+
+jobs:
+  olhar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Abrir as páginas
+        id: paginas
+        env:
+          SITE: ${{ inputs.site || 'https://www.mdnsolutions.com.br' }}
+          DIA: ${{ (github.event.schedule == '40 11 * * *' || github.event_name == 'workflow_dispatch') && '--dia' || '' }}
+        run: |
+          node tools/vigia/olhar.mjs $DIA | tee resultado.txt
+          exit "${PIPESTATUS[0]}"
+      - name: Abrir ou atualizar o aviso
+        if: failure() && steps.paginas.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { echo "O vigia abriu as páginas três vezes e encontrou:"; echo; grep '^- ' resultado.txt; echo; echo "Execução: $RUN"; } > corpo.md
+          aberto=$(gh issue list --state open --search '"Vigia: o site não respondeu" in:title' --json number --jq '.[0].number // empty')
+          if [ -z "$aberto" ]; then gh issue create --title "Vigia: o site não respondeu" --body-file corpo.md; fi
+      - name: Fechar o aviso quando tudo volta
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          aberto=$(gh issue list --state open --search '"Vigia: o site não respondeu" in:title' --json number --jq '.[0].number // empty')
+          if [ -n "$aberto" ]; then gh issue close "$aberto" --comment "Tudo respondeu de novo."; fi

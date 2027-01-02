@@ -354,7 +354,9 @@ a:hover { color: var(--white); }
 /* 6. Movimento e acessibilidade -------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .hero [data-enter] { animation: enter .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 110ms + 80ms); }
+  /* o título nasce no lugar: é o que se lê primeiro e o que o Google mede como maior conteúdo (LCP).
+     Ele segue com data-enter no HTML para a revelação por linhas de assets/premium/premium.js também o deixar quieto. */
+  .hero [data-enter]:not(.hero__sobre, .hero__title) { animation: enter .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * 110ms + 80ms); }
   .hero__ring { animation: ring 70s linear infinite; }
   .hero__orb--a { animation: drift 14s ease-in-out infinite alternate; }
   .hero__orb--b { animation: drift 11s ease-in-out -4s infinite alternate-reverse; }

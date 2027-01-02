@@ -89,6 +89,8 @@ O site apresenta a empresa, seus projetos, seu catálogo de soluções e experi�
 | [`/demonstracoes/`](https://www.mdnsolutions.com.br/demonstracoes/) | Experiências configuráveis para visualizar exemplos de site, catálogo, agenda e painel. |
 | [`/duvidas/`](https://www.mdnsolutions.com.br/duvidas/) | Respostas para dúvidas comuns antes do contato. |
 | [`/orcamento/`](https://www.mdnsolutions.com.br/orcamento/) | O orçamento em cinco etapas, aberto direto: o endereço para compartilhar. |
+| [`/criacao-de-sites-olinda-recife/`](https://www.mdnsolutions.com.br/criacao-de-sites-olinda-recife/) | Para quem procura "criação de sites" na região: projetos daqui, por onde começar em cada ramo e o que muda preço e prazo. |
+| [`/privacidade/`](https://www.mdnsolutions.com.br/privacidade/) | O que fica no navegador, o que vai para o WhatsApp e como está a medição. |
 | `404.html` | Página apresentada para endereços não encontrados. |
 
 ## Principais experiências
@@ -146,23 +148,25 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 ├── demonstracoes/             # Experiências interativas
 ├── duvidas/                   # Perguntas frequentes
 ├── orcamento/                 # Orçamento em etapas com endereço próprio
+├── criacao-de-sites-olinda-recife/ # Página de serviço local
+├── privacidade/               # Aviso de privacidade
 ├── css/                       # Estilos globais, componentes, seções e cenas
 ├── js/                        # Navegação, interações e motor de movimento
 ├── assets/                    # Fontes, imagens, ícones e recursos locais
 ├── tests/                     # Suíte automatizada e servidor local de teste
 ├── tools/                     # Scripts de geração e atualização de conteúdo
 ├── docs/                      # Guias, eventos e documentação de QA
-├── .github/workflows/qa.yml   # Automação de qualidade no GitHub Actions
+├── .github/workflows/         # Testes de cada mudança (qa.yml) e vigia do site no ar (vigia.yml)
 ├── robots.txt                 # Regras para robôs de busca
 ├── sitemap.xml                # Mapa das páginas públicas
-└── vercel.json                # Headers e regras de cache da Vercel
+└── vercel.json                # Cabeçalhos de segurança, cache e redirecionamento na Vercel
 ```
 
 ### Organização por responsabilidade
 
 | Diretório | Responsabilidade | Quando consultar |
 | --- | --- | --- |
-| `assets/clients/` | Marcas dos clientes, mostradas uma vez cada, paradas, no fim da página inicial. | Ao atualizar a lista de clientes e suas autorizações de uso. |
+| `assets/clients/` | Marcas dos clientes, mostradas uma vez cada, paradas, no fim da página inicial. Até 32 KB cada (PES-002). | Ao atualizar a lista de clientes e suas autorizações de uso. |
 | `assets/flow/` | Tela do MDN Flow usada nas duas páginas. `flow-exemplo-*` sai de `tools/flow/gerar.mjs`: a tela real com lançamentos de exemplo por cima. | Ao atualizar as telas ilustrativas do produto. |
 | `assets/fonts/` | Arquivos tipográficos locais e respectivas licenças. | Ao trocar fontes ou revisar redistribuição. |
 | `assets/hero/` | Imagens estáticas e alternativas visuais do hero. | Ao alterar a arte da abertura ou seu fallback. |
@@ -171,15 +175,19 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 | `assets/projects/` | Capturas WebP desktop e mobile dos projetos. | Ao incluir ou revisar um projeto do portfólio. |
 | `assets/shared/` | Tokens, helpers e `partes.css` (botões, cabeçalho, botão de WhatsApp e rodapé de todas as páginas). | Ao alterar comportamento ou estilo reutilizado. |
 | `assets/vendor/` | Bibliotecas de terceiros locais e licenças. | Ao atualizar GSAP, SplitText, Flip ou Lenis. |
+| `css/inicio.css` | O CSS da página inicial numa folha só, gerado por `tools/css/juntar.mjs`. | Nunca se edita: mude os arquivos abaixo e rode o gerador. |
 | `css/sections/` | Estilos de cada seção de conteúdo. | Ao alterar aparência ou layout de uma seção. |
 | `css/scenes/` | Layouts e adaptações das cenas ligadas à rolagem. | Ao alterar palco, trilho ou fallback visual. |
 | `js/motion/` | Motor, gestos, cenas e desenhos do movimento. | Ao mudar a coreografia ou o cálculo de progresso. |
 | `docs/` | Guias funcionais, eventos e documentação de QA. | Antes de alterar regras documentadas. |
 | `tests/e2e/` | Casos Playwright organizados por área de comportamento. | Ao criar ou corrigir testes ponta a ponta. |
 | `tests/scripts/` | Utilitários para relatórios, Lighthouse e capturas. | Ao automatizar uma tarefa de manutenção. |
-| `tools/partes/` | Menu, rodapé, número do WhatsApp e mensagens: um lugar para todas as páginas. | Ao mudar qualquer um deles. |
+| `tools/partes/` | Menu, rodapé, número do WhatsApp, mensagens e a chave da medição: um lugar para todas as páginas. | Ao mudar qualquer um deles. |
+| `tools/atualizar.mjs` | Roda todos os geradores de página, CSS e política de segurança. | Antes de enviar qualquer mudança. |
+| `tools/seguranca/` | Monta a política de conteúdo (CSP) de `vercel.json`. | Ao mudar um script escrito no HTML ou incluir um projeto. |
+| `tools/vigia/` | Abre as páginas no ar e diz o que não respondeu. | Ao mudar o que o vigia confere. |
 | `tools/` | Fontes e geradores de conteúdo/arte. | Ao regenerar assets derivados. |
-| `.github/workflows/` | Rotinas de validação contínua. | Ao mudar o pipeline de QA. |
+| `.github/workflows/` | Testes de cada mudança e vigia do site. | Ao mudar o pipeline de QA ou a frequência do vigia. |
 
 Os testes, documentos internos e ferramentas de geração são excluídos do conteúdo publicado por meio de `.vercelignore`.
 
@@ -288,9 +296,12 @@ O workflow [`QA do site`](.github/workflows/qa.yml) executa validações em pull
 
 **O workflow de QA não faz deploy, não publica alterações e não modifica o ambiente de produção.**
 
+O [`Vigia do site`](.github/workflows/vigia.yml) abre as páginas no ar a cada 15 minutos e cria um aviso (*issue*) quando alguma não responde. As ações usadas nos dois arquivos ficam fixadas pelo hash da versão (SEG-008).
+
 ## Segurança, privacidade e comportamento
 
-- `vercel.json` configura headers HTTP para as rotas do site, incluindo `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e `X-Frame-Options`.
+- `vercel.json` configura headers HTTP para as rotas do site: `Content-Security-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e `X-Frame-Options`.
+- A política de conteúdo só deixa rodar arquivos do próprio site e os scripts escritos no HTML, cada um pelo hash. Ela sai de `node tools/seguranca/csp.mjs`: nada de `onclick` ou `onsubmit` no HTML, e projeto novo no visor entra sozinho (SEG-001 a SEG-005). Vai só nas páginas: em script, estilo, imagem e fonte ela não age e somaria 1 KB por arquivo.
 - A configuração de headers é uma camada de proteção e não representa, isoladamente, uma auditoria completa de segurança.
 - Os testes automatizados interceptam navegações externas para não abrir WhatsApp, redes sociais ou sites de clientes durante a execução.
 - Nas demonstrações, os dados de negócio são fictícios. As escolhas visuais e o nome ficam no armazenamento da sessão do navegador; links compartilhados codificam apenas os parâmetros previstos pelo formato da demonstração.
@@ -307,9 +318,10 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 
 ## SEO e publicação
 
+- Como uma mudança vai ao ar, a regra da `main`, como voltar atrás e o vigia: [`docs/publicacao.md`](docs/publicacao.md).
 - O domínio canônico do projeto é `https://www.mdnsolutions.com.br/`.
 - `robots.txt` aponta para `sitemap.xml`; atualize o sitemap quando uma página pública for adicionada ou removida.
-- `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la. A de `/orcamento/` sai de `tools/compartilhar/gerar.mjs`.
+- `og-image.png` é a imagem de compartilhamento. Preserve a proporção de 1200 × 630 px ao substituí-la. As de `/orcamento/` e `/criacao-de-sites-olinda-recife/` saem de `tools/compartilhar/gerar.mjs`.
 - Canonical, Open Graph e dados estruturados devem permanecer coerentes com o conteúdo visível e com o domínio publicado.
 - `vercel.json` concentra as regras de headers e cache. Confira o impacto de cache ao substituir arquivos mantendo o mesmo nome.
 
@@ -328,6 +340,7 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 | --- | --- |
 | [`docs/demonstracoes.md`](docs/demonstracoes.md) | Arquitetura das demonstrações, orçamento em etapas, comparador, compartilhamento e como adicionar opções. |
 | [`docs/eventos.md`](docs/eventos.md) | Eventos registrados no navegador e integração com ferramentas de estatísticas. |
+| [`docs/publicacao.md`](docs/publicacao.md) | Do ramo ao ar: testes, regra na `main`, promoção na Vercel, como voltar atrás e vigia. |
 | [`docs/qa/`](docs/qa/) | Relatórios, casos de teste e resultados da auditoria de qualidade. |
 | [`tests/package.json`](tests/package.json) | Scripts e dependências de desenvolvimento da suíte de testes. |
 | [`.github/workflows/qa.yml`](.github/workflows/qa.yml) | Configuração da automação de QA. |
@@ -336,7 +349,7 @@ A presença do axe-core e do Lighthouse ajuda a encontrar problemas, mas não co
 
 1. Identifique a página, seção ou componente afetado antes de editar.
 2. Preserve o comportamento existente e confira se a informação continua correta.
-3. Cabeçalho, botão de WhatsApp e rodapé saem de `tools/partes/`: mude lá e rode `node tools/partes/atualizar.mjs`.
+3. Cabeçalho, botão de WhatsApp e rodapé saem de `tools/partes/`; o CSS da inicial, de `css/`. Mude lá e rode `node tools/atualizar.mjs`, que refaz tudo o que é gerado.
 4. Se adicionar uma página pública, atualize navegação, metadados, canonical, `robots.txt` quando necessário e `sitemap.xml`.
 5. Execute `npm run validate:html` e os testes Playwright relevantes.
 6. Confira a mudança visualmente em desktop e mobile, com e sem movimento reduzido.
@@ -353,14 +366,15 @@ As seções a seguir preservam as instruções operacionais do projeto: edição
 - **Textos e links:** em `index.html`. Os links do WhatsApp seguem o formato
   `https://wa.me/5581998576040?text=<mensagem codificada>`.
 - **Menu, rodapé e número do WhatsApp:** em `tools/partes/dados.mjs`. Depois, `node tools/partes/atualizar.mjs`: ele regrava as
-  cinco páginas, o `.vcf`, o QR Code, os dados estruturados e o número usado pelos scripts. O que está entre
+  páginas, o `.vcf`, o QR Code, os dados estruturados e o número usado pelos scripts. O que está entre
   `<!-- parte: … -->` e `<!-- fim: … -->` é sempre refeito (PAR-001 avisa se alguém mudar à mão).
 - **Cores e espaçamentos globais:** variáveis no topo de `assets/shared/partes.css` (ex.: `--c-violet`).
 - **Botões:** `.button` só existe em `partes.css`. Violeta (`--action`) é para pedir orçamento, falar no WhatsApp e enviar; branco
   (`--primary`) leva a outra parte do site; o de contorno (`--secondary`) é o segundo caminho. "Pedir orçamento" sempre abre as
   etapas e "Falar no WhatsApp" sempre abre a conversa (ROT-001 e ROT-002).
 - **Estilo de uma seção:** arquivo com o nome dela em `css/sections/`. A coreografia de rolagem de
-  cada uma fica em `css/scenes/` (veja "Cenas de rolagem" abaixo).
+  cada uma fica em `css/scenes/` (veja "Cenas de rolagem" abaixo). Depois, `node tools/css/juntar.mjs`: a página carrega a folha única
+  `css/inicio.css`, que sai desses arquivos.
   As classes seguem o padrão `bloco__elemento--modificador` (ex.: `.case__title`).
 - **Classes compartilhadas** (em `base.css`): `.section` (espaço do topo), `.section-head` e
   `.section-kicker` (legenda + título de seção), `.section-title`, `.lead`, `.location` e `.icon`.
@@ -381,7 +395,8 @@ qualidade ~70): elas são a maior parte do peso da página.
 - **Marcações na captura** (`.case__pin` e `.case__legend`, só na página inicial): apontam o que existe de verdade na tela.
   `--x` e `--y` são a posição em % da captura. Confira de novo se trocar a imagem.
 - **Visor:** `data-project` no cartão e `data-visor` nos botões. Ele lê nome, tipo, capturas e link do próprio cartão; não há
-  lista à parte. O site do cliente precisa aceitar ser aberto num quadro (sem `X-Frame-Options`).
+  lista à parte. O site do cliente precisa aceitar ser aberto num quadro (sem `X-Frame-Options`). Projeto novo? Rode
+  `node tools/atualizar.mjs`: o endereço dele entra na política de segurança.
 
 - **Só entra o que dá para comprovar.** Os textos e a ficha ("Seções", "Estado") foram conferidos no
   código de cada site. Ao atualizar um projeto, confira de novo; não acrescente números, depoimentos
@@ -411,6 +426,8 @@ qualidade ~70): elas são a maior parte do peso da página.
 | `/demonstracoes/` | Como ficaria para o negócio de quem visita, e o comparador de soluções |
 | `/duvidas/` | Perguntas antes de contratar |
 | `/orcamento/` | As cinco etapas abertas de uma vez; sem JavaScript, o caminho do WhatsApp |
+| `/criacao-de-sites-olinda-recife/` | A busca por "criação de sites" em Olinda e Recife. Só fatos confirmados: preço, prazo em dias, endereço e horário entram quando a MDN informar |
+| `/privacidade/` | O que o site guarda e envia. PRI-002 compara o texto com o que o navegador registra |
 
 - Um menu só, igual nas cinco páginas: Soluções, Projetos, Demonstrações, Sobre, Dúvidas e o botão "Pedir orçamento". Cinco itens
   cabem numa linha a partir de 960 px e no menu do celular sem rolagem (FLU-005). Antes de pôr o sexto, tire um.
@@ -714,8 +731,8 @@ Os testes ficam em `tests/`, com o próprio `package.json`: nada disso vai para 
 cd tests
 npm ci                                   # instala Playwright, axe-core, html-validate e Lighthouse
 npx playwright install chromium          # ou: CHROME_PATH=/usr/bin/google-chrome para usar um Chrome já instalado
-npm run validate:html                    # HTML válido (as quatro páginas e a 404)
-node server.mjs & npm run lighthouse     # Lighthouse das quatro páginas, celular e computador → docs/qa/lighthouse/resumo.json
+npm run validate:html                    # HTML válido (todas as páginas e a 404)
+node server.mjs & npm run lighthouse     # Lighthouse de todas as páginas, celular e computador → docs/qa/lighthouse/resumo.json
 npx playwright test                      # suíte completa (sobe o servidor local sozinha)
 npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a partir dos resultados
 ```
@@ -728,7 +745,7 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
   os sites de clientes de verdade; só conferem o endereço e a mensagem gerados.
 - Casos de produção (prefixo "Produção" no nome) só leem o site publicado e rodam com
   `PROD_URL=https://www.mdnsolutions.com.br npx playwright test -g "Produção"`.
-- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-029 e COMP-111 a COMP-122 usam esses
+- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-029 e COMP-111 a COMP-126 usam esses
   navegadores e ficam BLOCKED quando eles não estão instalados. No CI, um motor que não abre faz o caso falhar.
 - Servidor local em outra porta: `PORT=4311 node server.mjs` e `BASE_URL=http://127.0.0.1:4311` nos testes. Evite a 4190, que o
   Safari e o WebKit bloqueiam.

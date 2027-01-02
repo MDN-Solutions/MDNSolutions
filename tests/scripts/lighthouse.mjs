@@ -10,18 +10,26 @@ import * as chromeLauncher from "chrome-launcher";
 
 const raiz = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const base = process.env.BASE_URL || "http://127.0.0.1:4173";
-const paginas = [["home", "/"], ["catalogo", "/catalogo/"], ["demonstracoes", "/demonstracoes/"], ["duvidas", "/duvidas/"], ["orcamento", "/orcamento/"]];
+const paginas = [["home", "/"], ["catalogo", "/catalogo/"], ["demonstracoes", "/demonstracoes/"], ["duvidas", "/duvidas/"], ["orcamento", "/orcamento/"], ["olinda-recife", "/criacao-de-sites-olinda-recife/"], ["privacidade", "/privacidade/"]];
 const modos = [["celular", undefined], ["computador", desktopConfig]];
 const pastaCompleta = path.join(raiz, "tests", "test-results", "lighthouse");
 fs.mkdirSync(pastaCompleta, { recursive: true });
 fs.mkdirSync(path.join(raiz, "docs", "qa", "lighthouse"), { recursive: true });
 
-const chrome = await chromeLauncher.launch({ chromePath: process.env.CHROME_PATH, chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"] });
+const abrirChrome = () => chromeLauncher.launch({ chromePath: process.env.CHROME_PATH, chromeFlags: ["--headless=new", "--no-sandbox", "--disable-gpu"] });
+let chrome = await abrirChrome();
 const resumo = { geradoEm: new Date().toISOString(), base, observacao: "Rodado em ambiente local de auditoria (2 núcleos, sem GPU), com a limitação simulada padrão do Lighthouse. Valores de laboratório, não de usuários reais.", resultados: [] };
 try {
   for (const [nome, rota] of paginas) for (const [modo, config] of modos) {
-    const medir = () => lighthouse(base + rota, { port: chrome.port, output: ["json", "html"], logLevel: "error", onlyCategories: ["performance", "accessibility", "best-practices", "seo"] }, config);
     const nota = (r) => r.lhr.categories.performance.score;
+    // às vezes o Chrome sem tela não registra a primeira pintura, e a medição volta vazia. Isso não é nota: troca de navegador e mede de novo
+    const medir = async (tentativa = 1) => {
+      const r = await lighthouse(base + rota, { port: chrome.port, output: ["json", "html"], logLevel: "error", onlyCategories: ["performance", "accessibility", "best-practices", "seo"] }, config);
+      if (nota(r) !== null || tentativa === 3) return r;
+      console.warn(`${nome} ${modo}: medição vazia, tentativa ${tentativa} (${Object.values(r.lhr.audits).find((x) => x.errorMessage)?.errorMessage || "sem motivo"})`);
+      await chrome.kill(); chrome = await abrirChrome();
+      return medir(tentativa + 1);
+    };
     // a máquina do GitHub oscila (o mesmo site passou e, 13 minutos depois, tirou 0,63): nota baixa é medida mais duas vezes e vale a do meio
     let res = await medir(); const medidas = [nota(res)];
     if (nota(res) < 0.9) { const tres = [res, await medir(), await medir()]; medidas.push(...tres.slice(1).map(nota)); res = tres.sort((x, y) => nota(x) - nota(y))[1]; }

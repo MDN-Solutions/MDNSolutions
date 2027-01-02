@@ -874,7 +874,11 @@ main[inert] ~ aside .wa-float {
 /* ---------- Última linha ---------- */
 
 .footer__bottom {
-  padding-block: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  padding-block: 1rem;
   border-top: 1px solid var(--c-line);
   color: var(--c-pencil);
   font-size: 0.875rem;

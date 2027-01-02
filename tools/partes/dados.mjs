@@ -5,7 +5,10 @@
  *                 estruturados, o cartão de contato (.vcf), o QR Code e o que os scripts usam (assets/premium/pedido.js)
  *  - menu         os itens do cabeçalho, na ordem. Cinco cabem de 960 px em diante e no menu do celular sem rolar
  *  - rodape       os links da coluna Navegação do rodapé
+ *  - legais       os links ao lado do ©, na última linha
  *  - mensagens    o texto que já vai escrito em cada conversa
+ *  - medicao      o id do site no Umami Cloud. Vazio, o site não mede nada. Preenchido, as páginas passam a contar visitas e a
+ *                 página de privacidade explica o que é registrado. Passo a passo em docs/eventos.md
  */
 export const numero = "5581998576040";
 export const instagram = "mdnsolutions";
@@ -28,13 +31,18 @@ export const rodape = [
   ["Como funciona", "/#como-funciona"],
   ["Sobre", "/#sobre"],
   ["Dúvidas", "/duvidas/"],
+  ["Sites em Olinda e Recife", "/criacao-de-sites-olinda-recife/"],
   ["Pedir orçamento", "/orcamento/"],
 ];
+
+export const legais = [["Privacidade", "/privacidade/"]];
 
 export const mensagens = {
   conversar: "Olá! Conheci a MDN Solutions pelo site e gostaria de conversar sobre um projeto.",
   cliente: "Olá! Já sou cliente da MDN Solutions e preciso de ajuda com o meu projeto.",
 };
+
+export const medicao = "";
 
 /*
  * As páginas que recebem as partes.
@@ -48,4 +56,6 @@ export const paginas = [
   { arquivo: "demonstracoes/index.html", url: "/demonstracoes/" },
   { arquivo: "duvidas/index.html", url: "/duvidas/" },
   { arquivo: "orcamento/index.html", url: "/orcamento/" },
+  { arquivo: "criacao-de-sites-olinda-recife/index.html", url: "/criacao-de-sites-olinda-recife/" },
+  { arquivo: "privacidade/index.html", url: "/privacidade/" },
 ];

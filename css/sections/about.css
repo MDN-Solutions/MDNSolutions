@@ -152,6 +152,24 @@
   max-width: 36rem;
 }
 
+.about__perto {
+  margin-top: 0.75rem;
+}
+
+.about__perto a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 0.3em;
+}
+
+.about__perto a:hover {
+  text-decoration-color: currentColor;
+}
+
 .about__highlights {
   display: grid;
   gap: 0;

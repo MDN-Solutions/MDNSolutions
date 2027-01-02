@@ -1,0 +1,406 @@
+/* ==========================================================================
+   /criacao-de-sites-olinda-recife/: a página de quem procura "criação de sites" na região.
+   Sem cenas de rolagem: o texto e as capturas já dizem tudo, e ela abre rápido no celular.
+   ========================================================================== */
+
+main a:not([class]) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 0.3em;
+}
+
+main a:not([class]):hover {
+  text-decoration-color: currentColor;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.nota {
+  margin-top: 2rem;
+  color: var(--c-chalk);
+}
+
+/* ---------- Abertura ---------- */
+
+.abre {
+  position: relative;
+  overflow: clip;
+  padding-top: calc(var(--header-h) + clamp(1.25rem, 1rem + 2vw, 3rem));
+  background: radial-gradient(38rem 26rem at 82% 46%, rgb(var(--mdn-violet-rgb) / 0.22), transparent 72%);
+}
+
+.abre__grade {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.abre__titulo {
+  max-width: 11ch;
+  margin-top: 1.25rem;
+  font-size: clamp(2.5rem, 1.6rem + 3.9vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.abre__lead {
+  max-width: 34rem;
+}
+
+/* três celulares em degraus, cada um com o lugar de onde é o negócio */
+.abre__telas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  max-width: 40rem;
+  height: clamp(15rem, 62vw, 24rem);
+  -webkit-mask-image: linear-gradient(#000 78%, transparent);
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
+.abre__telas figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  margin-top: calc(var(--i) * clamp(0.75rem, 3vw, 1.75rem));
+}
+
+.abre__telas img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid #24242e;
+  border-radius: clamp(0.875rem, 2.6vw, 1.5rem);
+  box-shadow: var(--mdn-shadow-3);
+}
+
+.abre__telas figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--c-chalk);
+  font-size: var(--fs-xs);
+  font-weight: 560;
+  line-height: 1.3;
+}
+
+.abre__telas .icon,
+.caso__lugar .icon {
+  flex: none;
+  color: var(--mdn-violet-soft);
+}
+
+/* ---------- Projetos ---------- */
+
+.casos {
+  display: grid;
+  gap: 2.5rem clamp(1.25rem, 2.4vw, 2rem);
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.caso img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+}
+
+.caso__lugar {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 1rem;
+  color: var(--c-pencil);
+  font-size: var(--fs-sm);
+}
+
+.caso__nome {
+  margin-top: 0.25rem;
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+}
+
+.caso__texto {
+  margin-top: 0.5rem;
+  color: var(--c-chalk);
+}
+
+.caso__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.5rem;
+}
+
+/* área de toque de 44 px sem mudar o desenho do link */
+.caso__links a,
+.ramo__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 560;
+}
+
+/* ---------- Ramos (papel) ---------- */
+
+.ramos {
+  margin-top: var(--space-section);
+  padding-bottom: var(--space-section);
+}
+
+.ramos__lista {
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ramo {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.25rem 0 0.75rem;
+  border-top: 1px solid var(--c-line-strong);
+}
+
+.ramo__nome {
+  color: var(--c-pencil);
+  font-size: var(--fs-sm);
+  font-weight: 560;
+  letter-spacing: 0;
+}
+
+.ramo__comeco {
+  color: var(--c-white);
+  font-size: var(--fs-h3);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.ramo__texto {
+  max-width: 34rem;
+  color: var(--c-chalk);
+}
+
+.ramo__link {
+  justify-self: start;
+  color: rgb(var(--c-violet));
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.ramo__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Preço e prazo ---------- */
+
+.contas {
+  display: grid;
+  gap: 2.5rem clamp(2rem, 6vw, 5rem);
+  margin-top: 2.5rem;
+}
+
+.conta {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  color: var(--c-chalk);
+}
+
+.conta__titulo {
+  color: var(--c-white);
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+}
+
+.conta__lista {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conta__lista li {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--c-line);
+}
+
+.conta__lista strong {
+  color: var(--c-white);
+  font-weight: 620;
+}
+
+/* ---------- Perguntas ---------- */
+
+.perguntas__grade {
+  display: grid;
+  gap: 2rem clamp(2rem, 6vw, 5rem);
+}
+
+.perguntas .section-title {
+  margin-top: 0;
+}
+
+.perguntas .nota {
+  margin-top: 1rem;
+}
+
+.pergunta {
+  border-top: 1px solid var(--c-line-strong);
+}
+
+.pergunta:last-child {
+  border-bottom: 1px solid var(--c-line-strong);
+}
+
+.pergunta summary {
+  position: relative;
+  padding: 1.125rem 3rem 1.125rem 0;
+  font-size: var(--fs-h3);
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pergunta summary::-webkit-details-marker {
+  display: none;
+}
+
+/* o mais que vira menos */
+.pergunta summary::before,
+.pergunta summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  width: 1rem;
+  height: 2px;
+  background: var(--mdn-violet-soft);
+  transition: rotate var(--dur) var(--ease-out);
+}
+
+.pergunta summary::after {
+  rotate: 90deg;
+}
+
+.pergunta[open] summary::after {
+  rotate: 0deg;
+}
+
+.pergunta p {
+  max-width: 40rem;
+  padding-bottom: 1.5rem;
+  color: var(--c-chalk);
+}
+
+/* ---------- Fechamento ---------- */
+
+.fecha {
+  padding-bottom: var(--space-section);
+}
+
+.fecha__titulo {
+  max-width: 16ch;
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+@media (width < 30em) {
+  .acoes .button {
+    width: 100%;
+  }
+}
+
+/* tablet: a captura de um lado e o texto do outro */
+@media (40em <= width < 60em) {
+  .caso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 1.5rem;
+  }
+
+  .caso img {
+    grid-row: 1 / 5;
+  }
+
+  .caso > :not(img) {
+    grid-column: 2;
+  }
+
+  .caso__lugar {
+    margin-top: 0;
+  }
+}
+
+@media (width >= 40em) {
+  .contas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ramo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2rem;
+  }
+
+  .ramo > :not(.ramo__link) {
+    grid-column: 1;
+  }
+
+  .ramo__link {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: center;
+  }
+}
+
+@media (width >= 60em) {
+  .abre__grade {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .abre__telas {
+    height: clamp(26rem, 40vw, 34rem);
+  }
+
+  .casos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ramo {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 1.6fr) auto;
+    align-items: baseline;
+    padding-bottom: 1.25rem;
+  }
+
+  .ramo > :not(.ramo__link) {
+    grid-column: auto;
+  }
+
+  .ramo__link {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: baseline;
+  }
+
+  .perguntas__grade {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+  }
+}
