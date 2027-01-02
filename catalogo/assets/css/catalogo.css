@@ -326,10 +326,27 @@ a:hover { color: var(--white); }
 /* Microinteração do portfólio: borda acende, a captura aproxima de leve e o celular sobe um pouco */
 .project { transition: border-color var(--mdn-dur-fast) ease, box-shadow var(--mdn-dur-base) var(--mdn-ease-out); }
 .project__media > img, .project__phone { transition: transform var(--mdn-dur-slow) var(--mdn-ease-out); }
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project:hover { border-color: rgb(var(--p) / 0.55); box-shadow: 0 30px 60px -36px rgb(var(--p) / 0.7); }
   .project:hover .project__media > img { transform: scale(1.03); }
   .project:hover .project__phone { transform: translateY(-6px); }
+}
+
+/* A mesma profundidade precisa existir para quem navega por teclado e para o toque.
+   O foco não depende de hover; o pressionamento usa escala, sem deslocar o alvo do clique. */
+@media (prefers-reduced-motion: no-preference) {
+  .project:focus-within {
+    outline: 2px solid var(--purple-2);
+    outline-offset: 4px;
+    border-color: rgb(var(--p) / 0.55);
+    box-shadow: 0 30px 60px -36px rgb(var(--p) / 0.7);
+  }
+  .project:focus-within .project__media > img { transform: scale(1.03); }
+  .project:focus-within .project__phone { transform: translateY(-6px); }
+  .project:active {
+    scale: 0.992;
+    transition: scale 120ms var(--mdn-ease-out);
+  }
 }
 .project__body { display: grid; gap: var(--s2); align-content: start; justify-items: start; padding: var(--s5); }
 .project__cat { color: var(--accent); font-size: var(--t-caption); font-weight: 700; }
