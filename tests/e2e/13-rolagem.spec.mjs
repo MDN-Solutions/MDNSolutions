@@ -214,5 +214,5 @@ caso("GES-006", { cat, descricao: "Clicar num botão de uma cena que ainda entra
   await ir(cenas.find(([c]) => c === "projects")[2]); await page.locator("#projetos .rail-nav__link").last().focus(); await page.keyboard.press("Tab");
   const teclado = await page.evaluate(() => { const c = window.MDNMotion.core; return { foco: document.activeElement.closest("[data-rail-panel]")?.id, longe: Math.round(Math.abs(scrollY - c.stationTop(c.list.find((s) => s.name === "projects"), 0))) }; });
   r(`${total} cliques (${Object.entries(visto).map(([c, n]) => `${c} ${n}`).join(", ")}); com problema: ${ruins.length}${ruins.length ? ` → ${ruins.slice(0, 6).join("; ")}` : ""}; com Tab: ${JSON.stringify(teclado)}`);
-  expect(ruins).toEqual([]); expect(total).toBeGreaterThan(15); expect(teclado.foco).toBe("trio-vilela"); expect(teclado.longe).toBeLessThanOrEqual(3);
+  expect(ruins).toEqual([]); expect(visto["projects entrando"]).toBeGreaterThan(2); expect(visto["closing saindo"]).toBeGreaterThan(2); expect(teclado.foco).toBe("trio-vilela"); expect(teclado.longe).toBeLessThanOrEqual(3);
 });
