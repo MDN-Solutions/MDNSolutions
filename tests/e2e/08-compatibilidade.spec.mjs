@@ -183,6 +183,30 @@ const fluxosNovos = [
       visto.push([cena, nome, ...await page.evaluate((antes) => [window.cliques.some((t) => window.alvo.contains(t)) ? "chegou" : "se perdeu", Math.round(window.scrollY - antes)], p.rolagem)]);
     }
     return { real: visto.map(([cena, nome, clique, andou]) => `"${nome}" (${cena}): o clique ${clique}, a página andou ${andou}px`).join("; "), ok: visto.every(([, , clique, andou]) => clique === "chegou" && Math.abs(andou) <= 2) };
+  }],
+  ["7", "a abertura entra e termina, e a troca de página vai e volta sem a cortina ficar presa", async (page) => {
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.setViewportSize({ width: 1440, height: 900 });
+    // a classe diz que o navegador sabe animar a troca; aqui se confere que ele animou mesmo, e em que sentido
+    await page.addInitScript(() => addEventListener("pagereveal", (e) => { if (e.viewTransition) { const v = e.viewTransition; setTimeout(() => sessionStorage.setItem("teste-sentido", [...(v.types || [])].join() || "sem tipo")); v.ready.then(() => sessionStorage.setItem("teste-animou", "sim"), (x) => sessionStorage.setItem("teste-animou", `não: ${x.message}`)); } }));
+    const lido = () => page.evaluate(() => `${sessionStorage.getItem("teste-animou")} (${sessionStorage.getItem("teste-sentido")})`);
+    const presa = () => page.evaluate(() => { const c = document.querySelector(".curtain"), q = c.getBoundingClientRect(); return getComputedStyle(c).visibility === "visible" && q.bottom > 1 && q.top < innerHeight - 1; });
+    const noLugar = () => page.waitForFunction(() => { const p = [...document.querySelectorAll(".sobe > span")]; return p.length > 2 && p.every((e) => { const t = getComputedStyle(e).transform; return t === "none" || Math.abs(new DOMMatrix(t).m42) < 1; }); }, null, { timeout: 10000 });
+    await page.goto(BASE + "/"); await page.waitForTimeout(700); const modo = await page.evaluate(() => (document.documentElement.classList.contains("troca-nativa") ? "do navegador" : "pela cortina"));
+    await page.locator(".header__nav-link", { hasText: "Soluções" }).click(); await page.waitForURL("**/catalogo/"); const entrada = await page.evaluate(() => getComputedStyle(document.querySelector(".sobe > span")).animationName); await noLugar(); await page.waitForTimeout(1300); const ida = await presa(), naIda = await lido();
+    await page.goBack(); await page.waitForFunction(() => location.pathname === "/"); await noLugar(); await page.waitForTimeout(1300); const volta = await presa(), naVolta = await lido();
+    await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" })); await page.waitForTimeout(300); const responde = await page.evaluate(() => document.querySelector(".header").dataset.solid);
+    return { real: `troca ${modo}; animou na ida: ${naIda}, na volta: ${naVolta}; título do catálogo com ${entrada}; cortina presa na ida: ${ida}, na volta: ${volta}; cabeçalho responde ao voltar: ${responde}; erros: ${erros.join(" | ") || "nenhum"}`, ok: entrada === "mdn-sobe" && !ida && !volta && responde === "true" && !erros.length && modo === "do navegador" && naIda === "sim (avanca)" && naVolta === "sim (volta)" }; // os três motores do CI são atuais; o plano B dos antigos é MOT-009 e ANI-012
+  }],
+  ["8", "descendo cada página no celular, nada fica escondido", async (page) => {
+    const visto = []; await page.setViewportSize(CELULAR);
+    for (const rota of ["/", "/catalogo/", "/demonstracoes/", "/duvidas/", "/criacao-de-sites-olinda-recife/", "/privacidade/"]) {
+      await page.goto(BASE + rota); await page.waitForTimeout(700); const esperavam = await page.locator('[data-reveal-state="hidden"]').count();
+      for (let i = 0; i < 120; i++) { const fim = await page.evaluate(() => { scrollBy({ top: innerHeight * 0.7, behavior: "instant" }); return scrollY >= document.documentElement.scrollHeight - innerHeight - 2; }); await page.waitForTimeout(150); if (fim) break; } // mais de 120 ms entre um passo e outro: mais rápido que isso, as entradas são dispensadas
+      await page.waitForTimeout(1600);
+      const presos = await page.evaluate(() => [...document.querySelectorAll("[data-reveal], [data-enter], [data-reveal='itens'] > *, [data-enter='itens'] > *, .sobe > span, .split-line")].filter((e) => { const c = getComputedStyle(e); return e.getClientRects().length && (Number(c.opacity) < 0.99 || (e.matches(".sobe > span, .split-line") && c.transform !== "none" && Math.abs(new DOMMatrix(c.transform).m42) > 1)); }).map((e) => String(e.className).split(" ")[0]));
+      visto.push([rota, esperavam, presos, await page.locator('[data-reveal-state="shown"]').count()]);
+    }
+    return { real: visto.map(([rota, n, p, e]) => `${rota}: ${n} esperavam, ${e} entraram, presos ${p.length} ${p.slice(0, 4).join(", ")}`).join("; "), ok: visto.every(([, , p]) => !p.length) && visto[1][1] > 20 && visto[1][3] > 20 };
   }]
 ];
 const numerar = (prefixo, num, nova) => (nova ? `COMP-1${prefixo.slice(-1)}${num}` : `${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"));

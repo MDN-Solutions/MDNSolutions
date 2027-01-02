@@ -1,4 +1,4 @@
-// Grava o cabeçalho, o botão de WhatsApp e o rodapé em todas as páginas, o número da MDN em todos os lugares onde ele aparece e a
+// Grava o script da chegada, a cortina, o cabeçalho, o botão de WhatsApp e o rodapé em todas as páginas, o número da MDN em todos os lugares onde ele aparece e a
 // medição (liga ou desliga o envio e troca o texto da página de privacidade).
 // Uso, na raiz do projeto:  node tools/partes/atualizar.mjs        (grava)
 //                           node tools/partes/atualizar.mjs --ver  (só avisa se está em dia)
@@ -7,7 +7,7 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { matriz } from "../../demonstracoes/assets/js/qr.js";
 import { medicao, numero, paginas } from "./dados.mjs";
-import { cabecalho, flutuante, rodape, telefone, textoDaMedicao } from "./partes.mjs";
+import { cabecalho, chegada, cortina, flutuante, rodape, telefone, textoDaMedicao } from "./partes.mjs";
 
 const raiz = new URL("../../", import.meta.url);
 const ler = (arquivo) => readFile(new URL(arquivo, raiz), "utf8");
@@ -19,14 +19,17 @@ async function gravar(arquivo, antes, depois) {
 }
 
 /* ---------- Partes ---------- */
-const PARTES = { cabecalho, flutuante, rodape };
+const PARTES = { chegada, cortina, cabecalho, flutuante, rodape };
 function comPartes(html, pagina, partes = PARTES) {
   for (const [nome, montar] of Object.entries(partes)) {
     const trecho = new RegExp(`([ \\t]*)<!-- parte: ${nome} [^>]*-->[\\s\\S]*?<!-- fim: ${nome} -->`);
     const achado = html.match(trecho);
     if (!achado) throw new Error(`${pagina.arquivo}: faltam os comentários da parte "${nome}"`);
     const linhas = [`<!-- parte: ${nome} (tools/partes; não mude aqui) -->`, ...montar(pagina).split("\n"), `<!-- fim: ${nome} -->`];
-    html = html.replace(trecho, () => linhas.map((l) => (l ? achado[1] + l : l)).join("\n"));
+    // dentro de um script nada é recuado: com o mesmo texto em toda página, a política de segurança leva uma impressão digital só
+    let noScript = false;
+    const recuar = (l) => { const solta = noScript; if (/<script\b/.test(l)) noScript = true; if (/<\/script>/.test(l)) noScript = false; return l && !solta ? achado[1] + l : l; };
+    html = html.replace(trecho, () => linhas.map(recuar).join("\n"));
   }
   return html;
 }

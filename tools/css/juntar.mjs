@@ -7,7 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 // a ordem importa: o de baixo ganha do de cima
 const ARQUIVOS = [
-  "css/base.css", "css/components.css",
+  "css/base.css", "assets/shared/movimento.css", "css/components.css",
   "css/sections/hero.css", "css/sections/projects.css", "css/sections/services.css", "css/sections/flow.css", "css/sections/process.css",
   "css/sections/about.css", "css/sections/contact.css", "css/sections/clients.css",
   "css/motion.css",

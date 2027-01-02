@@ -67,7 +67,7 @@ caso("LOC-005", { cat: local, descricao: "A página é encontrada: rodapé de to
 
 caso("PRI-001", { cat: priv, descricao: "O aviso de privacidade está no rodapé de todas as páginas", proc: "Procurar o link no rodapé das 7 páginas e abrir", esperado: "Link em todas; a página responde 200 com os sete assuntos" }, async ({ page, r }) => {
   const sem = []; for (const rota of TODAS) { await abrir(page, rota, CELULAR); if (!(await page.locator(`footer a[href="${PRIVACIDADE}"]`).isVisible())) sem.push(rota); }
-  await page.locator(`footer a[href="${PRIVACIDADE}"]`).click(); await expect(page).toHaveURL(new RegExp(`${PRIVACIDADE}$`)); const assuntos = (await page.locator("main h2").allTextContents()).map(limpo); r(`sem link: ${sem.join(", ") || "nenhuma"}; ${assuntos.join(", ")}`);
+  const abriu = page.waitForEvent("load"); await page.locator(`footer a[href="${PRIVACIDADE}"]`).click(); await abriu; await expect(page).toHaveURL(new RegExp(`${PRIVACIDADE}$`)); const assuntos = (await page.locator("main h2").allTextContents()).map(limpo); r(`sem link: ${sem.join(", ") || "nenhuma"}; ${assuntos.join(", ")}`);
   expect(sem).toEqual([]); expect(assuntos).toEqual(["O que você escreve", "O que fica no navegador", "Links que você compartilha", "Sites de clientes", "Hospedagem", "Medição de visitas", "Seus dados nas conversas"]);
 });
 

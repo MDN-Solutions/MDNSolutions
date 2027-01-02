@@ -115,11 +115,15 @@ caso("PES-003", { cat, descricao: "Um comando confere tudo o que é gerado", pro
   r(`projeto: ${certo.codigo}; cópia: ${atrasado.codigo}, ${atrasado.saida.split("\n").filter((l) => l.startsWith("✘")).join(" ")}`); expect(certo.codigo).toBe(0); expect(atrasado.codigo).toBe(1); expect(atrasado.saida).toContain("✘ tools/css/juntar.mjs: Desatualizado");
 });
 
-caso("PES-004", { cat, descricao: "Soluções: o título aparece na primeira pintura, sem esperar a animação de entrada", pre: "Movimento ligado; celular.", proc: "Abrir /catalogo/ e ler as animações do título e, no Chromium, o maior conteúdo pintado (LCP)", esperado: "Título sem animação e opaco; o LCP é o título, junto da primeira pintura" }, async ({ page, r }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.setViewportSize(CELULAR);
-  await page.addInitScript(() => { window.__lcp = []; if (!window.PerformanceObserver?.supportedEntryTypes?.includes("largest-contentful-paint")) return; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp.push([e.element?.closest("#hero-titulo, .hero__title") ? "título" : e.element?.className || e.element?.tagName || "", e.startTime]); }).observe({ type: "largest-contentful-paint", buffered: true }); });
-  await page.goto(CATALOGO); await page.waitForTimeout(1200);
-  const v = await page.evaluate(() => ({ titulo: [...document.querySelectorAll("#hero-titulo, .hero__title")].map((e) => [e.getAnimations().length, getComputedStyle(e).opacity].join("/")), entram: [...document.querySelectorAll(".hero [data-enter]")].filter((e) => e.getAnimations().length).length, linhas: document.querySelectorAll(".hero .split-line").length, lcp: window.__lcp.at(-1), primeira: performance.getEntriesByName("first-contentful-paint")[0]?.startTime }));
-  r(`título (animações/opacidade): ${v.titulo.join(", ")}; outros que entram: ${v.entram}; LCP: ${v.lcp ? `${v.lcp[0]} em ${Math.round(v.lcp[1])} ms, primeira pintura em ${Math.round(v.primeira)} ms` : "não medido neste navegador"}`);
-  expect(v.titulo).toEqual(["0/1", "0/1"]); expect(v.linhas, "a revelação por linhas esconderia o título já pintado").toBe(0); expect(v.entram).toBeGreaterThan(0); if (v.lcp && v.primeira) { expect(v.lcp[0]).toBe("título"); expect(v.lcp[1] - v.primeira).toBeLessThan(150); }
+// Este caso exigia o título SEM animação, para o LCP não atrasar. A medida mostrou que o atraso vinha do parágrafo, que começava
+// transparente; o título não custava nada. Agora ele confere as duas coisas: o título entra, e o maior conteúdo pinta junto com a página.
+caso("PES-004", { cat, descricao: "A abertura animada não atrasa o maior conteúdo pintado (LCP)", pre: "Movimento ligado.", proc: "Nas sete páginas, em 390 e 1440 px, comparar a hora do LCP com a da primeira pintura; no catálogo, conferir que o título tem entrada", esperado: "LCP a menos de 150 ms da primeira pintura quando ele é texto; título do catálogo com entrada" }, async ({ page, r }) => {
+  test.slow(); const visto = []; await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => { window.__lcp = []; if (!window.PerformanceObserver?.supportedEntryTypes?.includes("largest-contentful-paint")) return; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp.push({ quem: e.element?.className || e.element?.tagName || "", texto: !e.url, t: e.startTime }); }).observe({ type: "largest-contentful-paint", buffered: true }); });
+  for (const vp of [CELULAR, DESKTOP]) for (const rota of [HOME, CATALOGO, "/demonstracoes/", "/duvidas/", "/orcamento/", "/criacao-de-sites-olinda-recife/", "/privacidade/"]) {
+    await page.setViewportSize(vp); await page.goto(rota); const entra = rota === CATALOGO ? await page.evaluate(() => [...document.querySelectorAll(".hero__title .sobe > span")].filter((e) => getComputedStyle(e).animationName === "mdn-sobe").length) : null; await page.waitForTimeout(1300);
+    const v = await page.evaluate(() => ({ lcp: window.__lcp.filter((x) => x.texto).at(-1), fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime })); const atraso = v.lcp && v.fcp ? Math.round(v.lcp.t - v.fcp) : null;
+    visto.push(`${vp.width} ${rota} +${atraso ?? "?"} ms (${String(v.lcp?.quem).slice(0, 24)})`); if (entra !== null) expect(entra, "palavras do título com entrada").toBe(6); if (atraso !== null) expect(atraso, `${vp.width} ${rota}`).toBeLessThan(150);
+  }
+  r(visto.join("; "));
 });

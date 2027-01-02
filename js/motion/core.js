@@ -373,23 +373,6 @@
     if (panel && mode === "pin") goToPanel(panel, "jump");
   }
 
-  /* ---------- Brilho que segue o mouse ([data-spotlight]) ---------- */
-  function spotlight() {
-    if (!canHover || !canHover.matches) return;
-    let pending = 0;
-    document.querySelectorAll("[data-spotlight]").forEach((el) => {
-      on(el, "pointermove", (event) => {
-        if (event.pointerType !== "mouse" || !mode || pending) return;
-        pending = window.requestAnimationFrame(() => {
-          pending = 0;
-          const r = el.getBoundingClientRect();
-          el.style.setProperty("--mx", Math.round(((event.clientX - r.left) / r.width) * 100) + "%");
-          el.style.setProperty("--my", Math.round(((event.clientY - r.top) / r.height) * 100) + "%");
-        });
-      }, { passive: true });
-    });
-  }
-
   /* ---------- Ciclo de vida ---------- */
   const init = guard(() => {
     if (running || ended) return; // idempotente: não duplica ouvintes; destroy() é definitivo
@@ -413,7 +396,6 @@
     on(document, "focusin", onFocus);
     listen(reduceQuery, relayout);
     listen(pinQuery, relayout);
-    spotlight();
     if ("ResizeObserver" in window) {
       let height = document.body.offsetHeight;
       const ro = new ResizeObserver(() => {

@@ -1,7 +1,7 @@
 /*
  * Camada de movimento "premium" da MDN Solutions, usada pela página inicial e pelo catálogo.
- * Cursor que segue o mouse, botões magnéticos, títulos revelados por linha, cortina entre páginas,
- * rolagem automática e faixa de serviços. Tudo some com "reduzir movimento".
+ * Cursor que segue o mouse, botões magnéticos, títulos revelados por linha, rolagem automática e faixas.
+ * Tudo some com "reduzir movimento". A troca de página e as entradas são de assets/shared/movimento.css.
  * No fim, o estilo do pedido de orçamento: também vale para as duas páginas e precisa chegar com elas.
  */
 
@@ -11,34 +11,6 @@ html:not(.com-funcoes) [data-com-js] { display: none !important; }
 /* Rolagem suave (Lenis): a suavização é do script, não do CSS */
 html.lenis, html.lenis body { height: auto; }
 html.lenis.lenis-smooth { scroll-behavior: auto !important; }
-
-/* ---------- Cortina entre a página inicial e o catálogo ---------- */
-.curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(60% 50% at 50% 100%, rgb(163 107 255 / 0.35), transparent 70%),
-    #0b0613;
-  color: #f5f5f7;
-  pointer-events: none;
-  transform: translateY(100%);
-  visibility: hidden;
-}
-.curtain__mark {
-  font: 600 clamp(1.5rem, 1.1rem + 2vw, 2.75rem) / 1 "Space Grotesk", "Bricolage Grotesque", system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  opacity: 0.92;
-}
-.curtain__mark b { color: #a36bff; font-weight: inherit; }
-html.curtain-out .curtain { visibility: visible; }
-html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s 0.08s cubic-bezier(0.76, 0, 0.24, 1) both; }
-@keyframes mdn-cortina-sai {
-  from { transform: translateY(0); }
-  to { transform: translateY(-100%); visibility: hidden; }
-}
 
 /* ---------- Cursor (só mouse; o cursor do sistema continua visível) ---------- */
 .cursor {
@@ -77,9 +49,6 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
 
 /* ---------- Títulos revelados por linha (GSAP SplitText) ---------- */
 .split-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
-/* Quem entra com movimento não serve de âncora de rolagem. O Safari 27 passou a compensar a rolagem quando a âncora anda, e contava a subida do
-   título: no primeiro toque depois da chegada a página descia até 33px debaixo do dedo, e o clique caía fora do botão. */
-.split-line-mask, [data-reveal], [data-enter] { overflow-anchor: none; }
 
 /* ---------- Rolagem automática (assets/premium/apresentacao.js; sem JS ela não existe) ----------
    Botão fixo no canto e, com a apresentação aberta, o painel com a parte atual, voltar, avançar e velocidade.
@@ -228,7 +197,7 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
   .tour__n { display: none; }
 }
 
-/* ---------- Faixa de serviços, com o botão que para o que anda sozinho na abertura do catálogo ---------- */
+/* ---------- Faixas que andam sozinhas (serviços, no catálogo; clientes, na inicial), com o botão que para ---------- */
 .faixa { position: relative; }
 .faixa__pausa {
   position: absolute;
@@ -240,8 +209,8 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
   height: 2.75rem;
   border: 1px solid rgb(245 245 247 / 0.28);
   border-radius: 50%;
-  background: #0b0b11;
-  box-shadow: 0 0 0 0.75rem #0b0b11, 0 0 1.5rem 1.75rem #0b0b11; /* as palavras somem antes de chegar nele */
+  background: var(--faixa-fundo, #0b0b11);
+  box-shadow: 0 0 0 0.75rem var(--faixa-fundo, #0b0b11), 0 0 1.5rem 1.75rem var(--faixa-fundo, #0b0b11); /* o que passa some antes de chegar nele */
   color: #f5f5f7;
   translate: 0 -50%;
   cursor: pointer;
@@ -250,7 +219,7 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
 .faixa__pausa .icon { width: 1.125rem; height: 1.125rem; }
 html:not([data-parado]) .faixa__pausa .icon:nth-of-type(2), [data-parado] .faixa__pausa .icon:nth-of-type(1) { display: none; }
 /* parado pela pessoa, ou fora da tela (assets/premium/funcoes.js) */
-:is([data-parado], [data-fora]) :is(.ticker__track, .hero__ring, .hero__orb) { animation-play-state: paused !important; }
+:is([data-parado], [data-fora]) :is(.ticker__track, .hero__ring, .hero__orb, .clients__track) { animation-play-state: paused, running !important; } /* só a primeira: a entrada, que acaba sozinha, não fica no meio */
 /* sem JavaScript não há botão: nada anda */
 @media (scripting: none) { .ticker__track, .hero__ring, .hero__orb { animation: none !important; } }
 
@@ -285,7 +254,7 @@ html:not([data-parado]) .faixa__pausa .icon:nth-of-type(2), [data-parado] .faixa
 
 /* ---------- Reduzir movimento: nada disso aparece ou anda ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .curtain, .cursor { display: none !important; }
+  .cursor { display: none !important; }
   .ticker__track { animation: none; flex-wrap: wrap; width: auto; }
   .ticker__list--copia, .faixa__pausa { display: none; }
   [data-magnetic] { translate: none; }
@@ -356,6 +325,10 @@ html:not([data-parado]) .faixa__pausa .icon:nth-of-type(2), [data-parado] .faixa
   border-color: var(--pd-text);
 }
 
+.guia__opcao:active {
+  background: var(--pd-tint);
+}
+
 .guia__opcao[aria-pressed="true"] {
   border-color: var(--pd-text);
   background: var(--pd-text);
@@ -372,6 +345,12 @@ html:not([data-parado]) .faixa__pausa .icon:nth-of-type(2), [data-parado] .faixa
   color: var(--pd-muted);
   font-size: 0.9375rem;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .guia__opcao[aria-pressed="true"] { animation: mdn-escolhida 0.4s var(--mdn-ease-mola); }
+  .guia__dica:not(:empty) { animation: mdn-chega 0.5s var(--mdn-ease-out); }
+}
+@keyframes mdn-escolhida { from { scale: 0.94; } }
 
 .guia__projeto {
   min-height: 2rem;

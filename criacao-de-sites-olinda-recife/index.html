@@ -65,12 +65,37 @@
     <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/shared/tokens.css" />
     <link rel="stylesheet" href="/assets/shared/partes.css" />
+    <link rel="stylesheet" href="/assets/shared/movimento.css" />
+    <!-- parte: chegada (tools/partes; não mude aqui) -->
+    <script>(function (w, d) {
+  if (!w.matchMedia || w.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if ("onpagereveal" in w && "CSSViewTransitionRule" in w) {
+    d.classList.add("troca-nativa");
+    w.addEventListener("pagereveal", function (e) {
+      var t = e.viewTransition, a = w.navigation && w.navigation.activation, de = null;
+      try { de = sessionStorage.getItem("mdn-cortina"); sessionStorage.removeItem("mdn-cortina"); } catch (x) { /* sem armazenamento */ }
+      if (!t) return;
+      if (t.types) t.types.add(a && a.navigationType === "traverse" && a.from && a.entry && a.entry.index < a.from.index ? "volta" : "avanca");
+      if (de) d.style.setProperty("--de", Number(de) || 0); else d.style.removeProperty("--de");
+      d.classList.add("chegou");
+    });
+    return;
+  }
+  try {
+    var de = document.referrer && new URL(document.referrer), n = performance.getEntriesByType("navigation")[0], p = function (c) { return c.replace(/\/index\.html$/, "/").replace(/\/?$/, "/"); };
+    if (de && de.origin === location.origin && p(de.pathname) !== p(location.pathname) && (!n || n.type === "navigate")) d.classList.add("curtain-in");
+  } catch (e) { /* sem referência: abre direto */ }
+})(window, document.documentElement);</script>
+    <!-- fim: chegada -->
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/criacao-de-sites-olinda-recife/local.css" />
     <script src="/js/main.js" defer></script>
     <script src="/assets/premium/funcoes.js" defer></script>
   </head>
   <body>
+    <!-- parte: cortina (tools/partes; não mude aqui) -->
+    <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
+    <!-- fim: cortina -->
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
     <!-- parte: cabecalho (tools/partes; não mude aqui) -->
@@ -135,15 +160,15 @@
       <section class="abre" aria-labelledby="abre-titulo">
         <div class="container abre__grade">
           <div class="abre__texto">
-            <nav class="trilha" aria-label="Você está em">
+            <nav class="trilha" data-enter aria-label="Você está em">
               <ol>
                 <li><a href="/">Início</a></li>
                 <li aria-current="page">Sites em Olinda e Recife</li>
               </ol>
             </nav>
-            <h1 class="abre__titulo" id="abre-titulo">Criação de sites em Olinda e Recife</h1>
-            <p class="lead abre__lead">Landing page, site, catálogo ou sistema para quem atende por aqui. Você conta como o negócio funciona, e a MDN Solutions monta o que faz sentido para ele.</p>
-            <div class="acoes">
+            <h1 class="abre__titulo" data-enter="titulo" style="--d: 1" id="abre-titulo">Criação de sites em Olinda e Recife</h1>
+            <p class="lead abre__lead" data-enter="texto" style="--d: 3">Landing page, site, catálogo ou sistema para quem atende por aqui. Você conta como o negócio funciona, e a MDN Solutions monta o que faz sentido para ele.</p>
+            <div class="acoes" data-enter="itens" style="--d: 4">
               <a class="button button--action button--lg" href="/orcamento/" data-orcamento="" data-origem="local">Pedir orçamento</a>
               <a class="button button--secondary button--lg" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vi%20a%20p%C3%A1gina%20de%20sites%20em%20Olinda%20e%20Recife%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">
                 <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
@@ -153,7 +178,7 @@
             </div>
           </div>
           <!-- Os três celulares repetem os projetos da seção de baixo: para leitores de tela, basta ela -->
-          <div class="abre__telas" aria-hidden="true">
+          <div class="abre__telas" data-enter="itens" style="--d: 3" aria-hidden="true">
             <figure style="--i: 0"><img src="/assets/projects/tiopet-mobile-390.webp" srcset="/assets/projects/tiopet-mobile-200.webp 200w, /assets/projects/tiopet-mobile-390.webp 390w" sizes="(min-width: 60em) 190px, 30vw" alt="" width="390" height="844" decoding="async" /><figcaption><svg class="icon" width="14" height="14"><use href="#icon-map-pin" /></svg>Olinda</figcaption></figure>
             <figure style="--i: 1"><img src="/assets/projects/trio-mobile-390.webp" srcset="/assets/projects/trio-mobile-200.webp 200w, /assets/projects/trio-mobile-390.webp 390w" sizes="(min-width: 60em) 190px, 30vw" alt="" width="390" height="844" decoding="async" /><figcaption><svg class="icon" width="14" height="14"><use href="#icon-map-pin" /></svg>Olinda</figcaption></figure>
             <figure style="--i: 2"><img src="/assets/projects/makeexpress-mobile-390.webp" srcset="/assets/projects/makeexpress-mobile-200.webp 200w, /assets/projects/makeexpress-mobile-390.webp 390w" sizes="(min-width: 60em) 190px, 30vw" alt="" width="390" height="844" decoding="async" /><figcaption><svg class="icon" width="14" height="14"><use href="#icon-map-pin" /></svg>Recife e Olinda</figcaption></figure>
@@ -164,32 +189,32 @@
       <section class="section" id="projetos-daqui" aria-labelledby="projetos-daqui-titulo">
         <div class="container">
           <header class="section-head">
-            <h2 class="section-title" id="projetos-daqui-titulo">Negócios daqui que já estão no ar</h2>
+            <h2 class="section-title" data-reveal="titulo" id="projetos-daqui-titulo">Negócios daqui que já estão no ar</h2>
           </header>
-          <ul class="casos" role="list">
+          <ul class="casos" data-reveal-filhos="cartao" role="list">
             <li class="caso" data-project data-id="tio-pet">
-              <img src="/assets/projects/tiopet-desktop-720.webp" srcset="/assets/projects/tiopet-desktop-720.webp 720w, /assets/projects/tiopet-desktop-960.webp 960w" sizes="(min-width: 60em) 370px, 92vw" alt="Página inicial do Tio Pet no computador" width="1600" height="1000" loading="lazy" decoding="async" />
+              <img data-descobre src="/assets/projects/tiopet-desktop-720.webp" srcset="/assets/projects/tiopet-desktop-720.webp 720w, /assets/projects/tiopet-desktop-960.webp 960w" sizes="(min-width: 60em) 370px, 92vw" alt="Página inicial do Tio Pet no computador" width="1600" height="1000" loading="lazy" decoding="async" />
               <p class="caso__lugar"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-map-pin" /></svg>Olinda</p>
               <h3 class="caso__nome">Tio Pet</h3>
               <p class="caso__texto">O banho e tosa também busca o pet em casa. O site mostra como isso funciona, e cada botão já abre o WhatsApp com o pedido escrito.</p>
               <p class="caso__links"><a href="/#tio-pet">Ver o projeto<span class="visually-hidden"> Tio Pet</span></a><a href="https://tio-pet.vercel.app/" target="_blank" rel="noopener noreferrer">Abrir o site<span class="visually-hidden"> do Tio Pet (abre em nova aba)</span></a></p>
             </li>
             <li class="caso" data-project data-id="trio-vilela">
-              <img src="/assets/projects/trio-desktop-720.webp" srcset="/assets/projects/trio-desktop-720.webp 720w, /assets/projects/trio-desktop-960.webp 960w" sizes="(min-width: 60em) 370px, 92vw" alt="Página inicial do Trio Vilela no computador" width="1600" height="1000" loading="lazy" decoding="async" />
+              <img data-descobre src="/assets/projects/trio-desktop-720.webp" srcset="/assets/projects/trio-desktop-720.webp 720w, /assets/projects/trio-desktop-960.webp 960w" sizes="(min-width: 60em) 370px, 92vw" alt="Página inicial do Trio Vilela no computador" width="1600" height="1000" loading="lazy" decoding="async" />
               <p class="caso__lugar"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-map-pin" /></svg>Olinda</p>
               <h3 class="caso__nome">Trio Vilela</h3>
               <p class="caso__texto">Quem organiza uma festa quer ver o trio tocar antes de chamar. Vídeos, fotos e os eventos que ele atende ficam na mesma página.</p>
               <p class="caso__links"><a href="/#trio-vilela">Ver o projeto<span class="visually-hidden"> Trio Vilela</span></a><a href="https://trio-vilela.vercel.app/" target="_blank" rel="noopener noreferrer">Abrir o site<span class="visually-hidden"> do Trio Vilela (abre em nova aba)</span></a></p>
             </li>
             <li class="caso" data-project data-id="make-express">
-              <img src="/assets/projects/makeexpress-desktop-720.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w" sizes="(min-width: 60em) 370px, 92vw" alt="Página inicial da Make Express no computador" width="1600" height="1000" loading="lazy" decoding="async" />
+              <img data-descobre src="/assets/projects/makeexpress-desktop-720.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w" sizes="(min-width: 60em) 370px, 92vw" alt="Página inicial da Make Express no computador" width="1600" height="1000" loading="lazy" decoding="async" />
               <p class="caso__lugar"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-map-pin" /></svg>Recife e Olinda</p>
               <h3 class="caso__nome">Make Express</h3>
               <p class="caso__texto">São muitos produtos, então a busca e as categorias vêm primeiro. A loja recebe no WhatsApp os itens escolhidos, com a conta somada.</p>
               <p class="caso__links"><a href="/#make-express">Ver o projeto<span class="visually-hidden"> Make Express</span></a><a href="https://make-express.vercel.app/" target="_blank" rel="noopener noreferrer">Abrir o site<span class="visually-hidden"> da Make Express (abre em nova aba)</span></a></p>
             </li>
           </ul>
-          <p class="nota">Também é da MDN a página do Studio Monique Marques, especialista em mega hair. <a href="/#projetos">Ver os quatro projetos</a></p>
+          <p class="nota" data-reveal="up">Também é da MDN a página do Studio Monique Marques, especialista em mega hair. <a href="/#projetos">Ver os quatro projetos</a></p>
         </div>
       </section>
 
@@ -197,10 +222,10 @@
       <section class="section ramos" id="por-onde-comecar" data-tone="paper" aria-labelledby="ramos-titulo">
         <div class="container">
           <header class="section-head">
-            <h2 class="section-title" id="ramos-titulo">Por onde começar, conforme o seu negócio</h2>
-            <p class="lead">Uma sugestão de partida. No pedido você troca, tira e acrescenta.</p>
+            <h2 class="section-title" data-reveal="titulo" id="ramos-titulo">Por onde começar, conforme o seu negócio</h2>
+            <p class="lead" data-reveal="up">Uma sugestão de partida. No pedido você troca, tira e acrescenta.</p>
           </header>
-          <ul class="ramos__lista" role="list">
+          <ul class="ramos__lista" data-reveal-filhos="linha" role="list">
             <li class="ramo"><h3 class="ramo__nome">Salão ou estética</h3><p class="ramo__comeco">Landing page com agenda</p><p class="ramo__texto">Serviços e fotos numa página, com horário marcado sem troca de mensagens.</p><a class="ramo__link" href="/orcamento/#salao,landing,agenda" data-orcamento="salao,landing,agenda" data-origem="local">Pedir orçamento<span class="visually-hidden"> para salão ou estética</span></a></li>
             <li class="ramo"><h3 class="ramo__nome">Loja</h3><p class="ramo__comeco">Catálogo digital</p><p class="ramo__texto">Itens com foto, preço e busca. O pedido chega escrito, sem idas e vindas.</p><a class="ramo__link" href="/orcamento/#loja,catalogo" data-orcamento="loja,catalogo" data-origem="local">Pedir orçamento<span class="visually-hidden"> para loja</span></a></li>
             <li class="ramo"><h3 class="ramo__nome">Restaurante ou lanchonete</h3><p class="ramo__comeco">Cardápio digital com QR Code</p><p class="ramo__texto">O mesmo cardápio na mesa e no celular de quem pede de casa.</p><a class="ramo__link" href="/orcamento/#comida,catalogo,qr" data-orcamento="comida,catalogo,qr" data-origem="local">Pedir orçamento<span class="visually-hidden"> para restaurante ou lanchonete</span></a></li>
@@ -215,9 +240,9 @@
       <section class="section" id="preco-e-prazo" aria-labelledby="preco-titulo">
         <div class="container">
           <header class="section-head">
-            <h2 class="section-title" id="preco-titulo">O preço e o prazo mudam com o projeto</h2>
+            <h2 class="section-title" data-reveal="titulo" id="preco-titulo">O preço e o prazo mudam com o projeto</h2>
           </header>
-          <div class="contas">
+          <div class="contas" data-reveal-filhos="cartao">
             <div class="conta">
               <h3 class="conta__titulo">O que pesa no preço</h3>
               <ul class="conta__lista">
@@ -247,10 +272,10 @@
       <section class="section perguntas" id="perguntas" aria-labelledby="perguntas-titulo">
         <div class="container perguntas__grade">
           <header>
-            <h2 class="section-title" id="perguntas-titulo">Antes de pedir</h2>
-            <p class="nota">Tem outra dúvida? <a href="/duvidas/">Veja todas as respostas</a></p>
+            <h2 class="section-title" data-reveal="titulo" id="perguntas-titulo">Antes de pedir</h2>
+            <p class="nota" data-reveal="up">Tem outra dúvida? <a href="/duvidas/">Veja todas as respostas</a></p>
           </header>
-          <div class="perguntas__lista">
+          <div class="perguntas__lista" data-reveal-filhos="linha">
             <details class="pergunta" id="outra-cidade" data-duvida><summary>Meu negócio fica em outra cidade da região. Vocês atendem?</summary><p>Sim. O trabalho cobre Olinda, Recife e região. Se for mais longe, pergunte antes de preencher o pedido.</p></details>
             <details class="pergunta" id="ver-antes" data-duvida><summary>Dá para ver como ficaria antes de contratar?</summary><p>Dá. Nas <a href="/demonstracoes/">demonstrações</a> você escreve o nome do negócio, escolhe o ramo e muda cores, letra e partes do site. Se gostar, leva essas escolhas para o orçamento.</p></details>
             <details class="pergunta" id="alem-do-instagram" data-duvida><summary>Já vendo pelo Instagram. O que um site acrescenta?</summary><p>Um endereço para pôr na bio, na embalagem e na porta. Preço, horário e localização ficam à vista, sem depender dos destaques do perfil.</p></details>
@@ -261,9 +286,9 @@
 
       <section class="section fecha" aria-labelledby="fecha-titulo" data-sem-flutuante>
         <div class="container">
-          <h2 class="fecha__titulo" id="fecha-titulo">Conte o que o seu negócio precisa</h2>
-          <p class="lead">São cinco perguntas curtas. Você lê a mensagem pronta e decide se manda.</p>
-          <div class="acoes">
+          <h2 class="fecha__titulo" data-reveal="titulo" id="fecha-titulo">Conte o que o seu negócio precisa</h2>
+          <p class="lead" data-reveal="up">São cinco perguntas curtas. Você lê a mensagem pronta e decide se manda.</p>
+          <div class="acoes" data-reveal="up">
             <a class="button button--action button--lg" href="/orcamento/" data-orcamento="" data-origem="local">Pedir orçamento</a>
             <a class="button button--secondary button--lg" href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Vi%20a%20p%C3%A1gina%20de%20sites%20em%20Olinda%20e%20Recife%20e%20quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener noreferrer">
               <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
@@ -283,7 +308,7 @@
 
     <!-- parte: rodape (tools/partes; não mude aqui) -->
     <footer class="footer" data-sem-flutuante data-parada="Fim da página">
-      <div class="container footer__grid">
+      <div class="container footer__grid" data-reveal="itens">
         <div class="footer__brand-column">
           <a class="footer__brand" href="/">
             <span class="footer__mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" loading="lazy" /></span>

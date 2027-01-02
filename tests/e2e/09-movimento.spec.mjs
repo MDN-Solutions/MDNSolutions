@@ -95,7 +95,8 @@ caso("MOT-008", { cat, descricao: "Nenhum título fica escondido depois de entra
   expect(res.fora).toEqual([]);
 });
 
-caso("MOT-009", { cat, descricao: "Cortina cobre a tela na ida do catálogo para a página inicial e sai sozinha na chegada", proc: "Clicar na marca do catálogo, medir a cortina antes da troca e na página inicial depois de 1,5 s", esperado: "Antes da troca: cortina no topo (≈ 0px); depois: página inicial com a cortina já escondida" }, async ({ page, r }) => {
+caso("MOT-009", { cat, descricao: "Cortina cobre a tela na ida do catálogo para a página inicial e sai sozinha na chegada", pre: "Navegador sem transição nativa entre páginas (a nativa está em ANI-011).", proc: "Clicar na marca do catálogo, medir a cortina antes da troca e na página inicial depois de 1,5 s", esperado: "Antes da troca: cortina no topo (≈ 0px); depois: página inicial com a cortina já escondida" }, async ({ page, r }) => {
+  await page.addInitScript(() => { delete window.CSSViewTransitionRule; });
   await abrir(page, CATALOGO, DESKTOP);
   await page.click(".header__brand");
   await page.waitForFunction(() => document.documentElement.classList.contains("curtain-out") && Math.abs(document.querySelector(".curtain").getBoundingClientRect().top) < 2, null, { timeout: 3000 });

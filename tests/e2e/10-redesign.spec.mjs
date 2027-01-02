@@ -271,9 +271,9 @@ caso("RED-018", { cat, descricao: "WhatsApp flutuante do catálogo no celular é
 
 // ---------- Catálogo ----------
 
-caso("RED-019", { cat, descricao: "Abertura do catálogo como a original: caixa alta, esferas e anel girando", proc: "Ler text-transform do título, contar .hero__orb e as animações do anel e das esferas", esperado: "Caixa alta, 2 esferas animadas, anel com 1 animação" }, async ({ page, r }) => {
+caso("RED-019", { cat, descricao: "Abertura do catálogo como a original: caixa alta, esferas e anel girando", proc: "Ler text-transform do título, contar .hero__orb e as animações sem fim do anel e das esferas (a entrada deles, que acaba, é ANI-001)", esperado: "Caixa alta, 2 esferas animadas, anel com 1 animação sem fim" }, async ({ page, r }) => {
   await abrir(page, CATALOGO, DESKTOP);
-  const e = await page.evaluate(() => ({ caixa: getComputedStyle(document.querySelector(".hero__title")).textTransform, esferas: document.querySelectorAll(".hero__orb").length, esferasAnimadas: [...document.querySelectorAll(".hero__orb")].filter((o) => o.getAnimations().length).length, animacoesAnel: document.querySelector(".hero__ring").getAnimations().length }));
+  const e = await page.evaluate(() => ({ caixa: getComputedStyle(document.querySelector(".hero__title")).textTransform, esferas: document.querySelectorAll(".hero__orb").length, esferasAnimadas: [...document.querySelectorAll(".hero__orb")].filter((o) => o.getAnimations().length).length, animacoesAnel: document.querySelector(".hero__ring").getAnimations().filter((a) => a.effect.getComputedTiming().iterations === Infinity).length }));
   r(JSON.stringify(e));
   expect(e).toEqual({ caixa: "uppercase", esferas: 2, esferasAnimadas: 2, animacoesAnel: 1 });
 });

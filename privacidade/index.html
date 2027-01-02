@@ -54,12 +54,37 @@
     <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/assets/shared/tokens.css" />
     <link rel="stylesheet" href="/assets/shared/partes.css" />
+    <link rel="stylesheet" href="/assets/shared/movimento.css" />
+    <!-- parte: chegada (tools/partes; não mude aqui) -->
+    <script>(function (w, d) {
+  if (!w.matchMedia || w.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if ("onpagereveal" in w && "CSSViewTransitionRule" in w) {
+    d.classList.add("troca-nativa");
+    w.addEventListener("pagereveal", function (e) {
+      var t = e.viewTransition, a = w.navigation && w.navigation.activation, de = null;
+      try { de = sessionStorage.getItem("mdn-cortina"); sessionStorage.removeItem("mdn-cortina"); } catch (x) { /* sem armazenamento */ }
+      if (!t) return;
+      if (t.types) t.types.add(a && a.navigationType === "traverse" && a.from && a.entry && a.entry.index < a.from.index ? "volta" : "avanca");
+      if (de) d.style.setProperty("--de", Number(de) || 0); else d.style.removeProperty("--de");
+      d.classList.add("chegou");
+    });
+    return;
+  }
+  try {
+    var de = document.referrer && new URL(document.referrer), n = performance.getEntriesByType("navigation")[0], p = function (c) { return c.replace(/\/index\.html$/, "/").replace(/\/?$/, "/"); };
+    if (de && de.origin === location.origin && p(de.pathname) !== p(location.pathname) && (!n || n.type === "navigate")) d.classList.add("curtain-in");
+  } catch (e) { /* sem referência: abre direto */ }
+})(window, document.documentElement);</script>
+    <!-- fim: chegada -->
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/privacidade/privacidade.css" />
     <script src="/js/main.js" defer></script>
     <script src="/assets/premium/funcoes.js" defer></script>
   </head>
   <body>
+    <!-- parte: cortina (tools/partes; não mude aqui) -->
+    <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
+    <!-- fim: cortina -->
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
     <!-- parte: cabecalho (tools/partes; não mude aqui) -->
@@ -122,16 +147,16 @@
          navegador, um cookie ou um pedido a outro endereço reprova o teste até esta página contar. -->
     <main id="conteudo" tabindex="-1">
       <div class="container privado">
-        <nav class="trilha" aria-label="Você está em">
+        <nav class="trilha" data-enter aria-label="Você está em">
           <ol>
             <li><a href="/">Início</a></li>
             <li aria-current="page">Privacidade</li>
           </ol>
         </nav>
-        <h1 class="privado__titulo">Privacidade</h1>
-        <p class="lead privado__lead">Este site não usa cookies e não pede cadastro. O que você escreve só chega até a MDN se você mandar a mensagem no WhatsApp.</p>
+        <h1 class="privado__titulo" data-enter="titulo" style="--d: 1">Privacidade</h1>
+        <p class="lead privado__lead" data-enter="texto" style="--d: 3">Este site não usa cookies e não pede cadastro. O que você escreve só chega até a MDN se você mandar a mensagem no WhatsApp.</p>
 
-        <section class="privado__parte" aria-labelledby="escreve">
+        <section class="privado__parte" data-reveal="up" aria-labelledby="escreve">
           <h2 id="escreve">O que você escreve</h2>
           <div>
             <p>No orçamento, no formulário do catálogo e nas demonstrações, o texto fica no seu aparelho. Quando você toca para abrir o WhatsApp, a mensagem pronta vai para o aplicativo, e ainda dá para mudar ou desistir.</p>
@@ -139,7 +164,7 @@
           </div>
         </section>
 
-        <section class="privado__parte" aria-labelledby="navegador">
+        <section class="privado__parte" data-reveal="up" aria-labelledby="navegador">
           <h2 id="navegador">O que fica no navegador</h2>
           <div>
             <p>Para você não recomeçar ao trocar de página, o navegador guarda estas escolhas até a aba ser fechada:</p>
@@ -153,28 +178,28 @@
           </div>
         </section>
 
-        <section class="privado__parte" aria-labelledby="links">
+        <section class="privado__parte" data-reveal="up" aria-labelledby="links">
           <h2 id="links">Links que você compartilha</h2>
           <div>
             <p>O link de uma demonstração leva as escolhas escritas nele mesmo. O nome do negócio e o pedido só entram se você marcar, e o logo nunca vai junto. Quem tiver o link vê o que está nele.</p>
           </div>
         </section>
 
-        <section class="privado__parte" aria-labelledby="clientes">
+        <section class="privado__parte" data-reveal="up" aria-labelledby="clientes">
           <h2 id="clientes">Sites de clientes</h2>
           <div>
             <p>O botão “Explorar aqui” abre o site de um cliente numa janela. Ali valem as regras daquele site, que podem ser diferentes destas.</p>
           </div>
         </section>
 
-        <section class="privado__parte" aria-labelledby="hospedagem">
+        <section class="privado__parte" data-reveal="up" aria-labelledby="hospedagem">
           <h2 id="hospedagem">Hospedagem</h2>
           <div>
             <p>As páginas ficam na Vercel. Para entregá-las e barrar abusos, ela recebe dados técnicos de cada visita, como o endereço IP e o tipo de navegador. Os detalhes estão no <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">aviso de privacidade da Vercel<span class="visually-hidden"> (em inglês, abre em nova aba)</span></a>.</p>
           </div>
         </section>
 
-        <section class="privado__parte" aria-labelledby="medicao">
+        <section class="privado__parte" data-reveal="up" aria-labelledby="medicao">
           <h2 id="medicao">Medição de visitas</h2>
           <div>
             <!-- parte: medicao (tools/partes; não mude aqui) -->
@@ -183,7 +208,7 @@
           </div>
         </section>
 
-        <section class="privado__parte" aria-labelledby="pedidos">
+        <section class="privado__parte" data-reveal="up" aria-labelledby="pedidos">
           <h2 id="pedidos">Seus dados nas conversas</h2>
           <div>
             <p>Já conversou com a MDN e quer ver, corrigir ou apagar o que mandou? Peça pelo <a href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20Quero%20falar%20sobre%20os%20meus%20dados%20nas%20conversas%20com%20a%20MDN%20Solutions." target="_blank" rel="noopener noreferrer">WhatsApp (81) 99857-6040<span class="visually-hidden"> (abre em nova aba)</span></a> ou pelo <a href="https://www.instagram.com/mdnsolutions/" target="_blank" rel="noopener noreferrer">Instagram @mdnsolutions<span class="visually-hidden"> (abre em nova aba)</span></a>.</p>
@@ -202,7 +227,7 @@
 
     <!-- parte: rodape (tools/partes; não mude aqui) -->
     <footer class="footer" data-sem-flutuante data-parada="Fim da página">
-      <div class="container footer__grid">
+      <div class="container footer__grid" data-reveal="itens">
         <div class="footer__brand-column">
           <a class="footer__brand" href="/">
             <span class="footer__mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" loading="lazy" /></span>

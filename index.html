@@ -200,7 +200,27 @@
       })();
     </script>
 
-    <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
+    <!-- parte: chegada (tools/partes; não mude aqui) -->
+    <script>(function (w, d) {
+  if (!w.matchMedia || w.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if ("onpagereveal" in w && "CSSViewTransitionRule" in w) {
+    d.classList.add("troca-nativa");
+    w.addEventListener("pagereveal", function (e) {
+      var t = e.viewTransition, a = w.navigation && w.navigation.activation, de = null;
+      try { de = sessionStorage.getItem("mdn-cortina"); sessionStorage.removeItem("mdn-cortina"); } catch (x) { /* sem armazenamento */ }
+      if (!t) return;
+      if (t.types) t.types.add(a && a.navigationType === "traverse" && a.from && a.entry && a.entry.index < a.from.index ? "volta" : "avanca");
+      if (de) d.style.setProperty("--de", Number(de) || 0); else d.style.removeProperty("--de");
+      d.classList.add("chegou");
+    });
+    return;
+  }
+  try {
+    var de = document.referrer && new URL(document.referrer), n = performance.getEntriesByType("navigation")[0], p = function (c) { return c.replace(/\/index\.html$/, "/").replace(/\/?$/, "/"); };
+    if (de && de.origin === location.origin && p(de.pathname) !== p(location.pathname) && (!n || n.type === "navigate")) d.classList.add("curtain-in");
+  } catch (e) { /* sem referência: abre direto */ }
+})(window, document.documentElement);</script>
+    <!-- fim: chegada -->
     <script src="js/motion/core.js" defer></script>
     <script src="js/motion/scenes.js" defer></script>
     <script src="js/motion/hero.js" defer></script>
@@ -215,7 +235,9 @@
   </head>
 
   <body>
+    <!-- parte: cortina (tools/partes; não mude aqui) -->
     <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
+    <!-- fim: cortina -->
     <!--
       Sprite de ícones (Lucide). Para usar um ícone:
       <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-whatsapp" /></svg>
@@ -326,7 +348,7 @@
         <div class="hero__shade"></div>
         <div class="container hero__grid">
           <div class="hero__copy">
-            <h1 class="hero__title" id="hero-title"><span>Sites e sistemas</span> <span>feitos sob medida</span> <span>para o seu negócio.</span></h1>
+            <h1 class="hero__title" id="hero-title"><span class="sobe sobe--linha" style="--i: 0"><span>Sites e sistemas</span></span> <span class="sobe sobe--linha" style="--i: 1.5"><span>feitos <span class="hero__mark">sob medida</span></span></span> <span class="sobe sobe--linha" style="--i: 3"><span>para o seu negócio.</span></span></h1>
             <p class="lead hero__subtitle">
               Criamos landing pages, sites profissionais e sistemas personalizados para negócios
               locais de Olinda, Recife e região.
@@ -354,6 +376,7 @@
             </ul>
           </div>
         </div>
+        <p class="hero__role" aria-hidden="true"><span>Role</span></p>
        </div>
       </section>
 
@@ -1092,13 +1115,25 @@
       <section class="clients" data-parada="Clientes" aria-labelledby="clientes-title">
         <div class="container">
           <h2 class="clients__title" id="clientes-title">Clientes que confiam na MDN Solutions</h2>
-          <ul class="clients__lista">
-            <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-            <li class="clients__item"><img src="assets/clients/assis-tattoo.webp" alt="Assis Tattoo" width="176" height="228" loading="lazy" decoding="async" /></li>
-            <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
-            <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
-            <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
-          </ul>
+        </div>
+        <!-- A volta (as cópias e o botão) é montada por assets/premium/funcoes.js; sem ele, ou com "reduzir movimento", os logos ficam parados -->
+        <div class="faixa clients__faixa" data-esteira data-sem-flutuante>
+          <div class="clients__janela">
+            <div class="clients__track">
+              <ul class="clients__lista" role="list">
+              <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
+              <li class="clients__item"><img src="assets/clients/assis-tattoo.webp" alt="Assis Tattoo" width="176" height="228" loading="lazy" decoding="async" /></li>
+              <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
+              <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
+              <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
+              </ul>
+            </div>
+          </div>
+          <button class="faixa__pausa" type="button" data-pausa data-com-js>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5h3v14H8zM13.5 5h3v14h-3z" /></svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+            <span class="visually-hidden">Pausar os logos</span>
+          </button>
         </div>
       </section>
     </main>
@@ -1111,7 +1146,7 @@
 
     <!-- parte: rodape (tools/partes; não mude aqui) -->
     <footer class="footer" data-sem-flutuante data-parada="Fim da página">
-      <div class="container footer__grid">
+      <div class="container footer__grid" data-reveal="itens">
         <div class="footer__brand-column">
           <a class="footer__brand" href="#inicio">
             <span class="footer__mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" loading="lazy" /></span>

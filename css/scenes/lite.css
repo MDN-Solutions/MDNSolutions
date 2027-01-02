@@ -12,7 +12,7 @@
 
 /* entradas por observador: deslocamento maior, para ser percebido numa tela pequena */
 html[data-scenes="lite"] {
-  --reveal-shift: 1.5rem;
+  --mdn-rise: 1.5rem; /* as cenas do celular entram com mais distância que as outras páginas */
 }
 
 /* ---------- Serviços: o item em foco desliza, cresce e o ícone gira para o lugar ---------- */

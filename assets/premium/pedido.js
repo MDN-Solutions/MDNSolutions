@@ -217,7 +217,13 @@ function desenharLista() {
 function atualizar(de) {
   guardar();
   const total = linhas().length;
-  alvos.forEach((a) => { const on = marcado(a); a.botao.setAttribute("aria-pressed", String(on)); a.el.classList.toggle("is-on", on); });
+  let ordem = 0; // quem escolhe o ramo marca várias de uma vez: uma acende depois da outra (catalogo.css)
+  alvos.forEach((a) => {
+    const on = marcado(a);
+    a.botao.setAttribute("aria-pressed", String(on));
+    if (on && !a.el.classList.contains("is-on")) { a.el.style.setProperty("--ordem", ordem); ordem += 1; }
+    a.el.classList.toggle("is-on", on);
+  });
   if (guia) {
     const n = NEGOCIOS[negocio];
     ui.opcoes.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.negocio === negocio)));

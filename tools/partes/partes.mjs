@@ -34,6 +34,33 @@ const progresso = `
         <span class="header__pct-text"><span data-read-pct>0</span>% lido</span>
       </span>`;
 
+// No <head>, antes da primeira pintura: diz ao CSS como a pessoa chegou (assets/shared/movimento.css, "Troca de página").
+//   troca-nativa  o navegador anima a troca entre páginas; chegou: veio por ela, e a abertura espera a cortina passar
+//   --de          onde a cortina estava quando a página anterior saiu (js/main.js a deixa em "mdn-cortina", apagada aqui mesmo)
+//   curtain-in    o navegador não anima: a página abre coberta e a cortina sai
+// volta/avanca: voltar pelo histórico inverte o sentido da cortina.
+export const chegada = () => `<script>(function (w, d) {
+  if (!w.matchMedia || w.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if ("onpagereveal" in w && "CSSViewTransitionRule" in w) {
+    d.classList.add("troca-nativa");
+    w.addEventListener("pagereveal", function (e) {
+      var t = e.viewTransition, a = w.navigation && w.navigation.activation, de = null;
+      try { de = sessionStorage.getItem("mdn-cortina"); sessionStorage.removeItem("mdn-cortina"); } catch (x) { /* sem armazenamento */ }
+      if (!t) return;
+      if (t.types) t.types.add(a && a.navigationType === "traverse" && a.from && a.entry && a.entry.index < a.from.index ? "volta" : "avanca");
+      if (de) d.style.setProperty("--de", Number(de) || 0); else d.style.removeProperty("--de");
+      d.classList.add("chegou");
+    });
+    return;
+  }
+  try {
+    var de = document.referrer && new URL(document.referrer), n = performance.getEntriesByType("navigation")[0], p = function (c) { return c.replace(/\\/index\\.html$/, "/").replace(/\\/?$/, "/"); };
+    if (de && de.origin === location.origin && p(de.pathname) !== p(location.pathname) && (!n || n.type === "navigate")) d.classList.add("curtain-in");
+  } catch (e) { /* sem referência: abre direto */ }
+})(window, document.documentElement);</script>`;
+
+export const cortina = () => `<div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>`;
+
 export const cabecalho = (p) => `${sprite()}
 <header class="header" data-solid="false">
   <div class="container header__bar">
@@ -77,7 +104,7 @@ export const flutuante = () => `<aside aria-label="Contato rápido">
 </aside>`;
 
 export const rodape = (p) => `<footer class="footer" data-sem-flutuante data-parada="Fim da página">
-  <div class="container footer__grid">
+  <div class="container footer__grid" data-reveal="itens">
     <div class="footer__brand-column">
       <a class="footer__brand" href="${destino(p, "/")}">
         <span class="footer__mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" loading="lazy" /></span>

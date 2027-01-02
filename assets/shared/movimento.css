@@ -1,0 +1,319 @@
+/* ==========================================================================
+   MDN Solutions — o movimento que todas as páginas têm em comum
+   (na inicial este arquivo vai dentro de css/inicio.css, pelo tools/css/juntar.mjs)
+
+     1. Troca de página   a cortina violeta sobe de uma página para a outra; ao voltar, desce
+     2. Abertura          [data-enter]: o que já está na tela quando a página chega. Só CSS: roda sem JavaScript
+     3. Rolagem           [data-reveal]: o que aparece ao descer. js/main.js põe data-reveal-state="hidden" e troca por "shown"
+     4. Resposta          botões, links, campos e a luz que segue o ponteiro nos cartões ([data-spotlight])
+
+   Tempos, curvas e distâncias são as fichas --mdn-* de tokens.css. As regras da casa:
+     - só transform, translate, scale, opacity e clip-path: nada que mude o tamanho ou o lugar dos vizinhos
+     - o estado final é o do próprio elemento: se a animação não rodar, o conteúdo está lá, inteiro
+     - nada anda entre apertar e soltar um botão, e nada que se move serve de âncora de rolagem
+     - tudo dentro de prefers-reduced-motion: no-preference
+   Inventário com página, gatilho e teste de cada uma: docs/mapa-animacoes.md
+   ========================================================================== */
+
+/* ---------- 1. Troca de página ----------
+   O clique (curtain-out, posta por js/main.js) tem resposta no mesmo instante. Como, depende do navegador:
+     - o que anima a troca entre páginas (View Transitions: Chrome e Edge 126, Safari 18.2, Firefox 162) sai do lugar na hora do clique. Um fio de luz
+       corre no alto da tela enquanto a página vem, e a cortina passa de uma vez só quando ela está pronta. Não adianta a cortina: ao
+       receber a resposta, o navegador congela a página antiga até pintar a nova, e uma cortina no meio do caminho ficava parada ali.
+       Se a resposta passa de 0,6 s, a cortina sobe e cobre a espera; a página nova continua de onde ela estava (--de: 1, embaixo; 0,
+       cobrindo)
+     - nos mais antigos ela cobre a tela, a página troca e a seguinte abre coberta (curtain-in, posta no <head>)
+   Voltar pelo histórico faz o caminho contrário: a cortina desce. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 50% at 50% 100%, rgb(163 107 255 / 0.35), transparent 70%),
+    #0b0613;
+  color: #f5f5f7;
+  pointer-events: none;
+  transform: translateY(100%);
+  visibility: hidden;
+}
+.curtain__mark {
+  font: 600 clamp(1.5rem, 1.1rem + 2vw, 2.75rem) / 1 "Space Grotesk", "Bricolage Grotesque", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  opacity: 0.92;
+}
+.curtain__mark b { color: #a36bff; font-weight: inherit; }
+@media (prefers-reduced-motion: reduce) { .curtain { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.curtain-out .curtain { visibility: visible; animation: mdn-cortina-cobre 0.5s cubic-bezier(0.6, 0, 0.2, 1) var(--espera, 0s) both; }
+  html.troca-nativa.curtain-out { --espera: 0.6s; }
+  html.troca-nativa.curtain-out body::after {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 210; /* acima do cabeçalho e da cortina */
+    height: 2px;
+    background: linear-gradient(90deg, var(--mdn-violet), var(--mdn-violet-soft));
+    box-shadow: 0 0 12px rgb(163 107 255 / 0.7);
+    transform-origin: left;
+    animation: mdn-fio 3s cubic-bezier(0.05, 0.75, 0.15, 1) both;
+    pointer-events: none;
+  }
+  html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s 0.08s cubic-bezier(0.76, 0, 0.24, 1) both; }
+  /* a rede demorou: o nome respira, para a espera não parecer travamento */
+  html.curtain-out .curtain__mark { animation: mdn-cortina-espera 0.9s ease-in-out calc(1s + var(--espera, 0s)) infinite alternate; }
+
+  @view-transition { navigation: auto; }
+
+  /* os cliques passam: a página nova já responde enquanto a cortina termina de subir */
+  ::view-transition { pointer-events: none; background: #07070b; }
+  html:active-view-transition .header { view-transition-name: cabecalho; }
+  html:active-view-transition-type(avanca, volta) .curtain { visibility: visible; transform: none; view-transition-name: cortina; }
+
+  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(cortina) {
+    animation-duration: calc(var(--mdn-dur-troca) * (0.55 + 0.45 * var(--de, 1)));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1);
+    animation-fill-mode: both;
+  }
+  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-new(cortina) { mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation-name: mdn-pagina-sai; }
+  ::view-transition-new(root) { animation-name: mdn-pagina-entra; }
+  ::view-transition-group(cabecalho) { z-index: 1; }
+  ::view-transition-group(cortina) { z-index: 2; animation-name: mdn-cortina-passa; }
+  ::view-transition-old(cortina) { display: none; }
+  ::view-transition-new(cortina) { animation: none; opacity: 1; }
+  html:active-view-transition-type(volta)::view-transition-old(root) { animation-name: mdn-pagina-sai-volta; }
+  html:active-view-transition-type(volta)::view-transition-new(root) { animation-name: mdn-pagina-entra-volta; }
+  html:active-view-transition-type(volta)::view-transition-group(cortina) { animation-name: mdn-cortina-passa-volta; }
+}
+
+@keyframes mdn-cortina-cobre { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes mdn-cortina-sai { from { transform: translateY(0); } to { transform: translateY(-100%); visibility: hidden; } }
+@keyframes mdn-cortina-espera { to { opacity: 0.45; } }
+@keyframes mdn-fio { from { transform: scaleX(0.12); } to { transform: scaleX(0.9); } } /* nasce já visível: num aparelho lento pode haver um quadro só antes da troca */
+/* a emenda entre as duas páginas vai escondida no meio da cortina: a posição dela é sempre a da cortina mais meia tela */
+@keyframes mdn-cortina-passa { from { transform: translateY(calc(var(--de, 1) * 100%)); } to { transform: translateY(-100%); } }
+@keyframes mdn-cortina-passa-volta { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@keyframes mdn-pagina-sai { to { transform: translateY(-9%); opacity: 0.45; } }
+@keyframes mdn-pagina-sai-volta { to { transform: translateY(9%); opacity: 0.45; } }
+@keyframes mdn-pagina-entra { from { clip-path: inset(calc(50% + var(--de, 1) * 100%) 0 0 0); transform: translateY(7%); } to { clip-path: inset(-50% 0 0 0); transform: none; } }
+@keyframes mdn-pagina-entra-volta { from { clip-path: inset(0 0 150% 0); transform: translateY(-7%); } to { clip-path: inset(0 0 -50% 0); transform: none; } }
+
+/* ---------- 2. Abertura ----------
+   --d  a ordem de entrada (0, 1, 2…), escrita no HTML           --t0  a espera de quem chega por dentro do site: sem ela a
+   --n  a ordem dentro de uma lista (até o oitavo item)                 abertura acontecia atrás da cortina, e ninguém a via */
+html { --t0: 60ms; }
+html.chegou { --t0: calc(100ms + 200ms * var(--de, 1)); }
+html.curtain-in { --t0: 430ms; }
+
+:is([data-enter="itens"], [data-reveal="itens"]) > :nth-child(2) { --n: 1; }
+:is([data-enter="itens"], [data-reveal="itens"]) > :nth-child(3) { --n: 2; }
+:is([data-enter="itens"], [data-reveal="itens"]) > :nth-child(4) { --n: 3; }
+:is([data-enter="itens"], [data-reveal="itens"]) > :nth-child(5) { --n: 4; }
+:is([data-enter="itens"], [data-reveal="itens"]) > :nth-child(6) { --n: 5; }
+:is([data-enter="itens"], [data-reveal="itens"]) > :nth-child(7) { --n: 6; }
+:is([data-enter="itens"], [data-reveal="itens"]) > :nth-child(n + 8) { --n: 7; }
+
+/* título revelado por palavra ou por linha: <span class="sobe"><span>palavra</span></span>, com --i na ordem de leitura.
+   A caixa de fora recorta, a de dentro sobe. A folga em cima e embaixo é para acentos e cedilha não serem cortados. */
+.sobe { display: inline-block; overflow: hidden; overflow: clip; vertical-align: bottom; padding-block: 0.16em; margin-block: -0.16em; }
+.sobe > span { display: inline-block; }
+.sobe--linha, .sobe--linha > span { display: block; }
+.sobe--linha + .sobe--linha { margin-top: -0.32em; } /* margens de blocos vizinhos se fundem em uma só: esta desconta as duas folgas */
+
+/* quem entra com movimento não serve de âncora de rolagem. O Safari 27 passou a compensar a rolagem quando a âncora anda, e contava a
+   subida do título: no primeiro toque depois da chegada a página descia até 33px debaixo do dedo, e o clique caía fora do botão. */
+.sobe, .split-line-mask, [data-reveal], [data-enter] { overflow-anchor: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter]:not([data-enter="itens"]), [data-enter="itens"] > * {
+    animation: mdn-entra var(--mdn-dur-slow) var(--mdn-ease-out) backwards;
+    animation-delay: calc(var(--t0) + (var(--d, 0) + var(--n, 0) * 0.6) * var(--mdn-stagger));
+  }
+  /* título e texto grande já nascem na tela, apagados, e acendem. Escondidos até a vez deles, atrasavam o "maior conteúdo pintado" (LCP)
+     em mais de meio segundo: era o parágrafo da abertura do catálogo que fazia isso, e a culpa tinha caído no título */
+  [data-enter="texto"]:not([data-enter="itens"]) { animation-name: mdn-entra-texto; }
+  [data-enter="titulo"]:not([data-enter="itens"]) { animation-name: mdn-acende; animation-duration: var(--mdn-dur-cena); animation-timing-function: cubic-bezier(0.25, 0.3, 0.2, 1); animation-delay: var(--t0); }
+  [data-enter="marca"]:not([data-enter="itens"]) { animation-name: mdn-entra-marca; animation-timing-function: var(--mdn-ease-mola); }
+  .sobe > span {
+    animation: mdn-sobe var(--mdn-dur-cena) var(--mdn-ease-out) backwards;
+    animation-delay: calc(var(--t0) + var(--i, 0) * var(--mdn-stagger));
+  }
+}
+
+@keyframes mdn-entra { from { opacity: 0; transform: translateY(var(--mdn-rise)); } }
+@keyframes mdn-entra-texto { from { opacity: 0.3; transform: translateY(var(--mdn-rise)); } }
+/* o título acende da esquerda para a direita, como se uma luz passasse por ele */
+@keyframes mdn-acende {
+  from { mask: linear-gradient(100deg, #000 44%, rgb(0 0 0 / 0.26) 56%) 100% 0 / 232% 100% no-repeat; transform: translateY(0.18em); }
+  to { mask: linear-gradient(100deg, #000 44%, rgb(0 0 0 / 0.26) 56%) 0 0 / 232% 100% no-repeat; }
+}
+@keyframes mdn-entra-marca { from { opacity: 0; transform: scale(0.6); } }
+@keyframes mdn-sobe { from { transform: translateY(132%); } } /* mais que a altura: o til e o acento ficam acima da linha e apareciam antes da hora */
+
+/* ---------- 3. Rolagem ----------
+   Os quatro primeiros são os de sempre (sobe, vem do lado, cresce). Os outros:
+     itens    os filhos entram em sequência          linha   uma linha de lista, com o traço que corre embaixo dela
+     cartao   o cartão sobe e a imagem se descobre   titulo  o título se revela de baixo para cima
+   --reveal-delay é a ordem entre os que chegaram juntos à tela (js/main.js).
+   Nenhuma regra com data-reveal-state pode terminar em * : ela faria o navegador recalcular o estilo de tudo dentro do bloco a cada
+   entrada, e a descida perdia quadros. Por isso os filhos de uma lista "itens" levam a marca [data-item]. */
+@media (prefers-reduced-motion: no-preference) {
+  /* só quem está entrando tem transição. Com ela também em "hidden", esconder os blocos na carga virava uma transição de 0,8 s para cada um */
+  [data-reveal-state="shown"]:where([data-reveal="up"], [data-reveal="left"], [data-reveal="right"], [data-reveal="zoom"]) {
+    transition:
+      opacity var(--mdn-dur-slow) var(--mdn-ease-out) var(--reveal-delay, 0s),
+      translate calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-delay, 0s),
+      scale calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-delay, 0s);
+  }
+  [data-reveal="up"][data-reveal-state="hidden"] { opacity: 0; translate: 0 var(--mdn-rise); }
+  [data-reveal="left"][data-reveal-state="hidden"] { opacity: 0; translate: calc(var(--mdn-rise) * -2.2) 0; }
+  [data-reveal="right"][data-reveal-state="hidden"] { opacity: 0; translate: calc(var(--mdn-rise) * 1.8) 0; }
+  [data-reveal="zoom"][data-reveal-state="hidden"] { opacity: 0; translate: 0 calc(var(--mdn-rise) * 1.2); scale: 0.965; }
+
+  /* os de baixo entram por animação: a transição do próprio elemento (cor, borda, hover) continua sendo a dele */
+  :is([data-reveal="linha"], [data-reveal="cartao"], [data-reveal="titulo"])[data-reveal-state="hidden"],
+  [data-reveal="itens"][data-reveal-state="hidden"] > [data-item] { opacity: 0; }
+  [data-reveal="itens"][data-reveal-state="shown"] > [data-item],
+  [data-reveal="linha"][data-reveal-state="shown"] {
+    animation: mdn-chega var(--mdn-dur-slow) var(--mdn-ease-out) backwards;
+    animation-delay: calc(var(--reveal-delay, 0s) + var(--n, 0) * var(--mdn-stagger) * 0.8);
+  }
+  /* o traço é do computador: no celular cabem muitas linhas entrando juntas, e cada peça a mais pesa na rolagem */
+  @media (min-width: 640px) {
+    [data-reveal="linha"][data-reveal-state="shown"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--mdn-violet-soft), transparent);
+      transform-origin: left;
+      animation: mdn-risco 0.8s var(--mdn-ease-out) var(--reveal-delay, 0s) both;
+      pointer-events: none;
+    }
+  }
+  [data-reveal="cartao"][data-reveal-state="shown"] { animation: mdn-cartao calc(var(--mdn-dur-slow) + 200ms) var(--mdn-ease-out) var(--reveal-delay, 0s) backwards; }
+  [data-reveal="cartao"][data-reveal-state="shown"] [data-descobre] { animation: mdn-descobre calc(var(--mdn-dur-slow) + 200ms) var(--mdn-ease-out) calc(var(--reveal-delay, 0s) + 60ms) backwards; }
+  [data-reveal="titulo"][data-reveal-state="shown"] { animation: mdn-titulo var(--mdn-dur-cena) var(--mdn-ease-out) var(--reveal-delay, 0s) backwards; }
+
+  /* o foco chegou antes da rolagem: aparece já, mas sem sair de onde está. Apertar também dá foco, e um link que pulasse para o lugar
+     final nessa hora saía de baixo do ponteiro */
+  [data-reveal-state="hidden"]:focus-within, [data-reveal="itens"][data-reveal-state="hidden"]:focus-within > [data-item] { opacity: 1; }
+}
+[data-reveal="linha"] { position: relative; }
+
+@keyframes mdn-chega { from { opacity: 0; translate: 0 var(--mdn-rise); } }
+@keyframes mdn-cartao { from { opacity: 0; translate: 0 calc(var(--mdn-rise) * 2); } }
+@keyframes mdn-descobre { from { clip-path: inset(0 0 100% 0); scale: 1.12; } to { clip-path: inset(0); } }
+@keyframes mdn-titulo { from { clip-path: inset(0 0 100% 0); translate: 0 0.45em; } to { clip-path: inset(-10% 0 -20% 0); } }
+@keyframes mdn-risco { from { transform: scaleX(0); opacity: 1; } 55% { opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
+
+/* Navegador sem translate/scale individuais (Safari 14.0 e anteriores, Chrome < 104): o mesmo efeito com transform */
+@supports not (translate: 1px) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal-state="shown"] {
+      transition:
+        opacity var(--mdn-dur-slow) var(--mdn-ease-out) var(--reveal-delay, 0s),
+        transform calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-delay, 0s);
+    }
+    [data-reveal="up"][data-reveal-state="hidden"] { transform: translateY(var(--mdn-rise)); }
+    [data-reveal="left"][data-reveal-state="hidden"] { transform: translateX(calc(var(--mdn-rise) * -2.2)); }
+    [data-reveal="right"][data-reveal-state="hidden"] { transform: translateX(calc(var(--mdn-rise) * 1.8)); }
+    [data-reveal="zoom"][data-reveal-state="hidden"] { transform: translateY(calc(var(--mdn-rise) * 1.2)) scale(0.965); }
+  }
+}
+
+@media print {
+  [data-reveal-state], [data-reveal="itens"] > * {
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- 4. Resposta ---------- */
+
+/* perguntas que abrem: onde o navegador sabe animar a altura do <details>, a resposta desliza */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.duvida, .pergunta) { interpolate-size: allow-keywords; }
+  :is(.duvida, .pergunta)::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 0.32s var(--mdn-ease-out), opacity 0.24s ease, content-visibility 0.32s allow-discrete;
+  }
+  :is(.duvida, .pergunta)[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* chegou por um atalho da página: um traço de luz corre embaixo do título de destino (assets/premium/premium.js) */
+:where([data-destaque]) { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-destaque]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.75rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--mdn-violet-soft), transparent);
+    transform-origin: left;
+    animation: mdn-risco 1.3s var(--mdn-ease-out) both;
+    pointer-events: none;
+  }
+}
+
+/* brilho que atravessa o botão cheio, e o ícone que se adianta. O <a> não sai do lugar: quem anda é o desenho de dentro */
+.button--primary, .button--action { position: relative; overflow: hidden; isolation: isolate; --brilho: rgb(255 255 255 / 0.32); }
+.button--primary { --brilho: rgb(123 63 242 / 0.35); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .button--primary::before, .button--action::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, var(--brilho), transparent);
+    translate: -130% 0;
+  }
+  @media (hover: hover) {
+    .button:is(.button--primary, .button--action):hover::before { translate: 330% 0; transition: translate 0.8s var(--mdn-ease-out); }
+    .button .icon { transition: translate var(--mdn-dur-base) var(--mdn-ease-out), scale var(--mdn-dur-base) var(--mdn-ease-mola); }
+    .button:hover .icon { translate: 2px -2px; }                                           /* seta no fim: adianta-se */
+    .button:hover .icon:first-child:not(.icon--desce) { translate: none; scale: 1.14; }  /* símbolo no começo: cresce */
+    .button:hover .icon--desce { translate: 0 3px; }
+
+    /* links em texto: o sublinhado se refaz da esquerda para a direita */
+    .footer__link, .header__panel-extra { background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.55rem) / 0 1px no-repeat; transition: color var(--mdn-dur-fast) ease, background-size var(--mdn-dur-base) var(--mdn-ease-out); }
+    .footer__link:hover, .header__panel-extra:hover { background-size: 100% 1px; }
+    .footer__link .icon, .header__panel-extra .icon { transition: scale var(--mdn-dur-base) var(--mdn-ease-mola), color var(--mdn-dur-fast) ease; }
+    .footer__link:hover .icon, .header__panel-extra:hover .icon { scale: 1.18; color: var(--mdn-violet-soft); }
+    .header__brand .logo, .footer__brand .logo { transition: scale var(--mdn-dur-base) var(--mdn-ease-mola), rotate var(--mdn-dur-base) var(--mdn-ease-mola); }
+    .header__brand:hover .logo, .footer__brand:hover .logo { scale: 1.1; rotate: -6deg; }
+  }
+}
+
+/* luz que segue o ponteiro dentro do cartão. assets/premium/premium.js escreve --mx e --my (em px) em todo [data-spotlight]; sem mouse
+   ela não aparece. Com data-spotlight="luz" o desenho é este: um círculo já pintado que só se desloca, sem repintar a cada movimento.
+   Os cartões da página inicial têm desenho próprio (css/sections/). --p é a cor do cartão, se ele tiver uma. */
+[data-spotlight="luz"] { position: relative; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .luz { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+  .luz::before {
+    content: "";
+    position: absolute;
+    top: -17rem;
+    left: -17rem;
+    width: 34rem;
+    height: 34rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--p, var(--mdn-violet-rgb)) / 0.17), transparent);
+    opacity: 0;
+    translate: var(--mx, 50%) var(--my, 50%);
+    transition: opacity var(--mdn-dur-base) ease;
+  }
+  [data-spotlight]:hover > .luz::before { opacity: 1; }
+}
+@media (prefers-contrast: more) { .luz { display: none; } }
