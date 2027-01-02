@@ -8,8 +8,8 @@ O que se movia no site, o que se perdeu entre 24/12/2026 e 02/01/2027, por que s
 
 ## Em resumo
 
-- **Seis animações tinham sumido, em quatro mudanças.** As duas que mais fazem falta, o título do catálogo e os logos dos clientes, saíram em
-  1º/01/2027, em mudanças feitas pelo Claude. As outras saíram na troca do hero, em 24/12, e na unificação do menu.
+- **Seis animações tinham sumido, em quatro mudanças, todas escritas pelo Claude.** As duas que mais fazem falta, o título do catálogo e os logos
+  dos clientes, saíram em 1º/01/2027. As outras saíram na troca do hero, em 24/12, e na unificação do menu.
 - **As seis voltaram**, e duas voltaram melhores do que eram: o título da inicial não pisca mais, e os logos têm botão de pausa.
 - **O catálogo nunca teve entradas abaixo da abertura**, em versão nenhuma desde 16/12. Agora tem.
 - **Um defeito está no ar hoje:** no rodapé, "Salvar na agenda" sobe a cortina de troca de página e ela não sai mais. Corrigido aqui.
@@ -83,6 +83,9 @@ contato; título da inicial linha a linha; "sob medida"; indicador de rolagem.
   começava no clique e ficava parada com 3% a 22% da altura, de 0,2 a 1,1 s. Por isso ela só passa com a página pronta.
 - **Quem anda de Tab em Tab não vê piscar.** O bloco aparecia com o foco, sumia e entrava de novo. Agora o foco do teclado o põe inteiro no
   lugar.
+
+Um defeito das entradas novas também só apareceu nos testes: na carga, os blocos abaixo da dobra levavam 0,8 s indo de visível a escondido. Agora
+já nascem escondidos (ANI-001).
 
 ## 4. Arquivos envolvidos
 
@@ -159,14 +162,15 @@ São 35 ms a mais, em média, nas 14 medidas; repetidas com o código final, 45.
 A regra que garante isso: o maior texto da primeira tela nunca começa invisível.
 
 **Lighthouse no GitHub** (uma medição, sem compressão, celular / computador). `main` → agora: inicial 98/100 → 97/100; Soluções 98/100 → 98/100;
-Demonstrações 97/100 → 95/100; Dúvidas 99/100 → 99/100; Orçamento, Olinda e Recife e Privacidade 100/100 nas duas. Acessibilidade, boas práticas
-e SEO: 100 em todas. A nota do celular oscila: uma hora antes, a inicial tinha tirado 91 e Demonstrações 94. Medido direto, nove vezes cada, com
-o processador/4, o bloqueio na carga foi de 205 → 216 ms na inicial e de 142 → 155 ms em Demonstrações.
+Demonstrações 97/100 → 96/100; Dúvidas 99/100 → 99/100; Orçamento, Olinda e Recife e Privacidade 100/100 nas duas. Acessibilidade, boas práticas
+e SEO: 100 em todas. A nota do celular oscila: nas três rodadas anteriores do mesmo dia, com o código ainda mudando, a inicial tirou 91, 97 e 94, e
+Demonstrações, 94, 95 e 95. Medido direto, nove vezes cada, com o processador/4, o bloqueio na carga foi de 243 → 208 ms na inicial, 134 → 144 em
+Demonstrações e 109 → 171 em Soluções.
 
 **Peso da página, comprimida:** inicial 383 → 389 KB, Soluções 222 → 232, Demonstrações 285 → 294. Nenhuma imagem nova.
 
-**Descida da página.** O catálogo não tinha entradas; agora tem 72 no computador e 46 no celular, e isso custa. Linha principal ocupada, por segundo de descida
-contínua, processador/4:
+**Descida da página.** O catálogo não tinha entradas; agora tem 72 no computador e 46 no celular, e isso custa. Linha principal ocupada, por
+segundo de descida contínua, processador/4:
 
 | | `main` | Agora |
 |---|---|---|
@@ -185,7 +189,7 @@ processador/4 no celular, empata.
 **Memória.** Depois de 14 idas e voltas pela página inteira: catálogo 2,40 MB (`main` 2,39), inicial 2,90 (2,89), com o mesmo número de nós e de
 ouvintes do começo. Dez trocas de página: estável em 2 MB. Parada, a página não trabalha (ANI-008).
 
-**Salto de layout (CLS):** 0 nas páginas; 0,009 na inicial em 1440 px, como antes.
+**Salto de layout (CLS):** igual ao da `main` em todas. No Lighthouse, 0, e 0,009 na inicial no computador.
 
 <details>
 <summary>Como medir de novo</summary>
@@ -227,17 +231,20 @@ ouvintes do começo. Dez trocas de página: estável em 2 MB. Parada, a página 
 | Nada fica preso | ANI-002, 003, 013, 022 |
 | Detalhes: pausa, luz, botões, medidas | ANI-016, 017, 019, 024, 025, 026 |
 
-**Os testes novos reprovam o site antigo.** Dos que existiam naquele momento, 15 foram rodados contra a `main` de 02/01: os 15 falharam. Os quatro cuidados da parte 3
-também foram vistos falhando antes de cada conserto.
+**Os testes novos reprovam o site antigo.** Dos que existiam naquele momento, 15 foram rodados contra a `main` de 02/01: os 15 falharam. Os
+quatro cuidados da parte 3 também foram vistos falhando antes de cada conserto.
 
 **Resultado no GitHub:** 871 casos nos três navegadores. 14 são leituras do site publicado e rodam num trabalho à parte. O resultado da última
 rodada está no pull request.
 
 **Mouse e toque de verdade em cada controle visível,** em toda altura da página: ver [relatorio-final-mdn.md](relatorio-final-mdn.md#rota-a-rota).
 
-Seis testes antigos mudaram. PES-004 e VIT-004 deixaram de exigir a página parada e passaram a cobrar o motivo: maior pintura junto da
-primeira, e nada andando sem botão de pausa. RED-019 e VIT-001 contam só o que não tem fim, porque o anel agora também tem uma entrada. MOT-009
-mede a cortina no navegador sem transição própria, e PRI-001 espera a página nova carregar.
+Nove testes antigos mudaram, e nenhum passou a cobrar menos do que o motivo dele:
+
+- PES-004 e VIT-004 exigiam a página parada. Cobram o motivo: maior pintura junto da primeira, e nada andando sem botão de pausa.
+- RED-019 e VIT-001 contam só o que não tem fim, porque o anel agora também tem uma entrada.
+- CAT-010 e CAT-011 medem o lugar do bloco no papel, sem o deslocamento da entrada.
+- MOT-009 mede a cortina no navegador sem transição própria. PRI-001 espera a página nova carregar, e PRE-001, as linhas entrarem.
 
 ## 10. Evidências
 
@@ -281,5 +288,7 @@ Mesmos instantes, uma linha por versão. Geradas por `tests/evidencias.mjs`.
   acrescenta pedidos à hospedagem e pede uma linha nova na política de segurança: é decisão, não detalhe.
 - **Botão flutuante sobre o "+" do catálogo.** Com o teclado, num monitor de 900 px de altura, o "Rolagem automática" cobre o meio do "+" quando o
   foco para no pé da tela. Já era assim; o botão continua funcionando e em parte visível.
-- **Demonstrações está no limite** da meta de 95 no celular (97 → 95 no GitHub, onde o servidor não comprime). Com compressão, como na Vercel,
-  a primeira pintura empata: 1232 ms na `main`, 1220 agora, em nove medições.
+- **Demonstrações está perto do limite** da meta de 95 no celular (97 → 96 no GitHub, onde o servidor não comprime). Com compressão, como na
+  Vercel, a primeira pintura empata: 1232 ms na `main`, 1220 agora, em nove medições.
+- **Um teste oscila numa máquina cheia:** VIT-010 (alto contraste) falhou 1 vez em 12 também na `main`. Não falhou nas cinco rodadas do GitHub
+  conferidas, e cliques no mesmo botão, com o processador 6× mais lento, chegaram todos.

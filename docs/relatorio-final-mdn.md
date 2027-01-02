@@ -49,7 +49,7 @@ Depois, um navegador com mouse (1440 px) e outro com toque (390 px) apertaram ca
 |---|---|---|---|---|
 | `/` | Cenas fixas / 47 | 487 e 369, **0** | Não tem; abre as etapas do orçamento (ORC-005 a 023) | 97 / 100 |
 | `/catalogo/` | 72 / 46 | 220 e 402, **0** | Pedido pelo WhatsApp: campo vazio, só espaços, correção, envio, script que não chega (INT-019 a 036, RED-013 a 015, FAL-001 e 002) | 98 / 100 |
-| `/demonstracoes/` | 9 / 9 | 119 e 205, **0** | Site, catálogo, agenda e painel de exemplo (COMP-101, 103, 104) | 95 / 100 |
+| `/demonstracoes/` | 9 / 9 | 119 e 205, **0** | Site, catálogo, agenda e painel de exemplo (COMP-101, 103, 104) | 96 / 100 |
 | `/duvidas/` | 2 / 2 | 78 e 81, **0** | Não tem | 99 / 100 |
 | `/orcamento/` | 1 / 1 | 17 e 35, **0** | Cinco etapas: pular, voltar, recomeçar, data inválida, módulo que não chega (ORC-005 a 023, END-001 a 005) | 100 / 100 |
 | `/criacao-de-sites-olinda-recife/` | 27 / 27 | 68 e 176, **0** | Não tem | 100 / 100 |

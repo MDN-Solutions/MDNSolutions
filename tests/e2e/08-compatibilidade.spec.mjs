@@ -186,13 +186,16 @@ const fluxosNovos = [
   }],
   ["7", "a abertura entra e termina, e a troca de página vai e volta sem a cortina ficar presa", async (page) => {
     const erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.setViewportSize({ width: 1440, height: 900 });
+    // a classe diz que o navegador sabe animar a troca; aqui se confere que ele animou mesmo, e em que sentido
+    await page.addInitScript(() => addEventListener("pagereveal", (e) => { if (e.viewTransition) { const v = e.viewTransition; setTimeout(() => sessionStorage.setItem("teste-sentido", [...(v.types || [])].join() || "sem tipo")); v.ready.then(() => sessionStorage.setItem("teste-animou", "sim"), (x) => sessionStorage.setItem("teste-animou", `não: ${x.message}`)); } }));
+    const lido = () => page.evaluate(() => `${sessionStorage.getItem("teste-animou")} (${sessionStorage.getItem("teste-sentido")})`);
     const presa = () => page.evaluate(() => { const c = document.querySelector(".curtain"), q = c.getBoundingClientRect(); return getComputedStyle(c).visibility === "visible" && q.bottom > 1 && q.top < innerHeight - 1; });
     const noLugar = () => page.waitForFunction(() => { const p = [...document.querySelectorAll(".sobe > span")]; return p.length > 2 && p.every((e) => { const t = getComputedStyle(e).transform; return t === "none" || Math.abs(new DOMMatrix(t).m42) < 1; }); }, null, { timeout: 10000 });
     await page.goto(BASE + "/"); await page.waitForTimeout(700); const modo = await page.evaluate(() => (document.documentElement.classList.contains("troca-nativa") ? "do navegador" : "pela cortina"));
-    await page.locator(".header__nav-link", { hasText: "Soluções" }).click(); await page.waitForURL("**/catalogo/"); const entrada = await page.evaluate(() => getComputedStyle(document.querySelector(".sobe > span")).animationName); await noLugar(); await page.waitForTimeout(1300); const ida = await presa();
-    await page.goBack(); await page.waitForFunction(() => location.pathname === "/"); await noLugar(); await page.waitForTimeout(1300); const volta = await presa();
+    await page.locator(".header__nav-link", { hasText: "Soluções" }).click(); await page.waitForURL("**/catalogo/"); const entrada = await page.evaluate(() => getComputedStyle(document.querySelector(".sobe > span")).animationName); await noLugar(); await page.waitForTimeout(1300); const ida = await presa(), naIda = await lido();
+    await page.goBack(); await page.waitForFunction(() => location.pathname === "/"); await noLugar(); await page.waitForTimeout(1300); const volta = await presa(), naVolta = await lido();
     await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" })); await page.waitForTimeout(300); const responde = await page.evaluate(() => document.querySelector(".header").dataset.solid);
-    return { real: `troca ${modo}; título do catálogo com ${entrada}; cortina presa na ida: ${ida}, na volta: ${volta}; cabeçalho responde ao voltar: ${responde}; erros: ${erros.join(" | ") || "nenhum"}`, ok: entrada === "mdn-sobe" && !ida && !volta && responde === "true" && !erros.length };
+    return { real: `troca ${modo}; animou na ida: ${naIda}, na volta: ${naVolta}; título do catálogo com ${entrada}; cortina presa na ida: ${ida}, na volta: ${volta}; cabeçalho responde ao voltar: ${responde}; erros: ${erros.join(" | ") || "nenhum"}`, ok: entrada === "mdn-sobe" && !ida && !volta && responde === "true" && !erros.length && (modo === "pela cortina" || (naIda === "sim (avanca)" && naVolta === "sim (volta)")) };
   }],
   ["8", "descendo cada página no celular, nada fica escondido", async (page) => {
     const visto = []; await page.setViewportSize(CELULAR);
