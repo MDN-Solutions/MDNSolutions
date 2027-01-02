@@ -166,14 +166,14 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 
 | Diretório | Responsabilidade | Quando consultar |
 | --- | --- | --- |
-| `assets/clients/` | Marcas dos clientes, mostradas uma vez cada, paradas, no fim da página inicial. Até 32 KB cada (PES-002). | Ao atualizar a lista de clientes e suas autorizações de uso. |
+| `assets/clients/` | Marcas dos clientes, na faixa que anda no fim da página inicial, com botão de pausa. Até 32 KB cada (PES-002). | Ao atualizar a lista de clientes e suas autorizações de uso. |
 | `assets/flow/` | Tela do MDN Flow usada nas duas páginas. `flow-exemplo-*` sai de `tools/flow/gerar.mjs`: a tela real com lançamentos de exemplo por cima. | Ao atualizar as telas ilustrativas do produto. |
 | `assets/fonts/` | Arquivos tipográficos locais e respectivas licenças. | Ao trocar fontes ou revisar redistribuição. |
 | `assets/hero/` | Imagens estáticas e alternativas visuais do hero. | Ao alterar a arte da abertura ou seu fallback. |
 | `assets/img/` | Logo, favicon, ícones e QR Code. | Ao atualizar identidade visual ou contatos. |
 | `assets/premium/` | Funcionalidades carregadas sob demanda: pedido, orçamento, visor, NFC e caixa. | Ao mudar uma interação específica. |
 | `assets/projects/` | Capturas WebP desktop e mobile dos projetos. | Ao incluir ou revisar um projeto do portfólio. |
-| `assets/shared/` | Tokens, helpers e `partes.css` (botões, cabeçalho, botão de WhatsApp e rodapé de todas as páginas). | Ao alterar comportamento ou estilo reutilizado. |
+| `assets/shared/` | Tokens, `partes.css` (botões, cabeçalho, botão de WhatsApp e rodapé de todas as páginas) e `movimento.css` (troca de página, entradas e resposta ao mouse de todas as páginas). | Ao alterar comportamento ou estilo reutilizado. |
 | `assets/vendor/` | Bibliotecas de terceiros locais e licenças. | Ao atualizar GSAP, SplitText, Flip ou Lenis. |
 | `css/inicio.css` | O CSS da página inicial numa folha só, gerado por `tools/css/juntar.mjs`. | Nunca se edita: mude os arquivos abaixo e rode o gerador. |
 | `css/sections/` | Estilos de cada seção de conteúdo. | Ao alterar aparência ou layout de uma seção. |
@@ -501,15 +501,25 @@ de vidro escuro.
 Todo movimento fica desligado com `prefers-reduced-motion: reduce` (o conteúdo aparece pronto e as
 cenas ficam paradas). Sem JavaScript o conteúdo e os links do WhatsApp aparecem normalmente; o
 menu do celular, a inclinação das cenas e as funções do site dependem dele. O que se move
-responde ao ponteiro ou à rolagem, ou acontece uma vez, na entrada. A exceção é a abertura do catálogo (faixa de serviços, anel e
-esferas), que anda sozinha: tem botão para parar e para fora da tela (VIT-001 a VIT-003).
+responde ao ponteiro ou à rolagem, ou acontece uma vez, na entrada. As exceções são a abertura do catálogo (faixa de serviços, anel e
+esferas) e os logos dos clientes na página inicial, que andam sozinhos: têm botão para parar e param fora da tela (VIT-001 a VIT-004,
+ANI-019).
+
+**O inventário completo**, com o que liga cada animação, como ela se comporta no celular e com "reduzir movimento" e qual teste a cobre,
+está em [docs/mapa-animacoes.md](docs/mapa-animacoes.md). Para animar algo novo, comece por ele: quase sempre basta um atributo no HTML.
+Ao tirar uma animação, tire a linha dela de lá e diga por quê no pull request; foi a falta disso que deixou algumas se perderem em
+dezembro e janeiro ([docs/restauracao-animacoes.md](docs/restauracao-animacoes.md)).
 
 | Efeito | Objetivo | Mobile | Fallback |
 | --- | --- | --- | --- |
 | Hero "Monumento": letras MDN em 3D real (Three.js), desenhadas só quando algo muda | Presença de marca na primeira dobra | Mesma cena, enquadrada no D | Imagem parada da mesma cena (`assets/hero/`) |
 | Cenas dos projetos (captura + celular em perspectiva) | Dar noção de tela e de profundidade | Inclina ao rolar | Composição parada |
 | Brilho no vidro e no fundo (`--gx`, `--mx`) | Mostrar o que está em foco | Só com mouse | Sem brilho |
-| Entrada do hero (uma vez, ~1,2 s) | Guiar o olhar do título para a cena | Igual | Aparece pronto |
+| Troca de página: a cortina sobe no clique, continua na página seguinte e desce ao voltar | Ligar uma página à outra, sem tela branca | Mais curta | Sem transição no navegador, a cortina cobre, troca e abre; com movimento reduzido, troca direta |
+| Entrada do hero (uma vez, ~1,2 s): título linha a linha, "sob medida" sublinhado | Guiar o olhar do título para a cena | Igual | Aparece pronto |
+| Abertura do catálogo: título palavra por palavra, anel que se abre, esferas e piso | Dar entrada à vitrine | Mais curta | Aparece pronto |
+| Catálogo ao rolar: linhas de solução, cartões que se descobrem, placas dadas como cartas | Mostrar um serviço de cada vez | Mais curtas e com menos peças | Aparece pronto |
+| Logos dos clientes em volta contínua | Mostrar quem já confiou, sem ocupar mais altura | Igual | Parados e centralizados |
 | Passagem do hero para Projetos: a prévia do primeiro projeto entra no D, a câmera atravessa a letra e a tela pousa na captura | Ligar a marca ao trabalho num só gesto | Igual, com trilho mais curto | Sem WebGL a prévia em HTML cresce até o mesmo lugar; com movimento reduzido, fluxo normal |
 | Entrada ao rolar (`data-reveal`) | Guiar a leitura | Igual | Conteúdo visível sem JS ou com movimento reduzido |
 | Linha de "Como funciona" | Mostrar a ordem das etapas | Linha vertical | Linha já desenhada |
@@ -755,8 +765,8 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
 ## Movimento (GSAP, Lenis e hero 3D)
 
 - `assets/premium/premium.css` e `premium.js` (em todas as páginas): rolagem suave (Lenis), cursor, botões
-  magnéticos, títulos por linha (SplitText) e a cortina entre uma página e outra. Com "reduzir movimento"
-  nada disso roda. Na página inicial o Lenis roda dentro do laço de `js/motion/core.js` e só com mouse.
+  magnéticos, títulos por linha (SplitText) e a luz dos cartões. Com "reduzir movimento"
+  nada disso roda. A troca de página e as entradas não dependem deles: são CSS (`assets/shared/movimento.css`). Na página inicial o Lenis roda dentro do laço de `js/motion/core.js` e só com mouse.
 - `assets/vendor/`: GSAP (com SplitText, DrawSVG e Flip) e Lenis copiados dos pacotes npm, sem CDN (licenças em LICENCAS.md).
   DrawSVG e Flip são baixados só por quem usa.
 - O rótulo do cursor vem do HTML: `data-cursor="Explorar"` no elemento que abre alguma coisa. Sem o atributo, só o anel cresce.
