@@ -57,3 +57,16 @@ caso("FAL-004", { cat, descricao: "Comparação com projeto real: o lado escolhi
   }
   r(visto.map(([a, c]) => `${a}: ${c}%`).join("; ")); expect(visto).toEqual([["nenhuma", 50], ["botão", 100], ["arrastar", 80]]);
 });
+
+caso("FAL-005", { cat, descricao: "Comparação com projeto real: um aviso atrasado da chegada não desfaz a escolha", proc: "Segurar o aviso do navegador de que o quadro chegou à tela, tocar em 'O seu teste' e só então entregar o aviso, como acontece num aparelho lento; repetir sem tocar", esperado: "Com o toque, o corte fica em 100%; sem ele, a chegada o leva ao meio (50%)" }, async ({ page, r }) => {
+  // disconnect() não cancela um aviso que já está na fila: se um quadro demorado cai entre apertar e soltar o botão, ele chega depois do clique
+  await page.addInitScript(() => { const IO = window.IntersectionObserver; window.IntersectionObserver = class extends IO { constructor(f, o) { const chegada = !!o && o.threshold === 0.45; super(chegada ? () => {} : f, o); if (chegada) window.avisar = () => f([{ isIntersecting: true }], this); } }; });
+  const visto = [];
+  for (const toca of [false, true]) {
+    await abrir(page, "/demonstracoes/", DESKTOP); await page.waitForSelector("[data-bancada][data-pronta]");
+    await page.evaluate(() => document.querySelector("[data-cotejo-quadro]").scrollIntoView({ block: "center", behavior: "instant" })); await page.waitForSelector("[data-cotejo-teste] .ex");
+    if (toca) await page.locator('[data-cotejo-ir="100"]').click();
+    visto.push(await page.evaluate(() => { window.avisar(); return parseFloat(document.querySelector("[data-cotejo-quadro]").style.getPropertyValue("--corte")); }));
+  }
+  r(`sem tocar: ${visto[0]}%; depois de tocar: ${visto[1]}%`); expect(visto).toEqual([50, 100]);
+});

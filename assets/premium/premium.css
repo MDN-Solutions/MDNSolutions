@@ -77,6 +77,9 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
 
 /* ---------- Títulos revelados por linha (GSAP SplitText) ---------- */
 .split-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* Quem entra com movimento não serve de âncora de rolagem. O Safari 27 passou a compensar a rolagem quando a âncora anda, e contava a subida do
+   título: no primeiro toque depois da chegada a página descia até 33px debaixo do dedo, e o clique caía fora do botão. */
+.split-line-mask, [data-reveal], [data-enter] { overflow-anchor: none; }
 
 /* ---------- Rolagem automática (assets/premium/apresentacao.js; sem JS ela não existe) ----------
    Botão fixo no canto e, com a apresentação aberta, o painel com a parte atual, voltar, avançar e velocidade.
