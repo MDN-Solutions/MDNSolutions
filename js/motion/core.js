@@ -350,6 +350,8 @@
   // preso isso pode cair num trecho em que ele está coberto. Aqui a rolagem vai para onde o palco está inteiro.
   function onFocus(event) {
     if (!mode || !event.target.closest) return;
+    // Clicar também dá foco. Se a página saltasse aqui, o botão sairia de baixo do mouse antes de ele ser solto, e o clique se perderia.
+    if (!event.target.matches(":focus-visible")) return;
     if (mode === "pin") {
       const panel = event.target.closest("[data-rail-panel]");
       if (panel) { goToPanel(panel, "jump"); return; }
