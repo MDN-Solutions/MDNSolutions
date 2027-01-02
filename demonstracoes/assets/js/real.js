@@ -14,7 +14,7 @@ const PARECIDO = { comida: "makeexpress", saude: "monique", servicos: "tiopet" }
 export function iniciar(api, secao) {
   const $ = (s) => secao.querySelector(s), quadro = $("[data-cotejo-quadro]"), captura = $("[data-cotejo-real]"), teste = $("[data-cotejo-teste]"), corte = $("[data-cotejo-corte]"), nota = $("[data-cotejo-nota]");
   const estreita = window.matchMedia("(width < 40em)"), contados = new Set();
-  let ramo = "", projeto = "", espera = 0, perto = false, velho = true;
+  let ramo = "", projeto = "", espera = 0, perto = false, velho = true, mexeu = false;
 
   // os quatro links viram a escolha de com qual comparar; o link do projeto passa para a nota embaixo do quadro
   const projetos = Object.fromEntries([...secao.querySelectorAll("[data-projeto]")].map((a) => {
@@ -30,8 +30,10 @@ export function iniciar(api, secao) {
     corte.value = v;
     corte.setAttribute("aria-valuetext", v > 95 ? "Só o seu teste" : v < 5 ? "Só o projeto real" : `${Math.round(v)}% do seu teste`);
   }
-  // quem já mexeu não tem o corte puxado de volta para o meio pela demonstração da chegada (vigia, lá embaixo)
-  function contar() { vigia.disconnect(); if (!contados.has(projeto)) { contados.add(projeto); api.registrar("compare_real_project", { projeto: projetos[projeto].link.split("#")[1] }); } }
+  // quem já mexeu não tem o corte puxado de volta para o meio pela demonstração da chegada (vigia, lá embaixo). Soltar a vigia não basta: num
+  // aparelho lento, um aviso que já estava na fila ainda chega depois do toque
+  function escolher() { mexeu = true; vigia.disconnect(); }
+  function contar() { escolher(); if (!contados.has(projeto)) { contados.add(projeto); api.registrar("compare_real_project", { projeto: projetos[projeto].link.split("#")[1] }); } }
 
   function pintar() {
     const p = projetos[projeto], fino = estreita.matches, forma = fino ? "mobile" : "desktop", tipo = p.tipo.charAt(0).toLowerCase() + p.tipo.slice(1);
@@ -54,7 +56,7 @@ export function iniciar(api, secao) {
   quadro.addEventListener("pointerdown", (e) => {
     if (e.button || e.target.closest("button")) return;
     const seguir = (x) => { const r = quadro.getBoundingClientRect(); por(((x.clientX - r.left) / r.width) * 100); }, soltar = () => { quadro.removeEventListener("pointermove", seguir); contar(); };
-    vigia.disconnect();
+    escolher();
     quadro.setPointerCapture(e.pointerId);
     seguir(e);
     quadro.addEventListener("pointermove", seguir);
@@ -71,6 +73,6 @@ export function iniciar(api, secao) {
   if ("ResizeObserver" in window) new ResizeObserver(mudou).observe(quadro);
   new IntersectionObserver((r) => { perto = r[r.length - 1].isIntersecting; if (perto && velho) espelharJa(); }, { rootMargin: "300px 0px" }).observe(quadro);
   // na chegada o corte sai do teste inteiro e para no meio: mostra que dá para arrastar
-  const vigia = new IntersectionObserver((r) => { if (r.some((x) => x.isIntersecting)) { vigia.disconnect(); por(50, true); } }, { threshold: 0.45 });
+  const vigia = new IntersectionObserver((r) => { if (mexeu || !r.some((x) => x.isIntersecting)) return; vigia.disconnect(); por(50, true); }, { threshold: 0.45 });
   vigia.observe(quadro);
 }
