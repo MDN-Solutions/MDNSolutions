@@ -162,8 +162,8 @@ A aplicação prioriza carregamento progressivo e alternativas: recursos visuais
 
 | Diretório | Responsabilidade | Quando consultar |
 | --- | --- | --- |
-| `assets/clients/` | Marcas e símbolos exibidos na faixa de clientes. | Ao atualizar a lista de clientes e suas autorizações de uso. |
-| `assets/flow/` | Capturas da interface do MDN Flow. | Ao atualizar as telas ilustrativas do produto. |
+| `assets/clients/` | Marcas dos clientes, mostradas uma vez cada, paradas, no fim da página inicial. | Ao atualizar a lista de clientes e suas autorizações de uso. |
+| `assets/flow/` | Tela do MDN Flow usada nas duas páginas. `flow-exemplo-*` sai de `tools/flow/gerar.mjs`: a tela real com lançamentos de exemplo por cima. | Ao atualizar as telas ilustrativas do produto. |
 | `assets/fonts/` | Arquivos tipográficos locais e respectivas licenças. | Ao trocar fontes ou revisar redistribuição. |
 | `assets/hero/` | Imagens estáticas e alternativas visuais do hero. | Ao alterar a arte da abertura ou seu fallback. |
 | `assets/img/` | Logo, favicon, ícones e QR Code. | Ao atualizar identidade visual ou contatos. |
@@ -483,8 +483,9 @@ de vidro escuro.
 
 Todo movimento fica desligado com `prefers-reduced-motion: reduce` (o conteúdo aparece pronto e as
 cenas ficam paradas). Sem JavaScript o conteúdo e os links do WhatsApp aparecem normalmente; o
-menu do celular, a inclinação das cenas e as funções do site dependem dele. Nenhuma animação se repete sozinha: o que
-se move responde ao ponteiro ou à rolagem (ou acontece uma vez, na entrada).
+menu do celular, a inclinação das cenas e as funções do site dependem dele. O que se move
+responde ao ponteiro ou à rolagem, ou acontece uma vez, na entrada. A exceção é a abertura do catálogo (faixa de serviços, anel e
+esferas), que anda sozinha: tem botão para parar e para fora da tela (VIT-001 a VIT-003).
 
 | Efeito | Objetivo | Mobile | Fallback |
 | --- | --- | --- | --- |
@@ -503,7 +504,7 @@ se move responde ao ponteiro ou à rolagem (ou acontece uma vez, na entrada).
 | Entradas laterais e com zoom (`left`/`right`/`zoom` em `data-reveal`) | Narrativa de leitura por seção | Igual | Aparece pronto |
 | Fio violeta que se desenha no topo de cada seção | Transição entre blocos | Igual | Linha estática |
 | Cards de projeto/serviço: elevação, borda e brilho no hover/foco | Feedback e hierarquia | Só foco por teclado | Sem movimento |
-| MDN Flow: tela real "Receitas e despesas" em camadas 3D (`assets/flow/`: a tela recortada e dois destaques tirados dela, menu Financeiro e totais) | Mostrar o produto de verdade | Mesma tela; no celular só o destaque do menu | Estático |
+| MDN Flow: tela "Receitas e despesas" com lançamentos de exemplo, em camadas 3D (`assets/flow/`: a tela e dois destaques tirados dela, menu Financeiro e totais) | Mostrar o produto de verdade | Mesma tela; no celular só o destaque do menu | Estático |
 | Serviços: janelas ilustrativas em 3D com etiquetas numeradas que acendem junto com o serviço em foco | Explicar o que cada serviço entrega | Não aparecem (cada serviço acende ao passar pelo centro) | Lista em papel |
 | Barra de progresso de leitura no header | Mostrar onde se está na página | Igual (navegadores com `animation-timeline`) | Sem barra |
 | Anel que se expande no botão do contato (2 ciclos, ~4,8 s) | Chamar atenção sem distrair | Igual | Parado |
@@ -580,7 +581,7 @@ um quando aparecem (`data-reveal` em cada bloco), não pelo cartão inteiro.
 | 8 | Encerramento | O Contato sobe e fica fixo; símbolo, celular e a conversa do hero e anéis convergem para o botão do WhatsApp, que acende no fim; título palavra por palavra | Os elementos saem de uma faixa abaixo do botão e entram nele |
 
 As ilustrações são decorativas (`aria-hidden`) e não mostram métricas, telas ou funções inventadas.
-O MDN Flow usa uma tela real (com `alt` descritivo e sem dados de clientes); os wireframes de serviços são esquemas genéricos.
+O MDN Flow usa a tela real com lançamentos de exemplo por cima, o que a legenda e a própria imagem dizem (`tools/flow/gerar.mjs`); os wireframes de serviços são esquemas genéricos.
 
 **Ajustes comuns.**
 
@@ -750,5 +751,6 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
   - Para testar o 3D sem placa de vídeo: `window.MDN_WEBGL_POR_SOFTWARE = true` antes da página carregar.
 - `assets/hero/monumento-*.webp`: imagem parada da mesma cena. Se mudar letras, luz ou câmera, gere de novo a partir
   do canvas no ponto 0, para a troca continuar imperceptível.
-- A faixa de serviços do catálogo está no HTML (`.ticker`); se a oferta mudar, atualize a lista ali.
+- A faixa de serviços do catálogo está no HTML (`.ticker`); se a oferta mudar, atualize a lista ali. O botão ao lado (`data-pausa`) para
+  a faixa, o anel e as esferas.
 

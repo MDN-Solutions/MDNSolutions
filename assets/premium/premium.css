@@ -228,7 +228,32 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
   .tour__n { display: none; }
 }
 
-/* ---------- Faixa infinita de serviços ---------- */
+/* ---------- Faixa de serviços, com o botão que para o que anda sozinho na abertura do catálogo ---------- */
+.faixa { position: relative; }
+.faixa__pausa {
+  position: absolute;
+  top: 50%;
+  right: max(1.25rem, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(245 245 247 / 0.28);
+  border-radius: 50%;
+  background: #0b0b11;
+  box-shadow: 0 0 0 0.75rem #0b0b11, 0 0 1.5rem 1.75rem #0b0b11; /* as palavras somem antes de chegar nele */
+  color: #f5f5f7;
+  translate: 0 -50%;
+  cursor: pointer;
+}
+.faixa__pausa:hover { border-color: #f5f5f7; }
+.faixa__pausa .icon { width: 1.125rem; height: 1.125rem; }
+html:not([data-parado]) .faixa__pausa .icon:nth-of-type(2), [data-parado] .faixa__pausa .icon:nth-of-type(1) { display: none; }
+/* parado pela pessoa, ou fora da tela (assets/premium/funcoes.js) */
+:is([data-parado], [data-fora]) :is(.ticker__track, .hero__ring, .hero__orb) { animation-play-state: paused !important; }
+/* sem JavaScript não há botão: nada anda */
+@media (scripting: none) { .ticker__track, .hero__ring, .hero__orb { animation: none !important; } }
+
 .ticker {
   overflow: hidden;
   padding-block: 1.25rem;
@@ -262,7 +287,7 @@ html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s
 @media (prefers-reduced-motion: reduce) {
   .curtain, .cursor { display: none !important; }
   .ticker__track { animation: none; flex-wrap: wrap; width: auto; }
-  .ticker__list--copia { display: none; }
+  .ticker__list--copia, .faixa__pausa { display: none; }
   [data-magnetic] { translate: none; }
 }
 

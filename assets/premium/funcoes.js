@@ -11,6 +11,7 @@
  *  - Orçamento          a[data-orcamento]: perguntas em etapas          → orcamento.js (no clique; sem ele, vale o endereço do link,
  *                       /orcamento/, que abre as etapas sozinha e aceita soluções e negócio no endereço: /orcamento/#pet,site)
  *  - Profundidade       catálogo                                        → profundidade.js (no primeiro gesto de rolagem)
+ *  - Pausa              [data-pausa] no catálogo: para o que anda sozinho → aqui mesmo
  *  - Gestos e desenhos  cenas da página inicial                         → /js/motion/gestures.js e process-art.js
  * Sem JavaScript os botões não aparecem (data-com-js) e ficam os links normais. Com ele, tudo já está no HTML com o tamanho
  * final: os módulos chegam depois sem empurrar a página.
@@ -110,6 +111,16 @@
   /* ---------- "Veja com o nome do seu negócio" ---------- */
   const prova = document.querySelector("[data-prova]");
   aoChegarPerto(prova, () => modulo("prova").then((m) => m.iniciar(prova)).catch(falha));
+
+  /* ---------- Pausar o que anda sozinho: faixa, anel e esferas do catálogo ---------- */
+  const pausa = document.querySelector("[data-pausa]");
+  if (pausa) {
+    pausa.addEventListener("click", () => { pausa.querySelector("span").textContent = raiz.toggleAttribute("data-parado") ? "Continuar as animações" : "Pausar as animações"; });
+    if ("IntersectionObserver" in window) { // fora da tela também param: não gastam bateria à toa
+      const vigia = new IntersectionObserver((r) => r.forEach((x) => x.target.toggleAttribute("data-fora", !x.isIntersecting)));
+      document.querySelectorAll(".hero, .faixa").forEach((el) => vigia.observe(el));
+    }
+  }
 
   /* ---------- Profundidade na rolagem do catálogo ---------- */
   if (document.querySelector(".areas")) window.addEventListener("scroll", () => modulo("profundidade").then((m) => m.iniciar()).catch(falha), { passive: true, once: true });

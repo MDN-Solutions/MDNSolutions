@@ -310,6 +310,23 @@
   box-shadow: 0 0 0 3px var(--c-graphite), 0 0 0 5px var(--c-white);
 }
 
+/* alto contraste do sistema: a amostra só serve se mostrar a própria cor */
+@media (forced-colors: active) {
+  .opcao.opcao--cor:has(input:checked) {
+    background: none !important;
+  }
+
+  .opcao.opcao--cor i {
+    background: var(--amostra) !important;
+    forced-color-adjust: none;
+  }
+
+  .opcao--cor:has(input:checked) i {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 .propria {
   display: grid;
   grid-template-columns: 2.75rem 7.25rem minmax(0, 1fr);

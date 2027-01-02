@@ -3,7 +3,6 @@
  *
  * 1. Numerais de "Como funciona" contam de 0 até o número ao entrar na tela (uma vez)
  * 2. Porcentagem de leitura no header (só números; não é movimento)
- * 3. Faixa de clientes parada enquanto está fora da tela
  *
  * Sem este arquivo a página funciona igual: os numerais ficam prontos e o header sem a porcentagem.
  */
@@ -71,13 +70,5 @@
       window.addEventListener("scroll", () => { if (!frame) frame = window.requestAnimationFrame(update); }, { passive: true });
       update();
     }
-  }
-
-  /* ---------- 3. Faixa de clientes: só anda enquanto está na tela ---------- */
-  const clients = document.querySelector(".clients");
-  if (clients && "IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      clients.dataset.offscreen = String(!entries[entries.length - 1].isIntersecting);
-    }, { rootMargin: "20% 0px" }).observe(clients);
   }
 })();
