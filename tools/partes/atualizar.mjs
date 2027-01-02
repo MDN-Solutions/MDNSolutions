@@ -26,7 +26,10 @@ function comPartes(html, pagina, partes = PARTES) {
     const achado = html.match(trecho);
     if (!achado) throw new Error(`${pagina.arquivo}: faltam os comentários da parte "${nome}"`);
     const linhas = [`<!-- parte: ${nome} (tools/partes; não mude aqui) -->`, ...montar(pagina).split("\n"), `<!-- fim: ${nome} -->`];
-    html = html.replace(trecho, () => linhas.map((l) => (l ? achado[1] + l : l)).join("\n"));
+    // dentro de um script nada é recuado: com o mesmo texto em toda página, a política de segurança leva uma impressão digital só
+    let noScript = false;
+    const recuar = (l) => { const solta = noScript; if (/<script\b/.test(l)) noScript = true; if (/<\/script>/.test(l)) noScript = false; return l && !solta ? achado[1] + l : l; };
+    html = html.replace(trecho, () => linhas.map(recuar).join("\n"));
   }
   return html;
 }

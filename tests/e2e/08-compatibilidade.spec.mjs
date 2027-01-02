@@ -198,12 +198,12 @@ const fluxosNovos = [
     const visto = []; await page.setViewportSize(CELULAR);
     for (const rota of ["/", "/catalogo/", "/demonstracoes/", "/duvidas/", "/criacao-de-sites-olinda-recife/", "/privacidade/"]) {
       await page.goto(BASE + rota); await page.waitForTimeout(700); const esperavam = await page.locator('[data-reveal-state="hidden"]').count();
-      for (let i = 0; i < 120; i++) { const fim = await page.evaluate(() => { scrollBy({ top: innerHeight * 0.7, behavior: "instant" }); return scrollY >= document.documentElement.scrollHeight - innerHeight - 2; }); await page.waitForTimeout(70); if (fim) break; }
+      for (let i = 0; i < 120; i++) { const fim = await page.evaluate(() => { scrollBy({ top: innerHeight * 0.7, behavior: "instant" }); return scrollY >= document.documentElement.scrollHeight - innerHeight - 2; }); await page.waitForTimeout(150); if (fim) break; } // mais de 120 ms entre um passo e outro: mais rápido que isso, as entradas são dispensadas
       await page.waitForTimeout(1600);
       const presos = await page.evaluate(() => [...document.querySelectorAll("[data-reveal], [data-enter], [data-reveal='itens'] > *, [data-enter='itens'] > *, .sobe > span, .split-line")].filter((e) => { const c = getComputedStyle(e); return e.getClientRects().length && (Number(c.opacity) < 0.99 || (e.matches(".sobe > span, .split-line") && c.transform !== "none" && Math.abs(new DOMMatrix(c.transform).m42) > 1)); }).map((e) => String(e.className).split(" ")[0]));
-      visto.push([rota, esperavam, presos]);
+      visto.push([rota, esperavam, presos, await page.locator('[data-reveal-state="shown"]').count()]);
     }
-    return { real: visto.map(([rota, n, p]) => `${rota}: ${n} entradas, presos ${p.length} ${p.slice(0, 4).join(", ")}`).join("; "), ok: visto.every(([, , p]) => !p.length) && visto[1][1] > 20 };
+    return { real: visto.map(([rota, n, p, e]) => `${rota}: ${n} esperavam, ${e} entraram, presos ${p.length} ${p.slice(0, 4).join(", ")}`).join("; "), ok: visto.every(([, , p]) => !p.length) && visto[1][1] > 20 && visto[1][3] > 20 };
   }]
 ];
 const numerar = (prefixo, num, nova) => (nova ? `COMP-1${prefixo.slice(-1)}${num}` : `${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"));

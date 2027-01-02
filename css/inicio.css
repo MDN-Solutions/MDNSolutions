@@ -210,7 +210,7 @@ html:active-view-transition-type(volta)::view-transition-group(cortina) { animat
 @keyframes mdn-cortina-cobre { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes mdn-cortina-sai { from { transform: translateY(0); } to { transform: translateY(-100%); visibility: hidden; } }
 @keyframes mdn-cortina-espera { to { opacity: 0.45; } }
-@keyframes mdn-fio { from { transform: scaleX(0); } to { transform: scaleX(0.9); } }
+@keyframes mdn-fio { from { transform: scaleX(0.12); } to { transform: scaleX(0.9); } }
 @keyframes mdn-cortina-passa { from { transform: translateY(calc(var(--de, 1) * 100%)); } to { transform: translateY(-100%); } }
 @keyframes mdn-cortina-passa-volta { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 @keyframes mdn-pagina-sai { to { transform: translateY(-9%); opacity: 0.45; } }

@@ -149,25 +149,27 @@ caso("ANI-010", { cat, descricao: "Quem chega ao catálogo pelo site vê o títu
   r(`troca ${v.modo}; cobriu o título: ${v.coberta}; na hora em que ele apareceu: ${v.y.join(", ")}; no fim: ${v.fim.join(", ")}`); expect(v.coberta).toBe(true); expect(v.y.at(-1)).toBeGreaterThan(20); expect(v.fim.every((y) => y === 0)).toBe(true);
 });
 
-caso("ANI-011", { cat, descricao: "O clique responde na hora com um fio de luz, a cortina passa de uma vez só e, ao voltar, desce; com a rede lenta, ela cobre a espera", pre: "Navegador com transição entre páginas (View Transitions). Achado em 02/01/2027: a cortina começava a subir no clique e congelava com 3% a 22% da altura, de 0,2 a 1,1 s, enquanto o navegador preparava a página.", proc: "Clicar num link do menu e medir o fio de luz e a altura da cortina quando a página antiga é trocada; ler o tipo da transição na ida e na volta. Depois, atrasar a resposta da página em 2,4 s e olhar a cortina no meio da espera", esperado: "Fio até o quarto quadro depois do clique; nenhum pedaço de cortina parado na página antiga; ida 'avanca', volta 'volta'; na espera longa a cortina cobre a tela e se abre quando a página chega; no fim está fora" }, async ({ page, r }) => {
+caso("ANI-011", { cat, descricao: "O clique responde na hora com um fio de luz, a cortina passa de uma vez só e, ao voltar, desce; com a rede lenta, ela cobre a espera", pre: "Navegador com transição entre páginas (View Transitions). Achado em 02/01/2027: a cortina começava a subir no clique e congelava com 3% a 22% da altura, de 0,2 a 1,1 s, enquanto o navegador preparava a página.", proc: "Clicar num link do menu e medir o fio de luz e a altura da cortina quando a página antiga é trocada; ler o tipo da transição na ida e na volta. Depois, atrasar a resposta da página em 2,4 s e olhar a cortina no meio da espera", esperado: "Fio visível já no primeiro quadro (mais de 10% da largura); nenhum pedaço de cortina parado na página antiga; ida 'avanca', volta 'volta'; na espera longa a cortina cobre a tela e se abre quando a página chega; no fim está fora" }, async ({ page, r }) => {
   await page.addInitScript(() => {
     addEventListener("pagereveal", (e) => { const t = e.viewTransition; window.__vt = { houve: !!t }; if (t) { setTimeout(() => { window.__vt.tipos = [...(t.types || [])]; window.__vt.de = document.documentElement.style.getPropertyValue("--de"); window.__vt.guardado = sessionStorage.getItem("mdn-cortina"); }); t.finished.then(() => { window.__vt.acabou = true; }); } });
     addEventListener("pageswap", () => { const c = document.querySelector(".curtain").getBoundingClientRect(); sessionStorage.setItem("teste-altura", (c.top / c.height).toFixed(3)); });
-    addEventListener("click", () => { const t0 = performance.now(); let n = 0; const v = () => { n += 1; const f = getComputedStyle(document.body, "::after"); if (f.content !== "none" && new DOMMatrix(f.transform).a > 0.02) { sessionStorage.setItem("teste-fio", String(Math.round(performance.now() - t0))); sessionStorage.setItem("teste-fio-quadro", String(n)); } else requestAnimationFrame(v); }; requestAnimationFrame(v);
+    addEventListener("click", () => { const t0 = performance.now();
+      // logo que o clique acaba de ser tratado, sem esperar quadro: numa máquina ocupada a página pode trocar antes do segundo
+      setTimeout(() => { const f = getComputedStyle(document.body, "::after"); sessionStorage.setItem("teste-fio", f.content === "none" ? "0" : String(Math.round(new DOMMatrix(f.transform).a * 100))); });
       sessionStorage.removeItem("teste-cobriu"); const k = () => { if (document.querySelector(".curtain").getBoundingClientRect().top <= 1) sessionStorage.setItem("teste-cobriu", String(Math.round(performance.now() - t0))); else requestAnimationFrame(k); }; requestAnimationFrame(k); }, true);
   });
   await abrir(page, HOME, DESKTOP); const nativa = await page.evaluate(() => document.documentElement.classList.contains("troca-nativa")); test.skip(!nativa, "este navegador não anima a troca entre páginas");
-  const chegou = async (rota) => { await page.waitForFunction((x) => location.pathname === x && window.__vt?.acabou, rota); return page.evaluate(() => ({ ...window.__vt, fio: Number(sessionStorage.getItem("teste-fio")), quadro: Number(sessionStorage.getItem("teste-fio-quadro")), altura: Number(sessionStorage.getItem("teste-altura")), cobriu: sessionStorage.getItem("teste-cobriu") })); };
+  const chegou = async (rota) => { await page.waitForFunction((x) => location.pathname === x && window.__vt?.acabou, rota); return page.evaluate(() => ({ ...window.__vt, fio: Number(sessionStorage.getItem("teste-fio")), altura: Number(sessionStorage.getItem("teste-altura")), cobriu: sessionStorage.getItem("teste-cobriu") })); };
   await page.waitForTimeout(1200); await page.locator(".header__nav-link", { hasText: "Soluções" }).click(); const ida = await chegou("/catalogo/"), fim = await cortina(page);
   await page.goBack(); const volta = await chegou("/"), fim2 = await cortina(page);
   await page.route("**/duvidas/", async (q) => { await new Promise((ok) => setTimeout(ok, 2400)); await q.continue(); });
   await page.locator(".header__nav-link", { hasText: "Dúvidas" }).click(); const lenta = await chegou("/duvidas/"), fim3 = await cortina(page);
-  r(`fio no ${ida.quadro}º quadro, ${ida.fio} ms depois do clique; na troca a cortina estava a ${Math.round((1 - ida.altura) * 100)}% da tela; ida ${ida.tipos}, volta ${volta.tipos}; rede lenta: a cortina cobriu a tela ${lenta.cobriu} ms depois do clique e recomeçou de ${lenta.de}; na tela depois: ${fim}, ${fim2}, ${fim3}`);
-  expect(ida.quadro).toBeGreaterThan(0); expect(ida.quadro).toBeLessThanOrEqual(4); expect(ida.altura, "pedaço de cortina parado na página antiga").toBeGreaterThan(0.99); expect(ida.tipos).toEqual(["avanca"]); expect(ida.guardado).toBe(null); expect(volta.tipos).toEqual(["volta"]);
+  r(`fio com ${ida.fio}% da largura no instante do clique; na troca a cortina estava a ${Math.round((1 - ida.altura) * 100)}% da tela; ida ${ida.tipos}, volta ${volta.tipos}; rede lenta: a cortina cobriu a tela ${lenta.cobriu} ms depois do clique e recomeçou de ${lenta.de}; na tela depois: ${fim}, ${fim2}, ${fim3}`);
+  expect(ida.fio).toBeGreaterThan(10); expect(ida.altura, "pedaço de cortina parado na página antiga").toBeGreaterThan(0.99); expect(ida.tipos).toEqual(["avanca"]); expect(ida.guardado).toBe(null); expect(volta.tipos).toEqual(["volta"]);
   expect(ida.cobriu, "página rápida não precisa da espera").toBe(null); expect(Number(lenta.cobriu)).toBeGreaterThan(300); expect(Number(lenta.cobriu)).toBeLessThan(1900); expect(Number(lenta.de)).toBeLessThan(0.02); expect([fim, fim2, fim3]).toEqual([false, false, false]);
 });
 
-caso("ANI-012", { cat, descricao: "Sem transição nativa, a cortina cobre a tela antes de trocar e se abre na página seguinte, também nas páginas de apoio", pre: "Chromium com a transição nativa desligada: o caminho do Firefox e do Safari antigo.", proc: "Ir da inicial à página de privacidade pelo rodapé e de lá às dúvidas pelo menu", esperado: "Cobre antes de trocar; a seguinte abre coberta e termina livre; nenhuma página fica de fora" }, async ({ page, r }) => {
+caso("ANI-012", { cat, descricao: "Sem transição nativa, a cortina cobre a tela antes de trocar e se abre na página seguinte, também nas páginas de apoio", pre: "Chromium com a transição nativa desligada: o caminho dos navegadores antigos (Chrome antes do 126, Safari antes do 18.2, Firefox antes do 162).", proc: "Ir da inicial à página de privacidade pelo rodapé e de lá às dúvidas pelo menu", esperado: "Cobre antes de trocar; a seguinte abre coberta e termina livre; nenhuma página fica de fora" }, async ({ page, r }) => {
   await page.addInitScript(() => { delete window.CSSViewTransitionRule; }); await abrir(page, HOME, DESKTOP); const visto = [];
   for (const [alvo, destino] of [[".footer__legais a", "/privacidade/"], [".header__nav-link[href='/duvidas/']", "/duvidas/"]]) {
     const link = page.locator(alvo).first(); await link.scrollIntoViewIfNeeded(); await page.waitForTimeout(900); await link.click();
@@ -353,4 +355,22 @@ caso("ANI-028", { cat, descricao: "O clique num link que ainda está entrando ch
   r(visto.map((v) => `${v.alvo} (${v.estado}): clique ${v.chegou ? "chegou" : "PERDIDO"}, andou ${v.apertado}px apertado e ${v.depois}px depois`).join(" | "));
   // o que já entrava pode andar entre a medida e o aperto (o teste leva alguns ms para chegar lá); o que esperava, não
   for (const v of visto) { expect(v.estado, `${v.alvo}: estado ao apertar`).toBe(v.esperado); expect(v.chegou, `${v.alvo}: clique`).toBe(true); expect(v.fim, v.alvo).toBe(1); expect(v.apertado, v.alvo).toBeLessThanOrEqual(2); if (v.estado === "hidden") expect(v.aoApertar, v.alvo).toBeLessThanOrEqual(2); }
+});
+
+caso("ANI-029", { cat, descricao: "Pelo teclado, o que recebe o foco já está inteiro: o bloco não aparece, some e entra de novo", pre: "Achado em 02/01/2027, percorrendo as páginas com Tab.", proc: "No catálogo (1440 e 390 px), em Dúvidas e em Olinda e Recife, ir de Tab em Tab até o fim e, por 450 ms depois de cada um, acompanhar a opacidade do bloco que recebeu o foco", esperado: "Nenhum bloco que espera a rolagem fica abaixo de 99% com o foco dentro; no fim, nada escondido" }, async ({ page, r }) => {
+  test.slow(); const visto = [], ruins = [];
+  for (const [rota, vp] of [[CATALOGO, DESKTOP], [CATALOGO, CELULAR], ["/duvidas/", DESKTOP], ["/criacao-de-sites-olinda-recife/", DESKTOP]]) {
+    await abrir(page, rota, vp); await page.waitForTimeout(1500); let paradas = 0, blocos = 0, antes = "";
+    for (let i = 0; i < 130; i += 1) {
+      await page.keyboard.press("Tab");
+      const v = await page.evaluate(async () => {
+        const e = document.activeElement; if (!e || e === document.body) return null; const bloco = e.closest("[data-reveal]"), onde = (e.textContent || e.getAttribute("aria-label") || e.name || "").trim().slice(0, 30), id = `${onde} ${Math.round(e.getBoundingClientRect().left)} ${[...document.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]")].indexOf(e)}`;
+        window.__vistos = window.__vistos || new WeakSet(); if (!bloco || window.__vistos.has(bloco)) return { id, menor: 1, onde }; window.__vistos.add(bloco); // só a primeira parada de cada bloco
+        let menor = 1; const t0 = performance.now(); while (performance.now() - t0 < 450) { await new Promise(requestAnimationFrame); let o = 1; for (let x = e; x && x !== bloco.parentElement; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); menor = Math.min(menor, o); } return { id, menor, onde, bloco: true };
+      });
+      if (!v || v.id === antes) break; antes = v.id; paradas += 1; if (v.bloco) blocos += 1; if (v.menor < 0.99) ruins.push(`${rota} ${vp.width}: ${v.onde} ${v.menor.toFixed(2)}`);
+    }
+    await descer(page); visto.push(`${rota} ${vp.width}: ${paradas} paradas, ${blocos} blocos acompanhados, presos ${(await presos(page)).length}`);
+  }
+  r(`${visto.join("; ")}; apagados com o foco: ${ruins.length ? ruins.slice(0, 8).join(", ") : "nenhum"}`); expect(ruins).toEqual([]); for (const v of visto) expect(v).toMatch(/presos 0$/);
 });

@@ -17,12 +17,12 @@
 
 /* ---------- 1. Troca de página ----------
    O clique (curtain-out, posta por js/main.js) tem resposta no mesmo instante. Como, depende do navegador:
-     - o que anima a troca entre páginas (View Transitions: Chrome, Edge e Safari recentes) sai do lugar na hora do clique. Um fio de luz
+     - o que anima a troca entre páginas (View Transitions: Chrome e Edge 126, Safari 18.2, Firefox 162) sai do lugar na hora do clique. Um fio de luz
        corre no alto da tela enquanto a página vem, e a cortina passa de uma vez só quando ela está pronta. Não adianta a cortina: ao
        receber a resposta, o navegador congela a página antiga até pintar a nova, e uma cortina no meio do caminho ficava parada ali.
        Se a resposta passa de 0,6 s, a cortina sobe e cobre a espera; a página nova continua de onde ela estava (--de: 1, embaixo; 0,
        cobrindo)
-     - nos outros (Firefox, Safari antigo) ela cobre a tela, a página troca e a seguinte abre coberta (curtain-in, posta no <head>)
+     - nos mais antigos ela cobre a tela, a página troca e a seguinte abre coberta (curtain-in, posta no <head>)
    Voltar pelo histórico faz o caminho contrário: a cortina desce. */
 .curtain {
   position: fixed;
@@ -92,7 +92,7 @@
 @keyframes mdn-cortina-cobre { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes mdn-cortina-sai { from { transform: translateY(0); } to { transform: translateY(-100%); visibility: hidden; } }
 @keyframes mdn-cortina-espera { to { opacity: 0.45; } }
-@keyframes mdn-fio { from { transform: scaleX(0); } to { transform: scaleX(0.9); } }
+@keyframes mdn-fio { from { transform: scaleX(0.12); } to { transform: scaleX(0.9); } } /* nasce já visível: num aparelho lento pode haver um quadro só antes da troca */
 /* a emenda entre as duas páginas vai escondida no meio da cortina: a posição dela é sempre a da cortina mais meia tela */
 @keyframes mdn-cortina-passa { from { transform: translateY(calc(var(--de, 1) * 100%)); } to { transform: translateY(-100%); } }
 @keyframes mdn-cortina-passa-volta { from { transform: translateY(-100%); } to { transform: translateY(100%); } }

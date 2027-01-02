@@ -258,7 +258,9 @@
       settled(el);
     };
     const place = (el) => {
+      const entering = el.dataset.revealState === "shown";
       el.removeAttribute("data-reveal-state"); // sem estado não há entrada: o bloco fica como o CSS dele manda
+      if (entering && el.getAnimations) el.getAnimations().forEach((move) => { if (move.transitionProperty) move.finish(); }); // a transição que já corria iria até o fim
       settled(el);
     };
     const showAll = () => pending.forEach((el) => show(el, 0));
@@ -291,6 +293,17 @@
     });
     window.addEventListener("scroll", measurePace, { passive: true });
     listen(calm, () => { if (calm.matches) showAll(); }); // ligou "reduzir movimento" com a página aberta
+    // quem anda de Tab em Tab não espera entrada: sem isto o bloco aparecia com o foco, sumia e entrava de novo.
+    // Só o foco do teclado: apertar com o mouse também dá foco, e o bloco pularia de baixo do ponteiro
+    document.addEventListener("focusin", (event) => {
+      let byKeyboard = true;
+      try { byKeyboard = event.target.matches(":focus-visible"); } catch (error) { /* navegador sem :focus-visible */ }
+      let block = byKeyboard && event.target.closest("[data-reveal-state]");
+      while (block) {
+        place(block);
+        block = block.parentElement && block.parentElement.closest("[data-reveal-state]");
+      }
+    });
     // no fim da página não há mais o que rolar: o que ficou nos últimos 8% da tela, que o observador de cima ignora, aparece
     if (footer) {
       const end = new IntersectionObserver((entries) => {
