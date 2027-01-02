@@ -3524,6 +3524,7 @@ transition: opacity 0.25s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 .cursor.is-view .cursor__label { opacity: 1; transform: none; }
 [data-magnetic] { translate: calc(var(--mag-x, 0) * 1px) calc(var(--mag-y, 0) * 1px); }
 .split-line-mask { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split-line-mask, [data-reveal], [data-enter] { overflow-anchor: none; }
 .tour {
 position: fixed;
 right: max(1rem, env(safe-area-inset-right));
