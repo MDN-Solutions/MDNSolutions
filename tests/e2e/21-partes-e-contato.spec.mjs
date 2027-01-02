@@ -95,6 +95,16 @@ caso("ROT-003", { cat, descricao: "Todo link tem endereço, inclusive os que os 
   r(visto.join(" | "));
 });
 
+caso("ROT-004", { cat, descricao: "Botão de contorno tem o mesmo desenho em link e em <button>, em todas as páginas", proc: "Ler o fundo de cada .button e comparar com o que o navegador dá a um <button> sem estilo", esperado: "Nenhum com o cinza do navegador" }, async ({ page, r }) => {
+  const visto = [];
+  for (const rota of ROTAS) {
+    await abrirPagina(page, rota, DESKTOP);
+    const v = await page.evaluate(() => { const cru = document.createElement("button"); cru.style.cssText = "all: revert"; document.body.append(cru); const padrao = getComputedStyle(cru).backgroundColor; cru.remove(); const todos = [...document.querySelectorAll(".button")]; return { total: todos.length, ruins: todos.filter((e) => getComputedStyle(e).backgroundColor === padrao).map((e) => e.textContent.replace(/\s+/g, " ").trim()) }; });
+    visto.push(`${rota} ${v.total} botões, ${v.ruins.join(", ") || "todos certos"}`); expect.soft(v.total, rota).toBeGreaterThan(0); expect.soft(v.ruins, rota).toEqual([]);
+  }
+  r(visto.join(" | "));
+});
+
 // ---------- Contato sempre à mão no celular ----------
 
 for (const [id, vp] of [["FLU-001", CELULAR], ["FLU-002", { width: 360, height: 800 }], ["FLU-003", { width: 768, height: 1024 }]]) {
