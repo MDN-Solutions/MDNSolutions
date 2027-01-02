@@ -12,9 +12,16 @@ Como uma mudança sai do ramo e chega a quem visita, e o que fazer quando algo d
 5. Abra o site e confira a página que mudou. Pelo GitHub: *Actions* → *QA do site* → *Run workflow* roda também as verificações de
    produção, que só leem.
 
-Quem decide se o domínio acompanha a `main` sozinho é a opção *Auto-assign Custom Production Domains*, nas configurações do projeto. Promover
-depois de um *Instant Rollback* também religa esse acompanhamento. Se ele estiver ligado, ative antes a regra abaixo: sem ela, uma versão
-reprovada vai ao ar.
+## Quem leva a versão ao domínio
+
+Hoje é uma pessoa, no passo 4. A Vercel também pode fazer isso sozinha, de dois jeitos:
+
+- **Com trava (recomendado).** Em *Settings* → *Environments* → *Production*, ligue *Auto-assign Custom Production Domains*. Em *Settings* →
+  *Build and Deployment* → *Deployment Checks* → *Add Checks* → *GitHub*, escolha **testes**. O domínio só muda quando esse teste passa. Numa
+  urgência, *Force Promote*, na página da versão, ignora a trava. Referência: <https://vercel.com/docs/deployment-checks>.
+- **Sem trava.** Com a primeira opção ligada e mais nada, toda versão da `main` vai ao ar, mesmo reprovada. Não use sem a regra abaixo.
+
+Promover uma versão depois de um *Instant Rollback* religa essa opção. Confira como ela ficou.
 
 ## Regra na main
 
@@ -26,8 +33,10 @@ fez. Espere o resultado do teste logo depois.
 
 ## Voltar atrás
 
-No painel da Vercel: *Deployments* → a versão que estava boa → *Promote to Production*. Leva segundos e não mexe no código. Depois,
-desfaça a mudança com *Revert* no pull request, para a `main` e o site contarem a mesma história.
+No painel da Vercel, na página do projeto: *Instant Rollback* → a versão anterior → *Confirm Rollback*. Leva segundos e não mexe no código. No
+plano Hobby só dá para voltar à versão imediatamente anterior (<https://vercel.com/docs/instant-rollback>). A partir daí o domínio deixa de
+acompanhar a `main`. Depois, desfaça a mudança com *Revert* no pull request, para a `main` e o site contarem a mesma história, e promova essa
+versão.
 
 ## Vigia
 
