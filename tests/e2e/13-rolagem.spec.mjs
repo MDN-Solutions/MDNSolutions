@@ -192,3 +192,27 @@ caso("GES-005", { cat, descricao: "Os três desenhos do processo se fazem com a 
   r(`começo: ${inicio}; fim: ${fim}; movimento reduzido: ${JSON.stringify(parado)}`);
   expect(inicio).toContain("100%"); expect(parado.every(([c, w]) => c === "none" && w > 200)).toBe(true);
 });
+
+caso("GES-006", { cat, descricao: "Clicar num botão de uma cena que ainda entra, ou já sai da tela: o clique vale e a página não salta", proc: "Em 1440×900, com cada cena fixa a um terço de tela de se prender e, depois, de sair, apertar e soltar o mouse em todo link e botão visível dela; por fim, chegar ao primeiro projeto com Tab", esperado: "Todo clique chega ao controle apertado, com a rolagem parada. Com o teclado, a página ainda leva o projeto inteiro para a tela" }, async ({ page, r }) => {
+  await abrir(page, HOME, DESKTOP); await page.waitForFunction(() => window.MDNLenis && window.MDNMotion.core.list.some((s) => s.pinned));
+  // os cliques são só contados: nenhuma janela abre, nenhum site de cliente é chamado
+  await page.evaluate(() => { window.cliques = []; addEventListener("click", (e) => { window.cliques.push(e.target); e.preventDefault(); e.stopImmediatePropagation(); }, true); });
+  const ir = async (y) => { await page.evaluate((v) => { document.activeElement.blur(); window.MDNLenis.scrollTo(v, { immediate: true, force: true }); }, y); await page.waitForTimeout(300); };
+  const ponto = (i) => page.evaluate((k) => { const e = window.alvos[k], q = e.getBoundingClientRect(), x = q.left + q.width / 2, y = (Math.max(q.top, 88) + Math.min(q.bottom, innerHeight)) / 2; window.cliques.length = 0; return e.contains(document.elementFromPoint(x, y)) ? { x, y, rolagem: scrollY } : null; }, i);
+  const cenas = await page.evaluate(() => { const c = window.MDNMotion.core, fim = document.documentElement.scrollHeight - innerHeight; return c.list.filter((s) => s.enabled && s.pinned).flatMap((s) => [[s.name, "entrando", c.start(s) - innerHeight * 0.35], [s.name, "saindo", c.start(s) + c.storyLength(s) + innerHeight * 0.3]]).filter(([, , y]) => y > 0 && y < fim); });
+  const visto = {}, ruins = []; let total = 0;
+  for (const [cena, quando, y] of cenas) {
+    await ir(y); const n = await page.evaluate((nome) => { window.alvos = [...window.MDNMotion.core.list.find((s) => s.name === nome).el.querySelectorAll("a[href], button")]; return window.alvos.length; }, cena);
+    for (let i = 0; i < n; i++) {
+      if (!await ponto(i)) continue;
+      await ir(y); const p = await ponto(i); if (!p) continue;
+      await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.up(); total++; visto[`${cena} ${quando}`] = (visto[`${cena} ${quando}`] || 0) + 1;
+      const v = await page.evaluate((k) => ({ certo: window.cliques.some((t) => window.alvos[k].contains(t)), rolagem: scrollY, nome: (window.alvos[k].getAttribute("aria-label") || window.alvos[k].textContent || window.alvos[k].className).trim().replace(/\s+/g, " ").slice(0, 30) }), i);
+      if (!v.certo || Math.abs(v.rolagem - p.rolagem) > 2) ruins.push(`${cena} ${quando}, "${v.nome}": página andou ${Math.round(v.rolagem - p.rolagem)}px, clique ${v.certo ? "certo" : "perdido"}`);
+    }
+  }
+  await ir(cenas.find(([c]) => c === "projects")[2]); await page.locator("#projetos .rail-nav__link").last().focus(); await page.keyboard.press("Tab");
+  const teclado = await page.evaluate(() => { const c = window.MDNMotion.core; return { foco: document.activeElement.closest("[data-rail-panel]")?.id, longe: Math.round(Math.abs(scrollY - c.stationTop(c.list.find((s) => s.name === "projects"), 0))) }; });
+  r(`${total} cliques (${Object.entries(visto).map(([c, n]) => `${c} ${n}`).join(", ")}); com problema: ${ruins.length}${ruins.length ? ` → ${ruins.slice(0, 6).join("; ")}` : ""}; com Tab: ${JSON.stringify(teclado)}`);
+  expect(ruins).toEqual([]); expect(visto["projects entrando"]).toBeGreaterThan(2); expect(visto["closing saindo"]).toBeGreaterThan(2); expect(teclado.foco).toBe("trio-vilela"); expect(teclado.longe).toBeLessThanOrEqual(3);
+});
