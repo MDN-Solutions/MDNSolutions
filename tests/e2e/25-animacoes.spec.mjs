@@ -385,9 +385,9 @@ caso("ANI-030", { cat, descricao: "Cartões de projeto respondem ao foco do tecl
   const foco = await card.evaluate((e) => ({
     outline: getComputedStyle(e).outlineStyle,
     sombra: getComputedStyle(e).boxShadow,
-    imagem: getComputedStyle(e.querySelector(".project__media > img")).transform,
+    imagem: new DOMMatrix(getComputedStyle(e.querySelector(".project__media > img")).transform).a,
   }));
-  const imagemFocada = new DOMMatrix(foco.imagem).a;
+  const imagemFocada = foco.imagem;
   expect(foco.outline).toBe("solid");
   expect(foco.sombra).not.toBe("none");
   expect(imagemFocada).toBeGreaterThan(1);
