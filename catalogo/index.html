@@ -73,10 +73,31 @@
   <link rel="expect" href="#solucoes" blocking="render">
   <link rel="stylesheet" href="/assets/shared/tokens.css">
   <link rel="stylesheet" href="/assets/shared/partes.css">
+  <link rel="stylesheet" href="/assets/shared/movimento.css">
   <link rel="stylesheet" href="/catalogo/assets/css/catalogo.css">
   <script>document.documentElement.className = document.documentElement.className.replace("no-js", "js");</script>
   <link rel="stylesheet" href="/assets/premium/premium.css">
-  <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
+  <!-- parte: chegada (tools/partes; não mude aqui) -->
+  <script>(function (w, d) {
+    if (!w.matchMedia || w.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if ("onpagereveal" in w && "CSSViewTransitionRule" in w) {
+      d.classList.add("troca-nativa");
+      w.addEventListener("pagereveal", function (e) {
+        var t = e.viewTransition, a = w.navigation && w.navigation.activation, de = null;
+        try { de = sessionStorage.getItem("mdn-cortina"); sessionStorage.removeItem("mdn-cortina"); } catch (x) { /* sem armazenamento */ }
+        if (!t) return;
+        if (t.types) t.types.add(a && a.navigationType === "traverse" && a.from && a.entry && a.entry.index < a.from.index ? "volta" : "avanca");
+        if (de) d.style.setProperty("--de", Number(de) || 0); else d.style.removeProperty("--de");
+        d.classList.add("chegou");
+      });
+      return;
+    }
+    try {
+      var de = document.referrer && new URL(document.referrer), n = performance.getEntriesByType("navigation")[0], p = function (c) { return c.replace(/\/index\.html$/, "/").replace(/\/?$/, "/"); };
+      if (de && de.origin === location.origin && p(de.pathname) !== p(location.pathname) && (!n || n.type === "navigate")) d.classList.add("curtain-in");
+    } catch (e) { /* sem referência: abre direto */ }
+  })(window, document.documentElement);</script>
+  <!-- fim: chegada -->
   <script src="/js/main.js" defer></script>
   <script src="/catalogo/assets/js/catalogo.js" defer></script>
   <script src="/assets/vendor/gsap.min.js" defer></script>
@@ -87,7 +108,9 @@
   <script src="/assets/premium/funcoes.js" defer></script>
 </head>
 <body>
+  <!-- parte: cortina (tools/partes; não mude aqui) -->
   <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
+  <!-- fim: cortina -->
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <svg class="visually-hidden" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <!-- Ícones: Lucide (lucide.dev), licença ISC -->
@@ -171,35 +194,36 @@
 
   <main id="conteudo">
     <section class="hero" id="inicio" aria-labelledby="hero-titulo">
-      <div class="hero__scene" aria-hidden="true">
+      <div class="hero__scene" data-olhar aria-hidden="true">
         <div class="hero__ring"></div>
         <div class="hero__floor"></div>
         <div class="hero__orb hero__orb--a"></div>
         <div class="hero__orb hero__orb--b"></div>
       </div>
       <div class="container hero__inner" data-parada="Início">
-        <nav class="trilha" aria-label="Você está em">
+        <nav class="trilha" data-enter style="--d:0" aria-label="Você está em">
           <ol>
             <li><a href="/">Início</a></li>
             <li aria-current="page">Soluções</li>
           </ol>
         </nav>
-        <img class="hero__logo" src="/catalogo/assets/img/logo-192.webp" width="80" height="80" alt="" data-enter style="--d:0">
+        <img class="hero__logo" src="/catalogo/assets/img/logo-192.webp" width="80" height="80" alt="" data-enter="marca" style="--d:0">
         <h1 class="hero__sobre" id="hero-titulo" data-enter style="--d:1">Soluções digitais para negócios locais</h1>
-        <p class="hero__title" data-enter style="--d:1"><span>Tecnologia que aproxima.</span> <span>Soluções que transformam.</span></p>
-        <p class="hero__lead" data-enter style="--d:2">Desenvolvemos soluções digitais que ajudam empresas a crescer, organizar seus processos e se conectar melhor com seus clientes.</p>
-        <div class="hero__actions" data-enter style="--d:3">
+        <p class="hero__title"><span class="visually-hidden">Tecnologia que aproxima. Soluções que transformam.</span>
+          <span aria-hidden="true"><span class="hero__frase"><span class="sobe" style="--i:0.4"><span>Tecnologia</span></span> <span class="sobe" style="--i:1.4"><span>que</span></span> <span class="sobe" style="--i:2.4"><span>aproxima.</span></span></span> <span class="hero__frase"><span class="sobe" style="--i:3.4"><span>Soluções</span></span> <span class="sobe" style="--i:4.4"><span>que</span></span> <span class="sobe" style="--i:5.4"><span>transformam.</span></span></span></span></p>
+        <p class="hero__lead" data-enter="texto" style="--d:4">Desenvolvemos soluções digitais que ajudam empresas a crescer, organizar seus processos e se conectar melhor com seus clientes.</p>
+        <div class="hero__actions" data-enter="itens" style="--d:5">
           <a class="button button--primary" href="#solucoes">
             Ver as soluções
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg>
+            <svg class="icon icon--desce" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg>
           </a>
           <a class="button button--secondary" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20conversar%20sobre%20uma%20solu%C3%A7%C3%A3o." target="_blank" rel="noopener noreferrer">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg>
             Falar no WhatsApp<span class="visually-hidden"> (abre em nova aba)</span>
           </a>
         </div>
-        <nav class="atalhos" aria-label="Nesta página" data-enter style="--d:4">
-          <ul role="list">
+        <nav class="atalhos" aria-label="Nesta página">
+          <ul role="list" data-enter="itens" style="--d:6">
             <li><a href="#presenca">Presença digital</a></li>
             <li><a href="#sistemas">Sistemas e gestão</a></li>
             <li><a href="#mdn-flow">MDN Flow</a></li>
@@ -226,12 +250,12 @@
       <div class="container">
         <div class="section-head">
           <h2 class="section-head__title" id="solucoes-titulo">Soluções</h2>
-          <p class="section-head__desc">Toque em uma solução para pedir orçamento. <span data-com-js>Quer mais de uma? Use o + e monte um pedido só. </span>Valores sob consulta: <a href="/duvidas/#preco-de-um-site">veja o que muda o valor</a>.</p>
-          <p class="section-head__desc section-head__teste"><a href="/demonstracoes/">Teste um site, um catálogo, uma agenda e um painel</a> com o nome do seu negócio.</p>
+          <p class="section-head__desc" data-reveal="up">Toque em uma solução para pedir orçamento. <span data-com-js>Quer mais de uma? Use o + e monte um pedido só. </span>Valores sob consulta: <a href="/duvidas/#preco-de-um-site">veja o que muda o valor</a>.</p>
+          <p class="section-head__desc section-head__teste" data-reveal="up"><a href="/demonstracoes/">Teste um site, um catálogo, uma agenda e um painel</a> com o nome do seu negócio.</p>
           <!-- Escondido até o JavaScript assumir (data-com-js); quem marca as sugestões é assets/premium/pedido.js. -->
           <div class="guia" data-guia data-com-js>
-            <p class="guia__pergunta" id="guia-pergunta">Qual é o seu negócio?</p>
-            <div class="guia__opcoes" role="group" aria-labelledby="guia-pergunta">
+            <p class="guia__pergunta" data-reveal="up" id="guia-pergunta">Qual é o seu negócio?</p>
+            <div class="guia__opcoes" data-reveal="itens" role="group" aria-labelledby="guia-pergunta">
               <button type="button" class="guia__opcao" data-negocio="salao" aria-pressed="false">Salão ou estética</button>
               <button type="button" class="guia__opcao" data-negocio="loja" aria-pressed="false">Loja</button>
               <button type="button" class="guia__opcao" data-negocio="comida" aria-pressed="false">Restaurante ou lanchonete</button>
@@ -248,7 +272,7 @@
           <!-- A -->
           <section class="area" id="presenca" aria-labelledby="presenca-titulo">
             <div class="area__grid" data-parada="Presença digital">
-            <div class="area__head">
+            <div class="area__head" data-reveal="itens">
               <p class="area__letter" aria-hidden="true">A</p>
               <h3 class="area__title" id="presenca-titulo">Presença digital</h3>
               <p class="area__desc">Sua empresa encontrada, bem apresentada e fácil de contatar.</p>
@@ -256,7 +280,7 @@
               <div class="previa" aria-hidden="true"></div>
             </div>
             <div class="area__body">
-              <ul class="svc-list" role="list" data-sem-flutuante>
+              <ul class="svc-list" data-reveal-filhos="linha" role="list" data-sem-flutuante>
                 <li data-solucao="landing" data-nome="Landing page" data-solucao-ao-lado><a class="svc" href="/orcamento/#landing" data-orcamento="landing" data-origem="catalogo">
                   <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-landing"></use></svg></span>
                   <span class="svc__text"><span class="svc__name">Landing pages</span><span class="svc__desc">Para campanhas, lançamentos e captar clientes.</span></span>
@@ -282,7 +306,7 @@
                   <span class="visually-hidden">Pedir orçamento de domínio e publicação</span>
                 </a></li>
               </ul>
-              <div class="domain">
+              <div class="domain" data-reveal="cartao" data-spotlight="luz">
                 <ul class="domain__pair" role="list">
                   <li><strong>Domínio</strong><span>O endereço da empresa na internet, como <span class="nowrap">www.suaempresa.com.br</span>.</span></li>
                   <li><strong>Hospedagem</strong><span>O que mantém o site disponível para os clientes.</span></li>
@@ -297,13 +321,13 @@
           <!-- B -->
           <section class="area" id="sistemas" aria-labelledby="sistemas-titulo">
             <div class="area__grid" data-parada="Sistemas e gestão">
-            <div class="area__head">
+            <div class="area__head" data-reveal="itens">
               <p class="area__letter" aria-hidden="true">B</p>
               <h3 class="area__title" id="sistemas-titulo">Sistemas e gestão</h3>
               <p class="area__desc">Ferramentas sob medida para organizar a rotina e os números do negócio.</p>
               <div class="previa" aria-hidden="true"></div>
             </div>
-            <ul class="svc-list" role="list" data-sem-flutuante>
+            <ul class="svc-list" data-reveal-filhos="linha" role="list" data-sem-flutuante>
               <li data-solucao="sistema" data-nome="Sistema personalizado" data-solucao-ao-lado><a class="svc" href="/orcamento/#sistema" data-orcamento="sistema" data-origem="catalogo">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-blocks"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Sistemas personalizados</span><span class="svc__desc">Feitos para o processo da sua empresa.</span></span>
@@ -331,12 +355,12 @@
             </ul>
             </div>
 
-            <article class="flow" id="mdn-flow" data-parada="MDN Flow" aria-labelledby="flow-titulo">
+            <article class="flow" data-reveal="cartao" data-spotlight="luz" id="mdn-flow" data-parada="MDN Flow" aria-labelledby="flow-titulo">
               <div class="flow__copy">
                 <span class="tag tag--solid">Produto próprio da MDN</span>
                 <h4 class="flow__title" id="flow-titulo">MDN Flow: controle financeiro e fluxo de caixa</h4>
                 <p class="flow__desc">Desenvolvido pela MDN para registrar o que entra e o que sai e mostrar o saldo do negócio.</p>
-                <ul class="check-list" role="list">
+                <ul class="check-list" role="list" data-reveal="up">
                   <li>Receitas e despesas</li>
                   <li>Saldo e resultado do período</li>
                   <li>Valores a receber e a pagar</li>
@@ -366,13 +390,13 @@
           <!-- C -->
           <section class="area" id="comunicacao" aria-labelledby="comunicacao-titulo">
             <div class="area__grid" data-parada="Comunicação e conexão">
-            <div class="area__head">
+            <div class="area__head" data-reveal="itens">
               <p class="area__letter" aria-hidden="true">C</p>
               <h3 class="area__title" id="comunicacao-titulo">Comunicação e conexão</h3>
               <p class="area__desc">Menos passos entre o cliente e a sua empresa: ele toca, escaneia ou clica e já está falando com você.</p>
               <div class="previa" aria-hidden="true"></div>
             </div>
-            <ul class="svc-list" role="list" data-sem-flutuante>
+            <ul class="svc-list" data-reveal-filhos="linha" role="list" data-sem-flutuante>
               <li data-solucao="whatsapp" data-nome="Integração com WhatsApp" data-solucao-ao-lado><a class="svc" href="/orcamento/#whatsapp" data-orcamento="whatsapp" data-origem="catalogo">
                 <span class="svc__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg></span>
                 <span class="svc__text"><span class="svc__name">Integração com WhatsApp</span><span class="svc__desc">Botões que abrem a conversa com a mensagem pronta.</span></span>
@@ -422,14 +446,14 @@
     <section class="section" id="projetos" data-parada="Projetos" aria-labelledby="projetos-titulo">
       <div class="container">
         <div class="section-head">
-          <p class="area__letter" aria-hidden="true">D</p>
+          <p class="area__letter" data-reveal="up" aria-hidden="true">D</p>
           <h2 class="section-head__title" id="projetos-titulo">Nossos projetos</h2>
-          <p class="section-head__desc">Trabalhos reais da MDN, com capturas das telas publicadas.</p>
+          <p class="section-head__desc" data-reveal="up">Trabalhos reais da MDN, com capturas das telas publicadas.</p>
         </div>
-        <ul class="projects" role="list">
-          <li><article class="project" aria-labelledby="p-monique" data-project data-id="studio-monique-marques" style="--p: 205 168 108">
+        <ul class="projects" data-reveal-filhos="cartao" role="list">
+          <li><article class="project" data-spotlight="luz" aria-labelledby="p-monique" data-project data-id="studio-monique-marques" style="--p: 205 168 108">
             <div class="project__media">
-              <img src="/assets/projects/monique-desktop-960.webp" srcset="/assets/projects/monique-desktop-720.webp 720w, /assets/projects/monique-desktop-960.webp 960w, /assets/projects/monique-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Studio Monique Marques no computador">
+              <img data-descobre src="/assets/projects/monique-desktop-960.webp" srcset="/assets/projects/monique-desktop-720.webp 720w, /assets/projects/monique-desktop-960.webp 960w, /assets/projects/monique-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Studio Monique Marques no computador">
               <div class="project__phone"><img src="/assets/projects/monique-mobile-390.webp" srcset="/assets/projects/monique-mobile-200.webp 200w, /assets/projects/monique-mobile-390.webp 390w, /assets/projects/monique-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
               <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
@@ -443,9 +467,9 @@
               </div>
             </div>
           </article></li>
-          <li><article class="project" aria-labelledby="p-tiopet" data-project data-id="tio-pet" style="--p: 74 150 222">
+          <li><article class="project" data-spotlight="luz" aria-labelledby="p-tiopet" data-project data-id="tio-pet" style="--p: 74 150 222">
             <div class="project__media">
-              <img src="/assets/projects/tiopet-desktop-960.webp" srcset="/assets/projects/tiopet-desktop-720.webp 720w, /assets/projects/tiopet-desktop-960.webp 960w, /assets/projects/tiopet-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Tio Pet no computador">
+              <img data-descobre src="/assets/projects/tiopet-desktop-960.webp" srcset="/assets/projects/tiopet-desktop-720.webp 720w, /assets/projects/tiopet-desktop-960.webp 960w, /assets/projects/tiopet-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Tio Pet no computador">
               <div class="project__phone"><img src="/assets/projects/tiopet-mobile-390.webp" srcset="/assets/projects/tiopet-mobile-200.webp 200w, /assets/projects/tiopet-mobile-390.webp 390w, /assets/projects/tiopet-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
               <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
@@ -459,9 +483,9 @@
               </div>
             </div>
           </article></li>
-          <li><article class="project" aria-labelledby="p-trio" data-project data-id="trio-vilela" style="--p: 226 172 44">
+          <li><article class="project" data-spotlight="luz" aria-labelledby="p-trio" data-project data-id="trio-vilela" style="--p: 226 172 44">
             <div class="project__media">
-              <img src="/assets/projects/trio-desktop-960.webp" srcset="/assets/projects/trio-desktop-720.webp 720w, /assets/projects/trio-desktop-960.webp 960w, /assets/projects/trio-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Trio Vilela no computador">
+              <img data-descobre src="/assets/projects/trio-desktop-960.webp" srcset="/assets/projects/trio-desktop-720.webp 720w, /assets/projects/trio-desktop-960.webp 960w, /assets/projects/trio-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Site do Trio Vilela no computador">
               <div class="project__phone"><img src="/assets/projects/trio-mobile-390.webp" srcset="/assets/projects/trio-mobile-200.webp 200w, /assets/projects/trio-mobile-390.webp 390w, /assets/projects/trio-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
               <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
@@ -475,9 +499,9 @@
               </div>
             </div>
           </article></li>
-          <li><article class="project" aria-labelledby="p-make" data-project data-id="make-express" style="--p: 232 52 138">
+          <li><article class="project" data-spotlight="luz" aria-labelledby="p-make" data-project data-id="make-express" style="--p: 232 52 138">
             <div class="project__media">
-              <img src="/assets/projects/makeexpress-desktop-960.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w, /assets/projects/makeexpress-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Loja online da Make Express no computador">
+              <img data-descobre src="/assets/projects/makeexpress-desktop-960.webp" srcset="/assets/projects/makeexpress-desktop-720.webp 720w, /assets/projects/makeexpress-desktop-960.webp 960w, /assets/projects/makeexpress-desktop-1600.webp 1600w" sizes="(min-width: 1024px) 480px, (min-width: 640px) 46vw, 92vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Loja online da Make Express no computador">
               <div class="project__phone"><img src="/assets/projects/makeexpress-mobile-390.webp" srcset="/assets/projects/makeexpress-mobile-200.webp 200w, /assets/projects/makeexpress-mobile-390.webp 390w, /assets/projects/makeexpress-mobile-780.webp 780w" sizes="120px" width="390" height="844" loading="lazy" decoding="async" alt=""></div>
               <button class="project__open" type="button" data-visor data-cursor="Explorar" tabindex="-1" aria-hidden="true" data-com-js></button>
             </div>
@@ -493,13 +517,13 @@
           </article></li>
         </ul>
         <div class="projects__outros">
-          <h3 class="projects__subtitulo" id="projetos-outros">Produto próprio e demonstração</h3>
-          <p class="section-head__desc">O MDN Flow é um sistema da própria MDN. O cadastro é um exemplo do que dá para fazer, com dados inventados.</p>
+          <h3 class="projects__subtitulo" data-reveal="up" id="projetos-outros">Produto próprio e demonstração</h3>
+          <p class="section-head__desc" data-reveal="up">O MDN Flow é um sistema da própria MDN. O cadastro é um exemplo do que dá para fazer, com dados inventados.</p>
         </div>
-        <ul class="projects" role="list" aria-labelledby="projetos-outros">
-          <li><article class="project" aria-labelledby="p-flow">
+        <ul class="projects" data-reveal-filhos="cartao" role="list" aria-labelledby="projetos-outros">
+          <li><article class="project" data-spotlight="luz" aria-labelledby="p-flow">
             <div class="project__media">
-              <img src="/assets/flow/flow-exemplo-900.webp" width="900" height="417" loading="lazy" decoding="async" style="object-position:left top" alt="Tela do MDN Flow">
+              <img data-descobre src="/assets/flow/flow-exemplo-900.webp" width="900" height="417" loading="lazy" decoding="async" style="object-position:left top" alt="Tela do MDN Flow">
             </div>
             <div class="project__body">
               <p class="project__cat">Sistema financeiro</p>
@@ -508,9 +532,9 @@
               <a class="link-arrow project__all" href="#mdn-flow"><span>Ver recursos</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg></a>
             </div>
           </article></li>
-          <li><article class="project" aria-labelledby="p-cadastro">
+          <li><article class="project" data-spotlight="luz" aria-labelledby="p-cadastro">
             <div class="project__media">
-              <div class="mock" role="img" aria-label="Demonstração conceitual de um site de cadastro com formulário e lista de clientes. Dados fictícios.">
+              <div class="mock" data-descobre role="img" aria-label="Demonstração conceitual de um site de cadastro com formulário e lista de clientes. Dados fictícios.">
                 <p class="mock__title" aria-hidden="true">Novo cliente</p>
                 <div class="mock__row" aria-hidden="true"><b>Ana Souza</b><span>Consultoria</span></div>
                 <div class="mock__row" aria-hidden="true"><b>Carlos Lima</b><span>Manutenção</span></div>
@@ -531,12 +555,12 @@
     <section class="section nfc" id="nfc" data-parada="Placas NFC" aria-labelledby="nfc-titulo">
       <div class="container">
         <div class="nfc__head">
-          <span class="tag tag--solid">Produto MDN</span>
+          <span class="tag tag--solid" data-reveal="up">Produto MDN</span>
           <h2 class="nfc__title" id="nfc-titulo">Conecte seu negócio com apenas um toque.</h2>
-          <p class="nfc__desc">Placas NFC com QR Code para facilitar o acesso dos seus clientes ao Google, Instagram e WhatsApp.</p>
+          <p class="nfc__desc" data-reveal="up">Placas NFC com QR Code para facilitar o acesso dos seus clientes ao Google, Instagram e WhatsApp.</p>
         </div>
 
-        <ul class="models" role="list" aria-label="Modelos de placa NFC" tabindex="0">
+        <ul class="models" data-reveal-filhos="cartao" role="list" aria-label="Modelos de placa NFC" tabindex="0">
           <li>
             <figure class="model">
               <div class="model__photo"><img src="/catalogo/assets/img/nfc/google.webp" width="800" height="854" loading="lazy" decoding="async" alt="Placa NFC modelo Google Avaliações"></div>
@@ -559,7 +583,7 @@
         <p class="models__hint" aria-hidden="true">Deslize para ver os três modelos.</p>
 
         <!-- Simulação do toque: a placa e o celular são desenhados por assets/premium/nfc.js quando a seção chega perto. -->
-        <div class="toque" data-toque data-com-js role="group" aria-labelledby="toque-titulo">
+        <div class="toque" data-reveal="cartao" data-toque data-com-js role="group" aria-labelledby="toque-titulo">
           <div class="toque__texto">
             <h3 class="toque__titulo" id="toque-titulo">Veja o que acontece no toque</h3>
             <p class="toque__desc">Escolha a placa e encoste o celular nela. É uma simulação: na placa de verdade abre a página da sua empresa.</p>
@@ -574,7 +598,7 @@
           <div class="toque__palco" aria-hidden="true"></div>
         </div>
 
-        <div class="buy" data-sem-flutuante>
+        <div class="buy" data-reveal="up" data-sem-flutuante>
           <p class="price"><span class="price__label">Valor</span><span class="price__value">R$ 79,90</span></p>
           <a class="button button--action" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20tenho%20interesse%20nas%20placas%20NFC%20da%20MDN%20Solutions%20por%20R%24%2079%2C90." target="_blank" rel="noopener noreferrer">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg>
@@ -588,22 +612,22 @@
     <section class="section contact" id="contato" data-sem-flutuante data-parada="Seu orçamento" aria-labelledby="contato-titulo">
       <div class="container contact__inner">
         <h2 class="contact__title" id="contato-titulo">Vamos desenvolver algo para o seu negócio?</h2>
-        <p class="contact__desc">Conte o que você precisa. A conversa começa no WhatsApp, sem compromisso.</p>
-        <div class="contact__actions">
+        <p class="contact__desc" data-reveal="up">Conte o que você precisa. A conversa começa no WhatsApp, sem compromisso.</p>
+        <div class="contact__actions" data-reveal="up">
           <a class="button button--action" href="/orcamento/" data-orcamento="" data-origem="contato">Pedir orçamento</a>
           <a class="button button--secondary" href="https://wa.me/5581998576040?text=Ol%C3%A1%2C%20vim%20pelo%20cat%C3%A1logo%20da%20MDN%20Solutions%20e%20quero%20conversar%20sobre%20uma%20solu%C3%A7%C3%A3o." target="_blank" rel="noopener noreferrer">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-whatsapp"></use></svg>
             Falar no WhatsApp<span class="visually-hidden"> (abre em nova aba)</span>
           </a>
         </div>
-        <p class="contact__outros">
+        <p class="contact__outros" data-reveal="up">
           <a href="/duvidas/">Tirar dúvidas antes</a>
           <a href="https://wa.me/5581998576040?text=Ol%C3%A1%21%20J%C3%A1%20sou%20cliente%20da%20MDN%20Solutions%20e%20preciso%20de%20ajuda%20com%20o%20meu%20projeto." target="_blank" rel="noopener noreferrer" data-cliente>Já sou cliente<span class="visually-hidden"> (abre o WhatsApp em nova aba)</span></a>
           <a href="https://www.instagram.com/mdnsolutions/" target="_blank" rel="noopener noreferrer">@mdnsolutions<span class="visually-hidden"> no Instagram (abre em nova aba)</span></a>
         </p>
         <p class="quote__falha">O formulário não carregou. Você pode <a href="/orcamento/" data-orcamento="" data-origem="contato">responder em etapas</a> ou falar no WhatsApp, pelos botões acima.</p>
         <!-- O botão de enviar só funciona depois que catalogo.js assume o formulário: antes disso, o texto iria perdido para o WhatsApp -->
-        <form class="quote" id="orcamento" action="https://wa.me/5581998576040" method="get" target="_blank" novalidate data-wa-form aria-labelledby="orcamento-titulo">
+        <form class="quote" data-reveal="cartao" id="orcamento" action="https://wa.me/5581998576040" method="get" target="_blank" novalidate data-wa-form aria-labelledby="orcamento-titulo">
           <h3 class="quote__title" id="orcamento-titulo">Ou escreva tudo de uma vez</h3>
           <p class="quote__hint">Campos com * são obrigatórios. Nada é enviado daqui: o texto só vai para o WhatsApp quando você abrir a conversa.</p>
           <div class="field">
@@ -679,7 +703,7 @@
 
   <!-- parte: rodape (tools/partes; não mude aqui) -->
   <footer class="footer" data-sem-flutuante data-parada="Fim da página">
-    <div class="container footer__grid">
+    <div class="container footer__grid" data-reveal="itens">
       <div class="footer__brand-column">
         <a class="footer__brand" href="/">
           <span class="footer__mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" loading="lazy" /></span>

@@ -81,11 +81,32 @@
     <script>(function (d) { d.classList.add("com-funcoes"); addEventListener("error", function (e) { if (/\/bancada\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes"); }, true); })(document.documentElement);</script>
     <link rel="stylesheet" href="/assets/shared/tokens.css" />
     <link rel="stylesheet" href="/assets/shared/partes.css" />
+    <link rel="stylesheet" href="/assets/shared/movimento.css" />
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/demonstracoes/assets/css/pagina.css" />
     <link rel="stylesheet" href="/demonstracoes/assets/css/exemplos.css" />
     <link rel="stylesheet" href="/assets/premium/premium.css" />
-    <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
+    <!-- parte: chegada (tools/partes; não mude aqui) -->
+    <script>(function (w, d) {
+      if (!w.matchMedia || w.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if ("onpagereveal" in w && "CSSViewTransitionRule" in w) {
+        d.classList.add("troca-nativa");
+        w.addEventListener("pagereveal", function (e) {
+          var t = e.viewTransition, a = w.navigation && w.navigation.activation, de = null;
+          try { de = sessionStorage.getItem("mdn-cortina"); sessionStorage.removeItem("mdn-cortina"); } catch (x) { /* sem armazenamento */ }
+          if (!t) return;
+          if (t.types) t.types.add(a && a.navigationType === "traverse" && a.from && a.entry && a.entry.index < a.from.index ? "volta" : "avanca");
+          if (de) d.style.setProperty("--de", Number(de) || 0); else d.style.removeProperty("--de");
+          d.classList.add("chegou");
+        });
+        return;
+      }
+      try {
+        var de = document.referrer && new URL(document.referrer), n = performance.getEntriesByType("navigation")[0], p = function (c) { return c.replace(/\/index\.html$/, "/").replace(/\/?$/, "/"); };
+        if (de && de.origin === location.origin && p(de.pathname) !== p(location.pathname) && (!n || n.type === "navigate")) d.classList.add("curtain-in");
+      } catch (e) { /* sem referência: abre direto */ }
+    })(window, document.documentElement);</script>
+    <!-- fim: chegada -->
     <script src="/js/main.js" defer></script>
     <script src="/assets/vendor/gsap.min.js" defer></script>
     <script src="/assets/vendor/SplitText.min.js" defer></script>
@@ -96,7 +117,9 @@
     <script src="/demonstracoes/assets/js/comparador.js" type="module"></script>
   </head>
   <body>
+    <!-- parte: cortina (tools/partes; não mude aqui) -->
     <div class="curtain" aria-hidden="true"><span class="curtain__mark">MDN <b>Solutions</b></span></div>
+    <!-- fim: cortina -->
     <!-- Ícones: Lucide (lucide.dev), licença ISC -->
     <svg hidden>
       <symbol id="icon-arrow-up-right" viewBox="0 0 24 24">
@@ -169,16 +192,16 @@
       <section class="bancada" id="bancada" data-bancada data-sem-flutuante aria-labelledby="bancada-titulo">
         <div class="container bancada__topo">
           <div>
-            <nav class="trilha" aria-label="Você está em">
+            <nav class="trilha" data-enter aria-label="Você está em">
               <ol>
                 <li><a href="/">Início</a></li>
                 <li aria-current="page">Demonstrações</li>
               </ol>
             </nav>
-            <h1 class="bancada__titulo" id="bancada-titulo">Teste com o nome do seu negócio.</h1>
-            <p class="bancada__texto">Site, catálogo, agenda e painel que funcionam aqui mesmo, com dados inventados. Pode mexer à vontade.</p>
+            <h1 class="bancada__titulo" data-enter="titulo" style="--d: 1" id="bancada-titulo">Teste com o nome do seu negócio.</h1>
+            <p class="bancada__texto" data-enter="texto" style="--d: 3">Site, catálogo, agenda e painel que funcionam aqui mesmo, com dados inventados. Pode mexer à vontade.</p>
           </div>
-          <div class="bancada__lado" data-com-js>
+          <div class="bancada__lado" data-enter style="--d: 4" data-com-js>
             <p class="convite" data-convite>Primeira vez aqui? <button class="convite__botao" type="button" data-guia>Veja em 4 passos</button></p>
             <!-- quem chega por um link compartilhado (#ideia=…); o texto vem de bancada.js. data-titulo e data-texto: para quem já tinha
                  uma ideia, recebeu outra e voltou à página sem o link -->
@@ -386,15 +409,15 @@
         <div class="container">
           <header class="section-head">
             <h2 class="section-title" id="comparar-titulo">Qual solução combina com o seu caso?</h2>
-            <p class="lead">Cada uma resolve um problema diferente. Marque as que quer ver lado&nbsp;a&nbsp;lado.</p>
+            <p class="lead" data-reveal="up">Cada uma resolve um problema diferente. Marque as que quer ver lado&nbsp;a&nbsp;lado.</p>
           </header>
-          <div class="comparador__escolha" role="group" aria-label="Soluções para comparar" data-com-js>
+          <div class="comparador__escolha" data-reveal="itens" role="group" aria-label="Soluções para comparar" data-com-js>
             <button class="comparador__opcao" type="button" data-comparar="landing" aria-pressed="true">Landing page</button>
             <button class="comparador__opcao" type="button" data-comparar="site" aria-pressed="true">Site profissional</button>
             <button class="comparador__opcao" type="button" data-comparar="catalogo" aria-pressed="true">Catálogo digital</button>
             <button class="comparador__opcao" type="button" data-comparar="sistema" aria-pressed="true">Sistema personalizado</button>
           </div>
-          <div class="comparador__mesa">
+          <div class="comparador__mesa" data-reveal="cartao">
             <table class="comparador__tabela">
               <caption class="visually-hidden">Comparação entre landing page, site profissional, catálogo digital e sistema personalizado</caption>
               <thead>
@@ -473,7 +496,7 @@
             <p class="comparador__vazio" data-vazio hidden>Marque pelo menos uma solução para ver a comparação.</p>
             <p class="visually-hidden" role="status" data-comparando></p>
           </div>
-          <p class="comparador__nota">Isto é uma orientação, não um pacote fechado. O que entra em cada projeto é combinado no orçamento, e os valores são sob consulta.</p>
+          <p class="comparador__nota" data-reveal="up">Isto é uma orientação, não um pacote fechado. O que entra em cada projeto é combinado no orçamento, e os valores são sob consulta.</p>
         </div>
       </section>
 
@@ -484,7 +507,7 @@
         <div class="container">
           <h2 class="section-title" id="real-titulo">Daqui sai a conversa. O projeto nasce do seu negócio.</h2>
           <div class="real__mesa">
-            <div class="cotejo" data-cotejo data-com-js data-sem-flutuante>
+            <div class="cotejo" data-reveal="cartao" data-cotejo data-com-js data-sem-flutuante>
               <div class="cotejo__quadro" style="--corte: 100%" data-cotejo-quadro>
                 <img class="cotejo__real" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="1600" height="1000" data-cotejo-real />
                 <div class="cotejo__teste" aria-hidden="true" data-cotejo-teste></div>
@@ -495,7 +518,7 @@
               </div>
               <p class="cotejo__nota" role="status" data-cotejo-nota>Arraste para comparar.</p>
             </div>
-            <div class="real__feitos">
+            <div class="real__feitos" data-reveal="up">
               <h3 class="real__lado">Quatro que já estão no ar</h3>
               <ul class="feitos" role="list">
                 <li>
@@ -529,7 +552,7 @@
               </ul>
             </div>
           </div>
-          <div class="real__lados">
+          <div class="real__lados" data-reveal="up">
             <div>
               <h3 class="real__lado">Nesta página</h3>
               <ul class="real__lista">
@@ -552,7 +575,7 @@
 
       <!-- ==================== PRÓXIMO PASSO ==================== -->
       <section class="section proximo" data-sem-flutuante aria-labelledby="proximo-titulo">
-        <div class="container proximo__caixa">
+        <div class="container proximo__caixa" data-reveal="cartao">
           <h2 class="section-title" id="proximo-titulo">Vamos fazer o&nbsp;do&nbsp;seu negócio?</h2>
           <p class="lead">Responda algumas perguntas rápidas e a mensagem do orçamento sai pronta. Você confere antes de enviar.</p>
           <div class="proximo__acoes">
@@ -571,7 +594,7 @@
 
     <!-- parte: rodape (tools/partes; não mude aqui) -->
     <footer class="footer" data-sem-flutuante data-parada="Fim da página">
-      <div class="container footer__grid">
+      <div class="container footer__grid" data-reveal="itens">
         <div class="footer__brand-column">
           <a class="footer__brand" href="/">
             <span class="footer__mark"><img class="logo" src="/assets/img/logo-256.webp" alt="" width="256" height="256" loading="lazy" /></span>

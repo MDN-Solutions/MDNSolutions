@@ -9,6 +9,7 @@
   <link rel="icon" href="/assets/img/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/img/favicon-64.png" sizes="64x64" type="image/png">
   <link rel="stylesheet" href="/assets/shared/tokens.css" />
+  <link rel="stylesheet" href="/assets/shared/movimento.css" />
     <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -28,10 +29,10 @@
 </head>
 <body>
   <main>
-    <img src="/assets/img/logo-256.webp" width="72" height="72" alt="MDN Solutions">
-    <h1>Página não encontrada</h1>
-    <p>O endereço pode ter mudado ou estar escrito de outro jeito. Escolha um caminho abaixo.</p>
-    <nav aria-label="Caminhos">
+    <img data-enter="marca" src="/assets/img/logo-256.webp" width="72" height="72" alt="MDN Solutions">
+    <h1 data-enter="titulo" style="--d: 1">Página não encontrada</h1>
+    <p data-enter="texto" style="--d: 3">O endereço pode ter mudado ou estar escrito de outro jeito. Escolha um caminho abaixo.</p>
+    <nav aria-label="Caminhos" data-enter="itens" style="--d: 4">
       <a class="primary" href="/">Ir para o início</a>
       <a href="/catalogo/">Ver as soluções</a>
       <a href="/duvidas/">Tirar dúvidas</a>

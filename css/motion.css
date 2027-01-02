@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Movimento extra: entradas escalonadas, micro-interações, anéis da seção Sobre e barra de progresso
+   Movimento que só a página inicial tem: detalhes das entradas, anéis da seção Sobre e barra de progresso.
+   O que é de todas as páginas (entradas, troca de página, botões e links) está em assets/shared/movimento.css.
    Tudo fica dentro de prefers-reduced-motion: no-preference. Nada repete para sempre:
    as animações em ciclo duram no máximo ~5 s (WCAG 2.2.2). Para desligar a camada inteira,
    remova este arquivo do index.html.
@@ -85,38 +86,6 @@
     .service:hover .service__icon {
       translate: 0 -3px;
       rotate: -5deg;
-    }
-  }
-
-  /* ---------- Botões: brilho que atravessa e seta que avança ---------- */
-  .button--primary {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  .button--primary::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    z-index: -1;
-    width: 45%;
-    background: linear-gradient(100deg, transparent, rgb(var(--c-violet) / 0.35), transparent);
-    translate: -130% 0;
-  }
-
-  @media (hover: hover) {
-    .button--primary:hover::before {
-      translate: 330% 0;
-      transition: translate 0.8s var(--ease-out);
-    }
-
-    .button .icon {
-      transition: translate var(--dur) var(--ease-out);
-    }
-
-    .button:hover .icon {
-      translate: 2px -2px;
     }
   }
 

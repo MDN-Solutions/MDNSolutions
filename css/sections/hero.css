@@ -103,8 +103,59 @@
   letter-spacing: -0.045em;
 }
 
-.hero__title span {
+.hero__title > span {
   display: block;
+}
+
+/* "sob medida" medido: a linha violeta se estica embaixo dele quando o título pousa */
+.hero__mark {
+  position: relative;
+  white-space: nowrap;
+}
+
+.hero__mark::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.04em 0.1em 0;
+  height: 0.05em;
+  border-radius: 1em;
+  background: linear-gradient(90deg, rgb(var(--c-violet)), var(--mdn-violet-soft));
+  transform-origin: left;
+}
+
+/* Indicador de rolagem: só onde o palco é fixo e sobra chão embaixo; sai assim que a pessoa rola */
+.hero__role {
+  display: none;
+}
+
+@media (min-width: 60em) and (min-height: 40em) {
+  html[data-scenes="pin"] .hero__role {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: 0.625rem;
+    color: var(--c-chalk);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    translate: -50% 0;
+    pointer-events: none;
+    transition: opacity var(--mdn-dur-base) ease;
+  }
+
+  .hero__role::after {
+    content: "";
+    width: 1px;
+    height: 2.75rem;
+    background: linear-gradient(var(--mdn-violet-soft), transparent);
+    transform-origin: top;
+  }
+
+  .header[data-solid="true"] ~ main .hero__role {
+    opacity: 0;
+  }
 }
 
 .hero__subtitle {
@@ -279,19 +330,43 @@
 }
 
 /* ---------- Entrada (uma vez; some com movimento reduzido) ----------
-   Só deslizamento, sem opacity: o título precisa estar visível desde o primeiro quadro. */
+   O título sobe linha a linha (.sobe, em assets/shared/movimento.css). O resto só desliza, sem opacity: o subtítulo é o maior texto
+   do primeiro quadro, e esconder ele atrasa o que o Google mede como "maior conteúdo pintado". */
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero__title,
   .hero__subtitle,
   .hero__actions,
   .hero__recent {
     animation: hero-slide 0.8s var(--ease-out) backwards;
   }
 
-  .hero__subtitle { animation-delay: 70ms; }
-  .hero__actions { animation-delay: 140ms; }
-  .hero__recent { animation-delay: 210ms; }
+  .hero__subtitle { animation-delay: calc(var(--t0) + 120ms); }
+  .hero__actions { animation-delay: calc(var(--t0) + 200ms); }
+  .hero__recent { animation-delay: calc(var(--t0) + 280ms); }
+
+  /* os quatro projetos recentes pousam um depois do outro */
+  .hero__recent-list > * { animation: mdn-entra var(--mdn-dur-slow) var(--mdn-ease-out) calc(var(--t0) + 320ms) backwards; }
+  .hero__recent-list > :nth-child(2) { animation-delay: calc(var(--t0) + 390ms); }
+  .hero__recent-list > :nth-child(3) { animation-delay: calc(var(--t0) + 460ms); }
+  .hero__recent-list > :nth-child(4) { animation-delay: calc(var(--t0) + 530ms); }
+
+  .hero__mark::after { animation: hero-mede 0.9s var(--mdn-ease-out) calc(var(--t0) + 780ms) backwards; }
+
+  /* três voltas, menos de cinco segundos: depois a linha descansa (WCAG 2.2.2) */
+  .hero__role { animation: mdn-entra var(--mdn-dur-slow) var(--mdn-ease-out) calc(var(--t0) + 900ms) backwards; }
+  .hero__role::after { animation: hero-desce 1.4s var(--mdn-ease-in-out) calc(var(--t0) + 1s) 3 backwards; }
+}
+
+@keyframes hero-mede {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes hero-desce {
+  0% { transform: scaleY(0); }
+  55% { transform: scaleY(1); opacity: 1; }
+  100% { transform: translateY(70%) scaleY(0.3); opacity: 0; }
 }
 
 @keyframes hero-slide {

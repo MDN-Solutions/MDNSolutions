@@ -5,10 +5,10 @@
  *  1. Rolagem suave (Lenis), conversando com o motor de cenas (que só lê window.scrollY) e com a
  *     rolagem automática (window.MDNLenis).
  *  2. Âncoras suaves que atualizam o endereço; o link "Pular para o conteúdo" continua nativo.
- *  3. Cortina na ida e volta entre a página inicial e o catálogo (a volta é CSS: classe curtain-in no <head>).
- *  4. Cursor que segue o mouse e botões magnéticos (só mouse). O rótulo vem do HTML: data-cursor="Explorar" no que abre algo.
+ *  3. Cursor que segue o mouse e botões magnéticos (só mouse). O rótulo vem do HTML: data-cursor="Explorar" no que abre algo.
+ *  4. Luz: um brilho acompanha o ponteiro dentro dos cartões [data-spotlight], e a cena da abertura ([data-olhar]) muda de ângulo.
  *  5. Títulos revelados linha a linha ao entrar na tela.
- * O hero 3D da página inicial fica em js/motion/hero.js.
+ * O hero 3D da página inicial fica em js/motion/hero.js; a troca de página e as entradas por rolagem, em js/main.js.
  * Com "reduzir movimento" nada disso roda e o site fica como antes (só a conferência da chegada por âncora continua).
  */
 (function () {
@@ -99,39 +99,24 @@
       window.scrollTo({ top: antes, behavior: "instant" });
       return topo;
     };
+    // ao chegar, o título do destino acusa: com a tela andando sozinha, é fácil perder de vista onde se parou
+    const acusar = () => {
+      const titulo = alvo.querySelector(".area__head, .section-head, .nfc__head, .flow__copy");
+      if (!titulo || titulo.closest("[data-pin]")) return; // nas cenas fixas da inicial o título já tem a entrada dele
+      titulo.setAttribute("data-destaque", "");
+      window.setTimeout(() => titulo.removeAttribute("data-destaque"), 1400);
+    };
     const topo = medir();
     lenis.scrollTo(topo, {
       duration: 1.15, force: true,
       // se algo mudou de altura no caminho (imagem, aviso), termina no lugar certo
-      onComplete: () => { const agora = medir(); if (Math.abs(agora - topo) > 4 && Math.abs(window.scrollY - topo) < 4) lenis.scrollTo(agora, { duration: 0.45, force: true }); }
+      onComplete: () => { const agora = medir(); acusar(); if (Math.abs(agora - topo) > 4 && Math.abs(window.scrollY - topo) < 4) lenis.scrollTo(agora, { duration: 0.45, force: true }); }
     });
     if (nucleo) nucleo.request();
     if (location.hash !== "#" + id) history.pushState(null, "", id ? "#" + id : location.pathname);
   });
 
-  // 3. Cortina: cobre a tela antes de trocar de página
-  const cortina = document.querySelector(".curtain");
-  const pagina = (caminho) => caminho.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
-  document.addEventListener("click", (event) => {
-    if (!cortina || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest("a[href]:not([data-orcamento])"); // idem: as etapas abrem na própria página
-    if (!link || link.target || link.hasAttribute("download")) return;
-    const destino = new URL(link.href, location.href);
-    if (destino.origin !== location.origin || pagina(destino.pathname) === pagina(location.pathname)) return;
-    event.preventDefault();
-    root.classList.remove("curtain-in");
-    root.classList.add("curtain-out");
-    const ir = () => { window.location.href = destino.href; };
-    const reserva = window.setTimeout(ir, 900);
-    gsap.fromTo(cortina, { y: 0, yPercent: 100 }, { y: 0, yPercent: 0, duration: 0.55, ease: "expo.inOut", onComplete: () => { window.clearTimeout(reserva); ir(); } });
-  });
-  window.addEventListener("pageshow", (event) => {
-    if (!event.persisted || !cortina) return; // voltar pelo histórico (bfcache): tira a cortina
-    root.classList.remove("curtain-out", "curtain-in");
-    gsap.set(cortina, { clearProps: "transform" });
-  });
-
-  // 4. Cursor e botões magnéticos
+  // 3. Cursor e botões magnéticos
   if (mouse) {
     const cursor = document.createElement("div");
     cursor.className = "cursor";
@@ -186,12 +171,50 @@
         gsap.to(botao, { "--mag-x": 0, "--mag-y": 0, duration: 0.8, ease: "elastic.out(1, 0.45)" });
       });
     });
+
+    // 4. Luz. Um ouvinte só para todos os cartões; a posição é escrita uma vez por quadro, e a caixa do cartão só é medida de novo
+    // quando ele muda ou a página rola.
+    document.querySelectorAll('[data-spotlight="luz"]').forEach((cartao) => {
+      const luz = document.createElement("span");
+      luz.className = "luz";
+      luz.setAttribute("aria-hidden", "true");
+      cartao.prepend(luz);
+    });
+    let aceso = null, caixa = null, passo = 0, lx = 0, ly = 0;
+    const iluminar = () => {
+      passo = 0;
+      if (!aceso) return;
+      caixa = caixa || aceso.getBoundingClientRect();
+      aceso.style.setProperty("--mx", `${Math.round(lx - caixa.left)}px`);
+      aceso.style.setProperty("--my", `${Math.round(ly - caixa.top)}px`);
+    };
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const cartao = e.target.closest ? e.target.closest("[data-spotlight]") : null;
+      if (cartao !== aceso) { aceso = cartao; caixa = null; }
+      lx = e.clientX; ly = e.clientY;
+      if (aceso && !passo) passo = window.requestAnimationFrame(iluminar);
+    }, { passive: true });
+    window.addEventListener("scroll", () => { caixa = null; }, { passive: true });
+
+    // a cena muda de ângulo com o ponteiro, e o brilho das esferas vira para ele (catalogo.css)
+    document.querySelectorAll("[data-olhar]").forEach((cena) => {
+      const olharX = gsap.quickTo(cena, "--olhar-x", { duration: 1.1, ease: "power3" });
+      const olharY = gsap.quickTo(cena, "--olhar-y", { duration: 1.1, ease: "power3" });
+      const palco = cena.parentElement;
+      palco.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        olharX((e.clientX / window.innerWidth) * 2 - 1);
+        olharY((e.clientY / window.innerHeight) * 2 - 1);
+      }, { passive: true });
+      palco.addEventListener("pointerleave", () => { olharX(0); olharY(0); });
+    });
   }
 
   // 5. Títulos que sobem linha a linha
   if (window.SplitText) {
     gsap.registerPlugin(window.SplitText);
-    const titulos = document.querySelectorAll(".hero__title:not(#hero-title), .section-title:not([data-reveal]), .section-head__title, .nfc__title, .flow__title, .quote__title, .contact__title:not(:has(.w))");
+    const titulos = document.querySelectorAll(".section-title:not([data-reveal]), .section-head__title, .nfc__title, .flow__title, .quote__title, .contact__title:not(:has(.w))");
     // Títulos que a rolagem pulou (de baixo da tela direto para cima dela, sem passar pela área visível)
     // não geram aviso do IntersectionObserver: um único ouvinte de rolagem os põe no lugar e depois se desliga.
     const pendentes = new Map();
@@ -216,6 +239,7 @@
         autoSplit: true,
         aria: "auto",
         onSplit(self) {
+          if (reduzir.matches) return null; // a opção foi ligada antes de a fonte chegar: as linhas já nascem no lugar
           animacao = gsap.from(self.lines, { yPercent: 108, duration: 0.95, ease: "expo.out", stagger: 0.09, paused: !visto });
           return animacao;
         }
@@ -231,5 +255,7 @@
       // pulado pela rolagem: ninguém o viu entrar, então fica no lugar sem animação
       pendentes.set(titulo, () => { visto = true; if (animacao) animacao.progress(1); observador.disconnect(); });
     });
+    // ligou "reduzir movimento" com a página aberta: os títulos que ainda esperavam vão para o lugar
+    reduzir.addEventListener("change", () => { if (reduzir.matches) { pendentes.forEach((concluir) => concluir()); pendentes.clear(); parar(); } });
   }
 })();

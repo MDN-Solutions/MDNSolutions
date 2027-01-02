@@ -11,7 +11,7 @@
  *  - Orçamento          a[data-orcamento]: perguntas em etapas          → orcamento.js (no clique; sem ele, vale o endereço do link,
  *                       /orcamento/, que abre as etapas sozinha e aceita soluções e negócio no endereço: /orcamento/#pet,site)
  *  - Profundidade       catálogo                                        → profundidade.js (no primeiro gesto de rolagem)
- *  - Pausa              [data-pausa] no catálogo: para o que anda sozinho → aqui mesmo
+ *  - O que anda sozinho [data-esteira] (logos da inicial) e [data-pausa], o botão que para → aqui mesmo
  *  - Gestos e desenhos  cenas da página inicial                         → /js/motion/gestures.js e process-art.js
  * Sem JavaScript os botões não aparecem (data-com-js) e ficam os links normais. Com ele, tudo já está no HTML com o tamanho
  * final: os módulos chegam depois sem empurrar a página.
@@ -112,13 +112,36 @@
   const prova = document.querySelector("[data-prova]");
   aoChegarPerto(prova, () => modulo("prova").then((m) => m.iniciar(prova)).catch(falha));
 
-  /* ---------- Pausar o que anda sozinho: faixa, anel e esferas do catálogo ---------- */
+  /* ---------- O que anda sozinho: serviços, anel e esferas no catálogo; logos dos clientes na inicial ---------- */
+  // A lista de clientes vem uma vez só no HTML. Para dar a volta sem emenda ela precisa de cópias que cubram a tela: são desenho,
+  // escondidas de quem ouve a página. --volta é a largura de uma lista; 71 px por segundo é o ritmo de sempre.
+  const esteira = document.querySelector("[data-esteira]");
+  if (esteira && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const trilho = esteira.querySelector(".clients__track"), lista = trilho.firstElementChild;
+    const montar = () => {
+      const volta = lista.getBoundingClientRect().width;
+      if (!volta) return;
+      for (let n = Math.ceil(esteira.clientWidth / volta) + 1 - trilho.children.length; n > 0; n -= 1) {
+        const copia = lista.cloneNode(true);
+        copia.setAttribute("aria-hidden", "true");
+        copia.querySelectorAll("img").forEach((img) => { img.alt = ""; });
+        trilho.append(copia);
+      }
+      trilho.style.setProperty("--volta", volta.toFixed(2));
+      trilho.style.setProperty("--volta-s", `${(volta / 71).toFixed(1)}s`);
+      esteira.setAttribute("data-anda", "");
+    };
+    // só quando ela está a uma tela de distância: montar na carga buscava os logos cedo e custava meia dúzia de pedidos à abertura
+    aoChegarPerto(esteira, () => { montar(); if ("ResizeObserver" in window) new ResizeObserver(montar).observe(esteira); });
+  }
+
   const pausa = document.querySelector("[data-pausa]");
   if (pausa) {
-    pausa.addEventListener("click", () => { pausa.querySelector("span").textContent = raiz.toggleAttribute("data-parado") ? "Continuar as animações" : "Pausar as animações"; });
+    const nome = pausa.querySelector("span"), pausar = nome.textContent;
+    pausa.addEventListener("click", () => { nome.textContent = raiz.toggleAttribute("data-parado") ? pausar.replace("Pausar", "Continuar") : pausar; });
     if ("IntersectionObserver" in window) { // fora da tela também param: não gastam bateria à toa
       const vigia = new IntersectionObserver((r) => r.forEach((x) => x.target.toggleAttribute("data-fora", !x.isIntersecting)));
-      document.querySelectorAll(".hero, .faixa").forEach((el) => vigia.observe(el));
+      document.querySelectorAll(".hero:has(.hero__ring), .faixa").forEach((el) => vigia.observe(el));
     }
   }
 
