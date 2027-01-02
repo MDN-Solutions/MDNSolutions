@@ -52,12 +52,15 @@ caso("VIT-003", { cat, descricao: "Sem JavaScript ou com menos movimento, nada a
   expect(nomes.every((n) => n === "none")).toBe(true); expect(Object.values(reduzido).every((e) => e === "nenhuma")).toBe(true); expect([botao, botao2]).toEqual([false, false]);
 });
 
-caso("VIT-004", { cat, descricao: "Página inicial: cada logo de cliente aparece uma vez, parado e inteiro", proc: "Em 320, 390, 768 e 1440 px, ler os logos do bloco de clientes", esperado: "5 logos, todos carregados, com nome, sem repetição, sem animação e dentro da tela" }, async ({ page, r }) => {
-  const visto = [];
+// Este caso exigia os logos parados: a faixa tinha perdido a volta porque faltava um botão de pausa. O botão veio, a volta voltou (ANI-019).
+caso("VIT-004", { cat, descricao: "Página inicial: quem ouve recebe cada logo uma vez; com menos movimento, eles ficam parados e inteiros", proc: "Em 320, 390, 768 e 1440 px: com movimento, contar os logos fora das cópias; com 'reduzir movimento', ler a posição, a repetição e as animações", esperado: "5 logos com nome, sem repetir; parados, todos dentro da tela" }, async ({ page, r }) => {
+  const visto = [], ler = () => page.evaluate(() => { const s = document.querySelector(".clients"), imgs = [...s.querySelectorAll("img")].filter((i) => !i.closest("[aria-hidden='true']")); return { nomes: imgs.map((i) => i.alt), unicos: new Set(imgs.map((i) => i.src)).size, total: s.querySelectorAll("img").length, animacoes: s.getAnimations({ subtree: true }).length, fora: imgs.filter((i) => { const c = i.getBoundingClientRect(); return c.left < 0 || c.right > innerWidth; }).length }; });
   for (const width of [320, 390, 768, 1440]) {
-    await abrir(page, HOME, { width, height: 900 }); await levar(page, ".clients"); await page.waitForFunction(() => [...document.querySelectorAll(".clients img")].every((i) => i.complete && i.naturalWidth));
-    const v = await page.evaluate(() => { const s = document.querySelector(".clients"), imgs = [...s.querySelectorAll("img")]; return { nomes: imgs.map((i) => i.alt), unicos: new Set(imgs.map((i) => i.src)).size, animacoes: s.getAnimations({ subtree: true }).length, fora: imgs.filter((i) => { const c = i.getBoundingClientRect(); return c.left < 0 || c.right > innerWidth; }).length }; });
-    visto.push(`${width}px: ${JSON.stringify(v)}`); expect([v.nomes.length, v.unicos, v.animacoes, v.fora]).toEqual([5, 5, 0, 0]); expect(v.nomes.every(Boolean)).toBe(true);
+    await page.emulateMedia({ reducedMotion: "no-preference" }); await abrir(page, HOME, { width, height: 900 }); await levar(page, ".clients"); await expect(page.locator("[data-esteira][data-anda]")).toBeVisible(); const anda = await ler();
+    await page.emulateMedia({ reducedMotion: "reduce" }); await abrir(page, HOME, { width, height: 900 }); await levar(page, ".clients"); await page.waitForFunction(() => [...document.querySelectorAll(".clients img")].every((i) => i.complete && i.naturalWidth)); const para = await ler();
+    visto.push(`${width}px: andando ${anda.nomes.length} de ${anda.total} (${anda.nomes.join(", ")}); parados ${JSON.stringify(para)}`);
+    expect([anda.nomes.length, anda.unicos]).toEqual([5, 5]); expect(anda.nomes.every(Boolean)).toBe(true); expect(anda.total).toBeGreaterThan(5);
+    expect([para.nomes.length, para.unicos, para.total, para.animacoes, para.fora]).toEqual([5, 5, 5, 0, 0]); expect(para.nomes.every(Boolean)).toBe(true);
   }
   r(visto.join(" | "));
 });
