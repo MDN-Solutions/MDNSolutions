@@ -344,8 +344,8 @@ a:hover { color: var(--white); }
   .project:focus-within .project__media > img { transform: scale(1.03); }
   .project:focus-within .project__phone { transform: translateY(-6px); }
   .project:active {
-    scale: 0.992;
-    transition: scale 120ms var(--mdn-ease-out);
+    border-color: var(--purple-2);
+    box-shadow: inset 0 0 0 1px rgb(179 156 255 / 0.38), 0 16px 34px -24px rgb(var(--p) / 0.65);
   }
 }
 .project__body { display: grid; gap: var(--s2); align-content: start; justify-items: start; padding: var(--s5); }
