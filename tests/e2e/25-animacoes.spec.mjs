@@ -394,18 +394,31 @@ caso("ANI-030", { cat, descricao: "Cartões de projeto respondem ao foco do tecl
 
   const caixa = await card.boundingBox();
   await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+  await page.waitForTimeout(180);
+  const bordaEmRepouso = await card.evaluate((e) => getComputedStyle(e).borderTopColor);
+  const antesPressionar = await card.boundingBox();
   await page.mouse.down();
   await page.waitForTimeout(50);
-  const escala = await card.evaluate((e) => getComputedStyle(e).scale);
+  const pressionado = await card.evaluate((e) => ({
+    borda: getComputedStyle(e).borderTopColor,
+    sombra: getComputedStyle(e).boxShadow,
+  }));
+  const durantePressionar = await card.boundingBox();
   await page.mouse.up();
-  expect(Number.parseFloat(escala)).toBeLessThan(1);
+  const deslocamento = Math.max(
+    Math.abs(durantePressionar.x - antesPressionar.x),
+    Math.abs(durantePressionar.y - antesPressionar.y),
+    Math.abs(durantePressionar.width - antesPressionar.width),
+    Math.abs(durantePressionar.height - antesPressionar.height),
+  );
+  expect(pressionado.borda).not.toBe(bordaEmRepouso);
+  expect(pressionado.sombra).not.toBe("none");
+  expect(deslocamento).toBeLessThanOrEqual(1);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   const calmo = await card.evaluate((e) => ({
-    escala: getComputedStyle(e).scale,
     imagem: getComputedStyle(e.querySelector(".project__media > img")).transform,
   }));
-  expect(calmo.escala).toBe("none");
   expect(calmo.imagem).toBe("none");
-  r(`foco: outline ${foco.outline}, sombra ativa, imagem ×${imagemFocada.toFixed(3)}; pressionado: escala ${escala}; movimento reduzido: imagem ${calmo.imagem}`);
+  r(`foco: outline ${foco.outline}, sombra ativa, imagem ×${imagemFocada.toFixed(3)}; pressionado: feedback visual, deslocamento ${deslocamento.toFixed(2)}px; movimento reduzido: imagem ${calmo.imagem}`);
 });
