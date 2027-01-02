@@ -745,7 +745,7 @@ npm run report                           # gera docs/qa/CASOS-DE-TESTE.md a part
   os sites de clientes de verdade; só conferem o endereço e a mensagem gerados.
 - Casos de produção (prefixo "Produção" no nome) só leem o site publicado e rodam com
   `PROD_URL=https://www.mdnsolutions.com.br npx playwright test -g "Produção"`.
-- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-029 e COMP-111 a COMP-122 usam esses
+- Firefox e WebKit: `npx playwright install firefox webkit`; os casos COMP-011 a COMP-029 e COMP-111 a COMP-126 usam esses
   navegadores e ficam BLOCKED quando eles não estão instalados. No CI, um motor que não abre faz o caso falhar.
 - Servidor local em outra porta: `PORT=4311 node server.mjs` e `BASE_URL=http://127.0.0.1:4311` nos testes. Evite a 4190, que o
   Safari e o WebKit bloqueiam.

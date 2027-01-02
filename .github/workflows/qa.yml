@@ -22,7 +22,7 @@ jobs:
   testes:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45 # costuma levar 15; em 02/01/2027 o GitHub gastou 14 só para baixar os navegadores, e 30 cortou um teste bom
     defaults:
       run:
         working-directory: tests
