@@ -100,7 +100,7 @@ const fluxos = [
     return { real: `saldo do caixa ${saldo}; placa: "${await page.locator(".toque__estado").textContent()}"; tela visível ${tela}; erros: ${erros.join(" | ") || "nenhum"}`, ok: tela && !erros.length };
   }]
 ];
-// Páginas novas: COMP-101 a 105 (Chromium), 111 a 115 (Firefox), 121 a 125 (WebKit)
+// Páginas novas: COMP-101 a 106 (Chromium), 111 a 116 (Firefox), 121 a 126 (WebKit)
 const fluxosNovos = [
   ["1", "demonstrações: nome, pedido e horário chegam ao painel", async (page) => {
     const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
@@ -169,6 +169,18 @@ const fluxosNovos = [
       }, titulo)]);
     }
     return { real: visto.map(([rota, subindo, andou]) => `${rota}: título a ${subindo}px do lugar, página andou ${andou}px`).join("; "), ok: visto.every(([, subindo, andou]) => subindo > 5 && Math.abs(andou) <= 1) };
+  }],
+  ["6", "clicar num botão de uma cena que entra ou sai da tela: o clique vale, e a página não salta", async (page) => {
+    await page.setViewportSize({ width: 1440, height: 900 }); await page.goto(BASE + "/"); await page.waitForFunction(() => window.MDNLenis && window.MDNMotion.core.list.some((s) => s.pinned), null, { timeout: 20000 }); const visto = [];
+    await page.evaluate(() => { window.cliques = []; addEventListener("click", (e) => { window.cliques.push(e.target); e.preventDefault(); e.stopImmediatePropagation(); }, true); });
+    for (const [cena, lado, nome] of [["projects", "entra", "Abrir o site"], ["closing", "sai", "Pedir orçamento"]]) {
+      await page.evaluate(([n, l]) => { const c = window.MDNMotion.core, s = c.list.find((x) => x.name === n); window.MDNLenis.scrollTo(l === "entra" ? c.start(s) - innerHeight * 0.35 : c.start(s) + c.storyLength(s) + innerHeight * 0.3, { immediate: true, force: true }); }, [cena, lado]); await page.waitForTimeout(900);
+      const p = await page.evaluate(([n, texto]) => { window.cliques.length = 0; for (const e of window.MDNMotion.core.list.find((x) => x.name === n).el.querySelectorAll("a[href], button")) { const q = e.getBoundingClientRect(), x = q.left + q.width / 2, y = (Math.max(q.top, 88) + Math.min(q.bottom, innerHeight)) / 2; if (e.textContent.includes(texto) && e.contains(document.elementFromPoint(x, y))) { window.alvo = e; return { x, y, rolagem: scrollY }; } } return null; }, [cena, nome]);
+      if (!p) { visto.push([cena, nome, "não está na tela", 0]); continue; }
+      await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(90); await page.mouse.up(); await page.waitForTimeout(150);
+      visto.push([cena, nome, ...await page.evaluate((antes) => [window.cliques.some((t) => window.alvo.contains(t)) ? "chegou" : "se perdeu", Math.round(window.scrollY - antes)], p.rolagem)]);
+    }
+    return { real: visto.map(([cena, nome, clique, andou]) => `"${nome}" (${cena}): o clique ${clique}, a página andou ${andou}px`).join("; "), ok: visto.every(([, , clique, andou]) => clique === "chegou" && Math.abs(andou) <= 2) };
   }]
 ];
 const numerar = (prefixo, num, nova) => (nova ? `COMP-1${prefixo.slice(-1)}${num}` : `${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"));
