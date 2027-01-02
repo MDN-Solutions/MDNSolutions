@@ -376,3 +376,36 @@ caso("ANI-029", { cat, descricao: "Pelo teclado, o que recebe o foco já está i
   }
   r(`${visto.join("; ")}; apagados com o foco: ${ruins.length ? ruins.slice(0, 8).join(", ") : "nenhum"}`); expect(ruins).toEqual([]); for (const v of visto) expect(v).toMatch(/presos 0$/);
 });
+
+caso("ANI-030", { cat, descricao: "Cartões de projeto respondem ao foco do teclado e ao toque sem deslocar o alvo", proc: "No catálogo, focar o botão de abrir do primeiro projeto, verificar a profundidade visual; pressionar o cartão com o ponteiro; por fim ligar reduzir movimento", esperado: "O foco revela borda, sombra e aproximação da imagem; pressionar reduz levemente a escala sem deslocamento; com reduzir movimento, a imagem fica parada" }, async ({ page, r }) => {
+  await abrir(page, CATALOGO, DESKTOP);
+  const card = page.locator(".project").first(), abrirProjeto = card.locator(".project__open");
+  await card.scrollIntoViewIfNeeded();
+  await abrirProjeto.focus();
+  const foco = await card.evaluate((e) => ({
+    outline: getComputedStyle(e).outlineStyle,
+    sombra: getComputedStyle(e).boxShadow,
+    imagem: getComputedStyle(e.querySelector(".project__media > img")).transform,
+  }));
+  const imagemFocada = new DOMMatrix(foco.imagem).a;
+  expect(foco.outline).toBe("solid");
+  expect(foco.sombra).not.toBe("none");
+  expect(imagemFocada).toBeGreaterThan(1);
+
+  const caixa = await card.boundingBox();
+  await page.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(50);
+  const escala = await card.evaluate((e) => getComputedStyle(e).scale);
+  await page.mouse.up();
+  expect(Number.parseFloat(escala)).toBeLessThan(1);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const calmo = await card.evaluate((e) => ({
+    escala: getComputedStyle(e).scale,
+    imagem: getComputedStyle(e.querySelector(".project__media > img")).transform,
+  }));
+  expect(calmo.escala).toBe("none");
+  expect(calmo.imagem).toBe("none");
+  r(`foco: outline ${foco.outline}, sombra ativa, imagem ×${imagemFocada.toFixed(3)}; pressionado: escala ${escala}; movimento reduzido: imagem ${calmo.imagem}`);
+});
