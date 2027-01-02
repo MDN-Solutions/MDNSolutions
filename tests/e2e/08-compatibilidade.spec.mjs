@@ -100,7 +100,7 @@ const fluxos = [
     return { real: `saldo do caixa ${saldo}; placa: "${await page.locator(".toque__estado").textContent()}"; tela visível ${tela}; erros: ${erros.join(" | ") || "nenhum"}`, ok: tela && !erros.length };
   }]
 ];
-// Páginas novas: COMP-101 e 102 (Chromium), 111 e 112 (Firefox), 121 e 122 (WebKit)
+// Páginas novas: COMP-101 a 106 (Chromium), 111 a 116 (Firefox), 121 a 126 (WebKit)
 const fluxosNovos = [
   ["1", "demonstrações: nome, pedido e horário chegam ao painel", async (page) => {
     const erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("console", (m) => m.type() === "error" && erros.push(m.text()));
@@ -154,6 +154,35 @@ const fluxosNovos = [
     await page.keyboard.press("Escape"); await page.waitForSelector(".palco > .palco__area [data-rolo]"); await ate(() => document.querySelector("[data-rolo]").scrollTop > 0); const altura = await page.locator("[data-rolo]").evaluate((e) => Math.round(e.scrollTop));
     await page.locator("[data-cotejo-quadro]").scrollIntoViewIfNeeded(); await page.waitForSelector("[data-cotejo-teste] .ex"); await page.waitForTimeout(1200); await ate(() => { const i = document.querySelector(".cotejo__real"); return i.complete && i.naturalWidth > 0; }); await page.locator('[data-cotejo-ir="100"]').click(); await ate(() => parseFloat(document.querySelector("[data-cotejo-quadro]").style.getPropertyValue("--corte")) === 100); const corte = await page.locator("[data-cotejo-quadro]").evaluate((q) => parseFloat(q.style.getPropertyValue("--corte"))), foto = await page.evaluate(() => { const i = document.querySelector(".cotejo__real"); return i.complete && i.naturalWidth > 0; });
     return { real: `logo ${logo}, ${largura}px de largura, ${naVolta}px depois de receber outra ideia e voltar; diferença de rolagem ${junto.toFixed(3)}; altura na volta ${altura}; corte ${corte}; captura carregada ${foto}; erros: ${erros.join(" | ") || "nenhum"}`, ok: logo === "data:image" && largura > 30 && Math.abs(naVolta - largura) <= 1 && junto < 0.03 && Math.abs(altura - 600) <= 2 && corte === 100 && foto && !erros.length };
+  }],
+  ["5", "o título que sobe linha a linha não faz a página andar debaixo do dedo", async (page) => {
+    // a entrada é segurada no começo, com o título cortado pela borda de cima (é quando o navegador o escolhe como âncora), e depois termina de uma vez
+    await page.setViewportSize({ width: 1440, height: 900 }); const visto = [];
+    for (const [rota, titulo] of [["/demonstracoes/", "#real-titulo"], ["/catalogo/", ".nfc__title"]]) {
+      let medida = [0, 0]; // título que já entrou não serve para medir: recomeça numa página nova
+      for (let vez = 0; vez < 4 && medida[0] <= 5; vez++) { await page.goto(BASE + rota); await page.waitForFunction((s) => window.gsap && document.querySelector(`${s} .split-line`), titulo, { timeout: 15000 }); medida = await page.evaluate(async (s) => {
+        const espera = (ms) => new Promise((ok) => setTimeout(ok, ms)), t = document.querySelector(s), meio = () => new DOMMatrix(getComputedStyle(t.querySelector(".split-line")).transform).m42;
+        await document.fonts.ready; for (let h = 0, n = 0, i = 0; n < 4 && i < 50; i++, await espera(120)) { const a = document.documentElement.scrollHeight; n = a === h ? n + 1 : 0; h = a; } // altura parada
+        window.gsap.globalTimeline.timeScale(0.004); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY + t.offsetHeight * 0.3, behavior: "instant" }); await espera(900);
+        const antes = window.scrollY, subindo = meio(); window.gsap.globalTimeline.timeScale(50); await espera(500);
+        document.querySelector("main").style.paddingBottom = "1px"; document.body.getBoundingClientRect(); await espera(300); // o toque num botão também refaz o desenho da página
+        return [Math.round(subindo), Math.round(window.scrollY - antes)];
+      }, titulo); }
+      visto.push([rota, ...medida]);
+    }
+    return { real: visto.map(([rota, subindo, andou]) => `${rota}: título a ${subindo}px do lugar, página andou ${andou}px`).join("; "), ok: visto.every(([, subindo, andou]) => subindo > 5 && Math.abs(andou) <= 1) };
+  }],
+  ["6", "clicar num botão de uma cena que entra ou sai da tela: o clique vale, e a página não salta", async (page) => {
+    await page.setViewportSize({ width: 1440, height: 900 }); await page.goto(BASE + "/"); await page.waitForFunction(() => window.MDNLenis && window.MDNMotion.core.list.some((s) => s.pinned), null, { timeout: 20000 }); const visto = [];
+    await page.evaluate(() => { window.cliques = []; addEventListener("click", (e) => { window.cliques.push(e.target); e.preventDefault(); e.stopImmediatePropagation(); }, true); });
+    for (const [cena, lado, nome] of [["projects", "entra", "Abrir o site"], ["closing", "sai", "Pedir orçamento"]]) {
+      await page.evaluate(([n, l]) => { const c = window.MDNMotion.core, s = c.list.find((x) => x.name === n); window.MDNLenis.scrollTo(l === "entra" ? c.start(s) - innerHeight * 0.35 : c.start(s) + c.storyLength(s) + innerHeight * 0.3, { immediate: true, force: true }); }, [cena, lado]); await page.waitForTimeout(600); let p = null;
+      for (let vez = 0; vez < 20 && !p; vez++) { if (vez) await page.waitForTimeout(250); p = await page.evaluate(([n, texto]) => { window.cliques.length = 0; for (const e of window.MDNMotion.core.list.find((x) => x.name === n).el.querySelectorAll("a[href], button")) { const q = e.getBoundingClientRect(), x = q.left + q.width / 2, y = (Math.max(q.top, 88) + Math.min(q.bottom, innerHeight)) / 2; if (e.textContent.includes(texto) && e.contains(document.elementFromPoint(x, y))) { window.alvo = e; return { x, y, rolagem: scrollY }; } } return null; }, [cena, nome]); }
+      if (!p) { visto.push([cena, nome, "não está na tela", 0]); continue; }
+      await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(90); await page.mouse.up(); await page.waitForTimeout(150);
+      visto.push([cena, nome, ...await page.evaluate((antes) => [window.cliques.some((t) => window.alvo.contains(t)) ? "chegou" : "se perdeu", Math.round(window.scrollY - antes)], p.rolagem)]);
+    }
+    return { real: visto.map(([cena, nome, clique, andou]) => `"${nome}" (${cena}): o clique ${clique}, a página andou ${andou}px`).join("; "), ok: visto.every(([, , clique, andou]) => clique === "chegou" && Math.abs(andou) <= 2) };
   }]
 ];
 const numerar = (prefixo, num, nova) => (nova ? `COMP-1${prefixo.slice(-1)}${num}` : `${prefixo}${num}`.replace(/^COMP-(\d)(\d)$/, "COMP-0$1$2"));

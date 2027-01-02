@@ -85,6 +85,26 @@ caso("ROT-002", { cat, descricao: "Violeta só em conversão: o botão branco na
   r(res.join("; "));
 });
 
+caso("ROT-003", { cat, descricao: "Todo link tem endereço, inclusive os que os scripts criam", proc: "Abrir as cinco páginas, rolar até o fim e procurar <a> sem href; no catálogo, também depois de marcar e desmarcar uma solução", esperado: "Nenhum link sem endereço (o Lighthouse reprova o SEO da página por um só)" }, async ({ page, r }) => {
+  const visto = [], sem = () => page.evaluate(() => [...document.querySelectorAll("a:not([href]), a[href='']")].map((a) => a.className || a.textContent.trim()));
+  for (const rota of ROTAS) {
+    await abrirPagina(page, rota, DESKTOP); await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { window.scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 60)); } });
+    const vazios = await sem(); if (rota === CATALOGO) { const mais = page.locator("[data-solucao] button, button[data-solucao]").first(); await mais.click(); await expect(page.locator(".bandeja")).toHaveClass(/is-on/); await mais.click(); await expect(page.locator(".bandeja")).not.toHaveClass(/is-on/); vazios.push(...(await sem())); }
+    visto.push(`${rota}: ${vazios.join(", ") || "nenhum"}`); expect(vazios).toEqual([]);
+  }
+  r(visto.join(" | "));
+});
+
+caso("ROT-004", { cat, descricao: "Botão de contorno tem o mesmo desenho em link e em <button>, em todas as páginas", proc: "Ler o fundo de cada .button e comparar com o que o navegador dá a um <button> sem estilo", esperado: "Nenhum com o cinza do navegador" }, async ({ page, r }) => {
+  const visto = [];
+  for (const rota of ROTAS) {
+    await abrirPagina(page, rota, DESKTOP);
+    const v = await page.evaluate(() => { const cru = document.createElement("button"); cru.style.cssText = "all: revert"; document.body.append(cru); const padrao = getComputedStyle(cru).backgroundColor; cru.remove(); const todos = [...document.querySelectorAll(".button")]; return { total: todos.length, ruins: todos.filter((e) => getComputedStyle(e).backgroundColor === padrao).map((e) => e.textContent.replace(/\s+/g, " ").trim()) }; });
+    visto.push(`${rota} ${v.total} botões, ${v.ruins.join(", ") || "todos certos"}`); expect.soft(v.total, rota).toBeGreaterThan(0); expect.soft(v.ruins, rota).toEqual([]);
+  }
+  r(visto.join(" | "));
+});
+
 // ---------- Contato sempre à mão no celular ----------
 
 for (const [id, vp] of [["FLU-001", CELULAR], ["FLU-002", { width: 360, height: 800 }], ["FLU-003", { width: 768, height: 1024 }]]) {
@@ -134,12 +154,19 @@ caso("FLU-005", { cat, descricao: "Menu do celular sem rolagem em 360×800, com 
   r(res.join("; "));
 });
 
-caso("FLU-006", { cat, descricao: "Pelo menu do celular: o assistente abre com o menu fechado e, ao fechar, o foco volta para o botão do menu", proc: "Abrir o menu no catálogo, tocar em Pedir orçamento, fechar com Esc e rolar", esperado: "Menu fechado, assistente aberto; depois, foco no botão do menu e página livre" }, async ({ page, r }) => {
-  await abrir(page, CATALOGO, CELULAR); await page.locator(".header__menu-button").click(); await page.locator(".header__panel-footer [data-orcamento]").click(); await expect(assistente(page)).toBeVisible();
-  const a = await page.evaluate(() => ({ menu: document.getElementById("menu-mobile").dataset.open, inerte: document.querySelector("main").inert }));
-  await page.keyboard.press("Escape"); await expect(assistente(page)).toBeHidden(); await page.waitForFunction(() => !document.documentElement.classList.contains("orc-aberto"));
-  const b = await page.evaluate(() => ({ foco: document.activeElement.className, trava: document.documentElement.style.overflow }));
-  r(`${JSON.stringify(a)}; ${JSON.stringify(b)}`); expect(a).toEqual({ menu: "false", inerte: false }); expect(b.foco).toContain("header__menu-button"); expect(b.trava).not.toBe("hidden");
+caso("FLU-006", { cat, descricao: "Pelo menu do celular: o assistente abre com o menu fechado e, ao fechar, o foco volta para o botão do menu", proc: "Abrir o menu no catálogo, tocar em Pedir orçamento e fechar com Esc: com calma e com o menu ainda saindo da tela", esperado: "Menu fechado, assistente aberto; depois, foco no botão do menu e página livre, nos dois ritmos" }, async ({ page, r }) => {
+  const visto = [];
+  for (const ritmo of ["com calma", "na hora"]) {
+    await abrir(page, CATALOGO, CELULAR);
+    // "na hora": o menu leva 20 s para sumir, e o Esc chega no meio. Era assim que o foco caía num link que ia desaparecer
+    if (ritmo === "na hora") await page.addStyleTag({ content: ".header__panel[data-open='false'] { transition: visibility 0s linear 20s !important; }" });
+    await page.locator(".header__menu-button").click(); await page.locator(".header__panel-footer [data-orcamento]").click(); await expect(assistente(page)).toBeVisible();
+    const a = await page.evaluate(() => ({ menu: document.getElementById("menu-mobile").dataset.open, inerte: document.querySelector("main").inert })); if (ritmo === "com calma") await page.waitForTimeout(400);
+    await page.keyboard.press("Escape"); await expect(assistente(page)).toBeHidden(); await page.waitForFunction(() => !document.documentElement.classList.contains("orc-aberto"));
+    const b = await page.evaluate(() => ({ foco: document.activeElement.className, trava: document.documentElement.style.overflow }));
+    visto.push(`${ritmo}: ${JSON.stringify(a)}; ${JSON.stringify(b)}`); expect(a).toEqual({ menu: "false", inerte: false }); expect(b.foco).toContain("header__menu-button"); expect(b.trava).not.toBe("hidden");
+  }
+  r(visto.join(" | "));
 });
 
 caso("FLU-007", { cat, descricao: "Rolagem automática no celular: começa pelo menu e some quando termina", proc: "Em 390×844, abrir o menu da inicial, tocar em Rolagem automática, pausar, continuar e tocar na página", esperado: "A página anda com o painel à vista e o botão do WhatsApp recolhido; depois do toque na página, o painel sai" }, async ({ page, r }) => {

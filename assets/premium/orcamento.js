@@ -203,9 +203,9 @@ function criar() {
   document.body.appendChild(caixa);
 }
 
-// quem abriu pelo menu do celular volta para o botão do menu: o link já não está à vista
+// quem abriu pelo menu do celular volta para o botão do menu: o link já não está à vista, ou está saindo (o menu leva 0,2 s para sumir)
 function devolverFoco() {
-  const aVista = (el) => el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  const aVista = (el) => el && el.isConnected && !el.closest("[data-open='false']") && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
   const volta = [origem, document.querySelector(".header__menu-button")].find(aVista);
   if (volta) volta.focus({ preventScroll: true });
 }

@@ -163,7 +163,7 @@ function prepararBandeja() {
   if (!bandeja) return;
   bandeja.insertAdjacentHTML("beforeend", `<ul class="bandeja__lista" aria-label="Soluções no pedido"></ul>
     <button type="button" class="bandeja__limpar">Limpar</button>
-    <div class="bandeja__acoes"><a class="bandeja__direto" target="_blank" rel="noopener noreferrer">Enviar direto<span class="visually-hidden"> no WhatsApp (abre em nova aba)</span></a>
+    <div class="bandeja__acoes"><a class="bandeja__direto" href="https://wa.me/${NUMERO}" target="_blank" rel="noopener noreferrer">Enviar direto<span class="visually-hidden"> no WhatsApp (abre em nova aba)</span></a>
       <a class="button button--action button--sm" href="/orcamento/" data-orcamento="" data-origem="pedido">Pedir orçamento</a></div>
     <p class="visually-hidden" role="status"></p>`);
   const $ = (s) => bandeja.querySelector(s);
@@ -238,7 +238,7 @@ function atualizar(de) {
     bandeja.classList.toggle("is-on", total > 0);
     ui.n.textContent = total || "";
     ui.aviso.textContent = total ? `${total} ${total === 1 ? "solução" : "soluções"} no pedido` : "Pedido vazio";
-    if (total) ui.direto.href = `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensagem())}`; else ui.direto.removeAttribute("href");
+    ui.direto.href = `https://wa.me/${NUMERO}${total ? `?text=${encodeURIComponent(mensagem())}` : ""}`; // vazio, o botão fica escondido, mas um link sem endereço conta como erro para o Google
     vistaBandeja();
     if (novos.length) voar(novos, antes);
   }

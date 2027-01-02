@@ -118,6 +118,7 @@
   padding: 0.625rem 1.5rem;
   border: 1px solid transparent;
   border-radius: var(--r-pill);
+  background: none; /* um <button> traz o cinza do navegador; o catálogo não carrega css/base.css, que o tira */
   font: 560 1rem / 1.2 var(--font-sans);
   letter-spacing: -0.005em;
   text-align: center;
