@@ -45,5 +45,8 @@ Para testar o aviso: *Actions* → *Vigia do site* → *Run workflow* e um ender
 Ficam em `vercel.json`. A política de conteúdo (CSP) é montada por `node tools/seguranca/csp.mjs`, a partir dos scripts que estão no HTML e dos
 sites mostrados no visor. Mudou um script dentro do HTML ou entrou um projeto novo? Rode de novo; SEG-001 reprova se ficar para trás.
 
+A política e o `Cross-Origin-Opener-Policy` valem para as páginas e ficam numa regra própria, que deixa de fora `css`, `js`, `png`, `jpg`, `webp`, `ico` e
+`woff2`. Nesses tipos eles não têm efeito, e cada arquivo sairia 1 KB maior. Os outros cabeçalhos vão em tudo.
+
 Na prévia da Vercel, a barra de comentários da plataforma vem de outro endereço e a política a bloqueia: o aviso no console é esperado ali e não
 existe no site publicado.

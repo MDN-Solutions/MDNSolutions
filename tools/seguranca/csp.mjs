@@ -42,19 +42,20 @@ export const politica = [
   "frame-ancestors 'self'",
 ].join("; ");
 
-const antes = await ler("vercel.json"), config = JSON.parse(antes);
-const geral = config.headers.find((h) => h.source === "/(.*)").headers, chave = "Content-Security-Policy";
-const atual = geral.find((h) => h.key === chave);
-const emDia = Boolean(atual) && atual.value === politica;
+// A política só vale em página: css, js, imagem e fonte não a usam, e ela somaria 1 KB em cada arquivo.
+// Por isso mora numa regra própria de vercel.json, que deixa esses tipos de fora.
+const chave = "Content-Security-Policy", naRegra = (texto) => JSON.parse(texto).headers.flatMap((regra) => regra.headers).filter((h) => h.key === chave).map((h) => h.value);
+const antes = await ler("vercel.json"), atual = naRegra(antes);
+if (atual.length !== 1) throw new Error(`vercel.json precisa de uma linha "${chave}", e só uma, na regra das páginas (achei ${atual.length})`);
+const emDia = atual[0] === politica;
 if (process.argv.includes("--ver")) {
   console.log(emDia ? `Em dia: ${hashes.size} scripts no HTML, ${sites.size} sites no visor, ${politica.length} caracteres.` : "Desatualizada: rode node tools/seguranca/csp.mjs");
   process.exit(emDia ? 0 : 1);
 }
 if (!emDia) {
   // troca só a linha da política, para o resto do arquivo ficar como foi escrito
-  const linha = `{ "key": "${chave}", "value": ${JSON.stringify(politica)} }`;
-  const depois = atual ? antes.replace(/\{ "key": "Content-Security-Policy", "value": "[^"]*" \}/, () => linha) : antes.replace(/(\{ "key": "X-Frame-Options", "value": "SAMEORIGIN" \})/, (x) => `${x},\n        ${linha}`);
-  if (JSON.parse(depois).headers.find((h) => h.source === "/(.*)").headers.find((h) => h.key === chave)?.value !== politica) throw new Error("não achei onde gravar a política em vercel.json");
+  const depois = antes.replace(/\{ "key": "Content-Security-Policy", "value": "[^"]*" \}/, () => `{ "key": "${chave}", "value": ${JSON.stringify(politica)} }`);
+  if (naRegra(depois)[0] !== politica) throw new Error("não consegui gravar a política em vercel.json");
   await writeFile(new URL("vercel.json", raiz), depois);
 }
 console.log(`${emDia ? "Já estava em dia" : "Gravada em vercel.json"}: ${hashes.size} scripts, ${sites.size} sites no visor.`);

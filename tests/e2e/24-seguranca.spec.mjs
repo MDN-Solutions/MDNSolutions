@@ -13,6 +13,7 @@ const DESKTOP = { width: 1440, height: 900 };
 const CELULAR = { width: 390, height: 844 };
 const PAGINAS = [HOME, CATALOGO, "/demonstracoes/", "/duvidas/", "/orcamento/", "/criacao-de-sites-olinda-recife/", "/privacidade/", "/pagina-que-nao-existe"];
 const config = () => JSON.parse(readFileSync(path.join(raiz, "vercel.json"), "utf8"));
+const politicaEm = (pasta) => JSON.parse(readFileSync(path.join(pasta, "vercel.json"), "utf8")).headers.flatMap((regra) => regra.headers).find((h) => h.key === "Content-Security-Policy").value;
 const rodar = (arquivo, args = [], cwd = raiz, env = {}) => { const p = spawnSync("node", [arquivo, ...args], { cwd, encoding: "utf8", env: { ...process.env, ...env } }); return { codigo: p.status, saida: `${p.stdout}${p.stderr}`.trim() }; };
 // guarda cada bloqueio da política desde o começo da página, em todas as que o contexto abrir
 const vigiar = async (context) => { const lista = []; await context.exposeFunction("__bloqueio", (x) => lista.push(x)); await context.addInitScript(() => document.addEventListener("securitypolicyviolation", (e) => window.__bloqueio(`${location.pathname}: ${e.effectiveDirective} ${e.blockedURI} ${e.sample || ""}`))); return lista; };
@@ -22,11 +23,12 @@ caso("SEG-001", { cat, descricao: "Política de conteúdo em dia com os scripts 
   const v = rodar("tools/seguranca/csp.mjs", ["--ver"]); r(v.saida); expect(v.codigo).toBe(0);
 });
 
-caso("SEG-002", { cat, descricao: "Cabeçalhos de segurança em todas as páginas, na 404 e nos arquivos", proc: "GET em 8 páginas, num script e numa imagem", esperado: "CSP sem 'unsafe-eval' nem script solto, COOP, nosniff, Referrer-Policy, Permissions-Policy e X-Frame-Options em todos" }, async ({ request, r }) => {
-  const faltas = [];
-  for (const rota of [...PAGINAS, "/assets/premium/funcoes.js", "/assets/img/logo-256.webp"]) { const h = (await request.get(rota)).headers(); for (const k of ["content-security-policy", "cross-origin-opener-policy", "x-content-type-options", "referrer-policy", "permissions-policy", "x-frame-options"]) if (!h[k]) faltas.push(`${rota} ${k}`); }
-  const politica = config().headers[0].headers.find((h) => h.key === "Content-Security-Policy").value, scripts = politica.match(/script-src ([^;]*)/)[1]; r(`faltas: ${faltas.join(", ") || "nenhuma"}; script-src ${scripts.split(" ").length} itens`);
-  expect(faltas).toEqual([]); expect(scripts).not.toMatch(/unsafe|\*|https?:/); for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'self'"]) expect(politica).toContain(d);
+caso("SEG-002", { cat, descricao: "Cabeçalhos de segurança em todas as páginas e na 404; a política não pesa nos arquivos", proc: "GET em 8 páginas, num script, numa folha de estilo, numa imagem, numa fonte e num SVG", esperado: "Páginas e SVG com CSP (sem 'unsafe-eval' nem script solto) e COOP; todos com nosniff, Referrer-Policy, Permissions-Policy e X-Frame-Options; script, estilo, imagem e fonte sem a CSP, que não age neles" }, async ({ request, r }) => {
+  const faltas = [], sobras = [], so = ["content-security-policy", "cross-origin-opener-policy"], geral = ["x-content-type-options", "referrer-policy", "permissions-policy", "x-frame-options"];
+  for (const rota of [...PAGINAS, "/catalogo", "/assets/img/qr-whatsapp.svg"]) { const h = (await request.get(rota)).headers(); for (const k of [...so, ...geral]) if (!h[k]) faltas.push(`${rota} ${k}`); }
+  for (const rota of ["/assets/premium/funcoes.js", "/css/inicio.css", "/assets/img/logo-256.webp", "/assets/fonts/bricolage-grotesque-latin.woff2"]) { const resposta = await request.get(rota), h = resposta.headers(); expect(resposta.status(), rota).toBe(200); for (const k of geral) if (!h[k]) faltas.push(`${rota} ${k}`); for (const k of so) if (h[k]) sobras.push(`${rota} ${k}`); }
+  const politica = politicaEm(raiz), scripts = politica.match(/script-src ([^;]*)/)[1]; r(`faltas: ${faltas.join(", ") || "nenhuma"}; sobras: ${sobras.join(", ") || "nenhuma"}; script-src ${scripts.split(" ").length} itens`);
+  expect(faltas).toEqual([]); expect(sobras).toEqual([]); expect(scripts).not.toMatch(/unsafe|\*|https?:/); for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'none'", "frame-ancestors 'self'"]) expect(politica).toContain(d);
 });
 
 caso("SEG-003", { cat, descricao: "Com a política ligada, todas as funções do site seguem trabalhando", proc: "Abrir as 8 páginas até o fim em 1440 e 390 px; usar orçamento, visor com site de cliente, placa NFC, caixa do MDN Flow, demonstração com logo, compartilhar com QR Code e apresentação", esperado: "Nenhum bloqueio e cada função com o resultado esperado" }, async ({ page, context, r }) => {
@@ -52,7 +54,7 @@ caso("SEG-005", { cat, descricao: "Projeto novo no visor e medição ligada entr
   const a = copia(), b = copia();
   try {
     const inicial = path.join(a, "index.html"); writeFileSync(inicial, readFileSync(inicial, "utf8").replace('<li class="case" id="trio-vilela"', '<li class="case" id="novo" data-project><a href="https://cliente-novo.com.br/inicio">Abrir o site</a></li><li class="case" id="trio-vilela"'));
-    const dados = path.join(a, "tools/partes/dados.mjs"); writeFileSync(dados, readFileSync(dados, "utf8").replace('medicao = ""', 'medicao = "0f8fad5b-d9cb-469f-a165-70867728950e"')); const v1 = rodar("tools/seguranca/csp.mjs", [], a), p = JSON.parse(readFileSync(path.join(a, "vercel.json"), "utf8")).headers[0].headers.find((h) => h.key === "Content-Security-Policy").value;
+    const dados = path.join(a, "tools/partes/dados.mjs"); writeFileSync(dados, readFileSync(dados, "utf8").replace('medicao = ""', 'medicao = "0f8fad5b-d9cb-469f-a165-70867728950e"')); const v1 = rodar("tools/seguranca/csp.mjs", [], a), p = politicaEm(a);
     const outra = path.join(b, "duvidas/index.html"); writeFileSync(outra, readFileSync(outra, "utf8").replace("<main", '<main onclick="x()"')); const v2 = rodar("tools/seguranca/csp.mjs", [], b);
     r(`${v1.saida}; frame-src ${p.match(/frame-src ([^;]*)/)[1]}; connect-src ${p.match(/connect-src ([^;]*)/)[1]}; recusado: ${(v2.saida.match(/Passe para um arquivo \.js: [^\n]*/) || [""])[0]}`);
     expect(v1.codigo).toBe(0); expect(p).toMatch(/frame-src [^;]*https:\/\/cliente-novo\.com\.br/); expect(p).toContain("connect-src 'self' https://gateway.umami.is"); expect(v2.codigo).toBe(1); expect(v2.saida).toContain("duvidas/index.html");
@@ -111,4 +113,13 @@ caso("PES-003", { cat, descricao: "Um comando confere tudo o que é gerado", pro
   const certo = rodar("tools/atualizar.mjs", ["--ver"]), pasta = copia(); let atrasado;
   try { const f = path.join(pasta, "css/base.css"); writeFileSync(f, `${readFileSync(f, "utf8")}\n.novo { color: red; }\n`); atrasado = rodar("tools/atualizar.mjs", ["--ver"], pasta); } finally { rmSync(pasta, { recursive: true, force: true }); }
   r(`projeto: ${certo.codigo}; cópia: ${atrasado.codigo}, ${atrasado.saida.split("\n").filter((l) => l.startsWith("✘")).join(" ")}`); expect(certo.codigo).toBe(0); expect(atrasado.codigo).toBe(1); expect(atrasado.saida).toContain("✘ tools/css/juntar.mjs: Desatualizado");
+});
+
+caso("PES-004", { cat, descricao: "Soluções: o título aparece na primeira pintura, sem esperar a animação de entrada", pre: "Movimento ligado; celular.", proc: "Abrir /catalogo/ e ler as animações do título e, no Chromium, o maior conteúdo pintado (LCP)", esperado: "Título sem animação e opaco; o LCP é o título, junto da primeira pintura" }, async ({ page, r }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await page.setViewportSize(CELULAR);
+  await page.addInitScript(() => { window.__lcp = []; if (!window.PerformanceObserver?.supportedEntryTypes?.includes("largest-contentful-paint")) return; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp.push([e.element?.closest("#hero-titulo, .hero__title") ? "título" : e.element?.className || e.element?.tagName || "", e.startTime]); }).observe({ type: "largest-contentful-paint", buffered: true }); });
+  await page.goto(CATALOGO); await page.waitForTimeout(1200);
+  const v = await page.evaluate(() => ({ titulo: [...document.querySelectorAll("#hero-titulo, .hero__title")].map((e) => [e.getAnimations().length, getComputedStyle(e).opacity].join("/")), entram: [...document.querySelectorAll(".hero [data-enter]")].filter((e) => e.getAnimations().length).length, linhas: document.querySelectorAll(".hero .split-line").length, lcp: window.__lcp.at(-1), primeira: performance.getEntriesByName("first-contentful-paint")[0]?.startTime }));
+  r(`título (animações/opacidade): ${v.titulo.join(", ")}; outros que entram: ${v.entram}; LCP: ${v.lcp ? `${v.lcp[0]} em ${Math.round(v.lcp[1])} ms, primeira pintura em ${Math.round(v.primeira)} ms` : "não medido neste navegador"}`);
+  expect(v.titulo).toEqual(["0/1", "0/1"]); expect(v.linhas, "a revelação por linhas esconderia o título já pintado").toBe(0); expect(v.entram).toBeGreaterThan(0); if (v.lcp && v.primeira) { expect(v.lcp[0]).toBe("título"); expect(v.lcp[1] - v.primeira).toBeLessThan(150); }
 });

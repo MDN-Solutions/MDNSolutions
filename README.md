@@ -301,7 +301,7 @@ O [`Vigia do site`](.github/workflows/vigia.yml) abre as páginas no ar a cada 1
 ## Segurança, privacidade e comportamento
 
 - `vercel.json` configura headers HTTP para as rotas do site: `Content-Security-Policy`, `Cross-Origin-Opener-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e `X-Frame-Options`.
-- A política de conteúdo só deixa rodar arquivos do próprio site e os scripts escritos no HTML, cada um pelo hash. Ela sai de `node tools/seguranca/csp.mjs`: nada de `onclick` ou `onsubmit` no HTML, e projeto novo no visor entra sozinho (SEG-001 a SEG-005).
+- A política de conteúdo só deixa rodar arquivos do próprio site e os scripts escritos no HTML, cada um pelo hash. Ela sai de `node tools/seguranca/csp.mjs`: nada de `onclick` ou `onsubmit` no HTML, e projeto novo no visor entra sozinho (SEG-001 a SEG-005). Vai só nas páginas: em script, estilo, imagem e fonte ela não age e somaria 1 KB por arquivo.
 - A configuração de headers é uma camada de proteção e não representa, isoladamente, uma auditoria completa de segurança.
 - Os testes automatizados interceptam navegações externas para não abrir WhatsApp, redes sociais ou sites de clientes durante a execução.
 - Nas demonstrações, os dados de negócio são fictícios. As escolhas visuais e o nome ficam no armazenamento da sessão do navegador; links compartilhados codificam apenas os parâmetros previstos pelo formato da demonstração.
