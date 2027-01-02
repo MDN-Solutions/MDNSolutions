@@ -16,9 +16,12 @@
    ========================================================================== */
 
 /* ---------- 1. Troca de página ----------
-   A cortina começa a subir no instante do clique (curtain-out, posta por js/main.js). Daí em diante depende do navegador:
-     - o que anima a troca entre páginas (View Transitions: Chrome, Edge e Safari recentes) já está buscando a próxima enquanto ela
-       sobe. Chegou no meio do caminho? A mesma cortina continua de onde estava (--de, de 1, embaixo, a 0, cobrindo) e se abre
+   O clique (curtain-out, posta por js/main.js) tem resposta no mesmo instante. Como, depende do navegador:
+     - o que anima a troca entre páginas (View Transitions: Chrome, Edge e Safari recentes) sai do lugar na hora do clique. Um fio de luz
+       corre no alto da tela enquanto a página vem, e a cortina passa de uma vez só quando ela está pronta. Não adianta a cortina: ao
+       receber a resposta, o navegador congela a página antiga até pintar a nova, e uma cortina no meio do caminho ficava parada ali.
+       Se a resposta passa de 0,6 s, a cortina sobe e cobre a espera; a página nova continua de onde ela estava (--de: 1, embaixo; 0,
+       cobrindo)
      - nos outros (Firefox, Safari antigo) ela cobre a tela, a página troca e a seguinte abre coberta (curtain-in, posta no <head>)
    Voltar pelo histórico faz o caminho contrário: a cortina desce. */
 .curtain {
@@ -44,10 +47,23 @@
 @media (prefers-reduced-motion: reduce) { .curtain { display: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  html.curtain-out .curtain { visibility: visible; animation: mdn-cortina-cobre 0.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
+  html.curtain-out .curtain { visibility: visible; animation: mdn-cortina-cobre 0.5s cubic-bezier(0.6, 0, 0.2, 1) var(--espera, 0s) both; }
+  html.troca-nativa.curtain-out { --espera: 0.6s; }
+  html.troca-nativa.curtain-out body::after {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 210; /* acima do cabeçalho e da cortina */
+    height: 2px;
+    background: linear-gradient(90deg, var(--mdn-violet), var(--mdn-violet-soft));
+    box-shadow: 0 0 12px rgb(163 107 255 / 0.7);
+    transform-origin: left;
+    animation: mdn-fio 3s cubic-bezier(0.05, 0.75, 0.15, 1) both;
+    pointer-events: none;
+  }
   html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s 0.08s cubic-bezier(0.76, 0, 0.24, 1) both; }
   /* a rede demorou: o nome respira, para a espera não parecer travamento */
-  html.curtain-out .curtain__mark { animation: mdn-cortina-espera 0.9s ease-in-out 1s infinite alternate; }
+  html.curtain-out .curtain__mark { animation: mdn-cortina-espera 0.9s ease-in-out calc(1s + var(--espera, 0s)) infinite alternate; }
 
   @view-transition { navigation: auto; }
 
@@ -76,6 +92,7 @@
 @keyframes mdn-cortina-cobre { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes mdn-cortina-sai { from { transform: translateY(0); } to { transform: translateY(-100%); visibility: hidden; } }
 @keyframes mdn-cortina-espera { to { opacity: 0.45; } }
+@keyframes mdn-fio { from { transform: scaleX(0); } to { transform: scaleX(0.9); } }
 /* a emenda entre as duas páginas vai escondida no meio da cortina: a posição dela é sempre a da cortina mais meia tela */
 @keyframes mdn-cortina-passa { from { transform: translateY(calc(var(--de, 1) * 100%)); } to { transform: translateY(-100%); } }
 @keyframes mdn-cortina-passa-volta { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
@@ -180,11 +197,10 @@ html.curtain-in { --t0: 430ms; }
   [data-reveal="cartao"][data-reveal-state="shown"] [data-descobre] { animation: mdn-descobre calc(var(--mdn-dur-slow) + 200ms) var(--mdn-ease-out) calc(var(--reveal-delay, 0s) + 60ms) backwards; }
   [data-reveal="titulo"][data-reveal-state="shown"] { animation: mdn-titulo var(--mdn-dur-cena) var(--mdn-ease-out) var(--reveal-delay, 0s) backwards; }
 
-  /* o teclado chegou antes da rolagem: aparece já */
+  /* o foco chegou antes da rolagem: aparece já, mas sem sair de onde está. Apertar também dá foco, e um link que pulasse para o lugar
+     final nessa hora saía de baixo do ponteiro */
   [data-reveal-state="hidden"]:focus-within, [data-reveal="itens"][data-reveal-state="hidden"]:focus-within > [data-item] {
     opacity: 1;
-    translate: none;
-    scale: none;
     transition: none;
   }
 }
@@ -208,7 +224,6 @@ html.curtain-in { --t0: 430ms; }
     [data-reveal="left"][data-reveal-state="hidden"] { transform: translateX(calc(var(--mdn-rise) * -2.2)); }
     [data-reveal="right"][data-reveal-state="hidden"] { transform: translateX(calc(var(--mdn-rise) * 1.8)); }
     [data-reveal="zoom"][data-reveal-state="hidden"] { transform: translateY(calc(var(--mdn-rise) * 1.2)) scale(0.965); }
-    [data-reveal-state="hidden"]:focus-within { transform: none; }
   }
 }
 

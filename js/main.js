@@ -319,7 +319,15 @@
       const held = [];
       let block = event.target.closest && event.target.closest(blocks);
       while (block) {
-        if (block.getAnimations) block.getAnimations().forEach((move) => { if (move.playState === "running") { move.pause(); held.push(move); } });
+        if (block.getAnimations) {
+          block.getAnimations().forEach((move) => {
+            if (move.playState !== "running") return;
+            const now = move.currentTime;
+            move.pause();
+            move.currentTime = now; // sem isto a pausa só vale no quadro seguinte, e um cartão ainda anda uns 5 px
+            held.push(move);
+          });
+        }
         block = block.parentElement && block.parentElement.closest(blocks);
       }
       if (!held.length) return;
@@ -340,9 +348,9 @@
   });
 
   /* ---------- 7. Troca de página ---------- */
-  // No clique a cortina começa a subir (assets/shared/movimento.css). Onde o navegador anima a troca (classe troca-nativa, posta no
-  // <head>), a navegação sai na mesma hora, e a página seguinte recebe a altura em que a cortina estava para continuar dali.
-  // Nos outros, espera-se ela cobrir a tela para então navegar.
+  // O clique tem resposta na hora (assets/shared/movimento.css). Onde o navegador anima a troca (classe troca-nativa, posta no <head>), é
+  // um fio de luz, e a navegação sai no mesmo instante; a cortina só sobe se a resposta demorar, e a página seguinte recebe a altura em
+  // que ela estava, para continuar dali. Nos outros, a cortina cobre a tela e então se navega.
   // Vale para página do site. Arquivo (o contato .vcf, um PDF) fica de fora: a página não troca, e a cortina ficava presa por cima.
   function initPageChange() {
     const curtain = document.querySelector(".curtain");

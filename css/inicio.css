@@ -171,9 +171,22 @@ opacity: 0.92;
 .curtain__mark b { color: #a36bff; font-weight: inherit; }
 @media (prefers-reduced-motion: reduce) { .curtain { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
-html.curtain-out .curtain { visibility: visible; animation: mdn-cortina-cobre 0.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
+html.curtain-out .curtain { visibility: visible; animation: mdn-cortina-cobre 0.5s cubic-bezier(0.6, 0, 0.2, 1) var(--espera, 0s) both; }
+html.troca-nativa.curtain-out { --espera: 0.6s; }
+html.troca-nativa.curtain-out body::after {
+content: "";
+position: fixed;
+inset: 0 0 auto;
+z-index: 210;
+height: 2px;
+background: linear-gradient(90deg, var(--mdn-violet), var(--mdn-violet-soft));
+box-shadow: 0 0 12px rgb(163 107 255 / 0.7);
+transform-origin: left;
+animation: mdn-fio 3s cubic-bezier(0.05, 0.75, 0.15, 1) both;
+pointer-events: none;
+}
 html.curtain-in .curtain { visibility: visible; animation: mdn-cortina-sai 0.85s 0.08s cubic-bezier(0.76, 0, 0.24, 1) both; }
-html.curtain-out .curtain__mark { animation: mdn-cortina-espera 0.9s ease-in-out 1s infinite alternate; }
+html.curtain-out .curtain__mark { animation: mdn-cortina-espera 0.9s ease-in-out calc(1s + var(--espera, 0s)) infinite alternate; }
 @view-transition { navigation: auto; }
 ::view-transition { pointer-events: none; background: #07070b; }
 html:active-view-transition .header { view-transition-name: cabecalho; }
@@ -197,6 +210,7 @@ html:active-view-transition-type(volta)::view-transition-group(cortina) { animat
 @keyframes mdn-cortina-cobre { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes mdn-cortina-sai { from { transform: translateY(0); } to { transform: translateY(-100%); visibility: hidden; } }
 @keyframes mdn-cortina-espera { to { opacity: 0.45; } }
+@keyframes mdn-fio { from { transform: scaleX(0); } to { transform: scaleX(0.9); } }
 @keyframes mdn-cortina-passa { from { transform: translateY(calc(var(--de, 1) * 100%)); } to { transform: translateY(-100%); } }
 @keyframes mdn-cortina-passa-volta { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 @keyframes mdn-pagina-sai { to { transform: translateY(-9%); opacity: 0.45; } }
@@ -274,8 +288,6 @@ pointer-events: none;
 [data-reveal="titulo"][data-reveal-state="shown"] { animation: mdn-titulo var(--mdn-dur-cena) var(--mdn-ease-out) var(--reveal-delay, 0s) backwards; }
 [data-reveal-state="hidden"]:focus-within, [data-reveal="itens"][data-reveal-state="hidden"]:focus-within > [data-item] {
 opacity: 1;
-translate: none;
-scale: none;
 transition: none;
 }
 }
@@ -296,7 +308,6 @@ transform calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-del
 [data-reveal="left"][data-reveal-state="hidden"] { transform: translateX(calc(var(--mdn-rise) * -2.2)); }
 [data-reveal="right"][data-reveal-state="hidden"] { transform: translateX(calc(var(--mdn-rise) * 1.8)); }
 [data-reveal="zoom"][data-reveal-state="hidden"] { transform: translateY(calc(var(--mdn-rise) * 1.2)) scale(0.965); }
-[data-reveal-state="hidden"]:focus-within { transform: none; }
 }
 }
 @media print {

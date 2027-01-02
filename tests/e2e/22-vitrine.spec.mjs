@@ -9,7 +9,8 @@ const raiz = path.resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const DESKTOP = { width: 1440, height: 900 };
 const CELULAR = { width: 390, height: 844 };
 const ANDAM = ".ticker__track, .hero__ring, .hero__orb";
-const ligadas = (page) => page.evaluate((s) => Object.fromEntries([...document.querySelectorAll(s)].map((el, i) => [`${i} ${el.className.split(" ")[0]}`, el.getAnimations().map((a) => a.playState).join(",") || "nenhuma"])), ANDAM);
+// só as que não têm fim: a entrada do anel e das esferas acaba sozinha, e a pausa a deixa terminar
+const ligadas = (page) => page.evaluate((s) => Object.fromEntries([...document.querySelectorAll(s)].map((el, i) => [`${i} ${el.className.split(" ")[0]}`, el.getAnimations().filter((a) => a.effect.getComputedTiming().iterations === Infinity).map((a) => a.playState).join(",") || "nenhuma"])), ANDAM);
 const levar = (page, seletor) => page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: "center", behavior: "instant" }), seletor);
 const lerTotais = (texto) => [...texto.matchAll(/R\$ ([\d.]+)/g)].map((m) => Number(m[1]));
 
