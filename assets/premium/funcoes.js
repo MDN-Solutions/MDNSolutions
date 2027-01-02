@@ -141,7 +141,7 @@
     pausa.addEventListener("click", () => { nome.textContent = raiz.toggleAttribute("data-parado") ? pausar.replace("Pausar", "Continuar") : pausar; });
     if ("IntersectionObserver" in window) { // fora da tela também param: não gastam bateria à toa
       const vigia = new IntersectionObserver((r) => r.forEach((x) => x.target.toggleAttribute("data-fora", !x.isIntersecting)));
-      document.querySelectorAll(".hero:has(.hero__ring), .faixa").forEach((el) => vigia.observe(el));
+      document.querySelectorAll(".hero__ring, .faixa").forEach((el) => vigia.observe(el.closest(".hero") || el));
     }
   }
 

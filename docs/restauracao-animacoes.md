@@ -136,7 +136,7 @@ Versões mínimas segundo os dados da MDN (`browser-compat-data` 8.1.14). Atuais
 | Título que acende (máscara) | 120 | 53 | 15.4 | Título aceso |
 
 **Como foi verificado.** A suíte roda no GitHub com Chromium 160, Firefox 162 e WebKit 27.2, o motor do Safari: abertura, ida e volta entre
-páginas, descida de seis páginas no celular, cliques em cena que entra ou sai. O caminho dos navegadores antigos é testado no Chromium com a
+páginas (a transição animou, e no sentido certo), descida de seis páginas no celular, cliques em cena que entra ou sai. O caminho dos navegadores antigos é testado no Chromium com a
 transição nativa desligada (MOT-009, ANI-012).
 
 **O que não foi feito:** nenhum teste em iPhone, iPad ou Mac físico. WebKit automatizado no Linux não é o Safari do iPhone: toque real, modo de
@@ -169,7 +169,7 @@ Demonstrações e 109 → 171 em Soluções.
 
 **Peso da página, comprimida:** inicial 383 → 389 KB, Soluções 222 → 232, Demonstrações 285 → 294. Nenhuma imagem nova.
 
-**Descida da página.** O catálogo não tinha entradas; agora tem 72 no computador e 46 no celular, e isso custa. Linha principal ocupada, por
+**Descida da página.** O catálogo não tinha entradas; agora 46 blocos entram, e isso custa. Linha principal ocupada, por
 segundo de descida contínua, processador/4:
 
 | | `main` | Agora |
@@ -283,9 +283,10 @@ Mesmos instantes, uma linha por versão. Geradas por `tests/evidencias.mjs`.
 
 - **Conferir num iPhone e num Android de verdade,** de preferência um modelo simples: abertura do catálogo, troca de página, descida rápida e
   menu. É o que o laboratório não responde.
-- **Pausa na troca de página.** O fio de luz cobre, mas o navegador ainda leva de 0,2 a 1 s para preparar a página nova. Pedir a página quando o
-  ponteiro chega perto do link (*speculation rules*, hoje no Chrome e no Safari 27.3) tiraria quase toda essa espera. Não foi feito porque
-  acrescenta pedidos à hospedagem e pede uma linha nova na política de segurança: é decisão, não detalhe.
+- **Espera na troca de página.** O fio de luz cobre, mas o navegador ainda leva de 0,2 a 1 s para montar a página nova. Dá para adiantar quando o
+  ponteiro chega perto do link (*speculation rules*): no Chrome a página fica pronta antes do clique (*prerender*), e quase toda a espera some; no
+  Safari 27.3 só o arquivo é buscado antes (*prefetch*). Não foi feito porque carrega páginas que talvez ninguém abra, roda o script delas antes da
+  visita e pede uma linha nova na política de segurança: é decisão, não detalhe.
 - **Botão flutuante sobre o "+" do catálogo.** Com o teclado, num monitor de 900 px de altura, o "Rolagem automática" cobre o meio do "+" quando o
   foco para no pé da tela. Já era assim; o botão continua funcionando e em parte visível.
 - **Demonstrações está perto do limite** da meta de 95 no celular (97 → 96 no GitHub, onde o servidor não comprime). Com compressão, como na

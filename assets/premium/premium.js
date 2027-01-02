@@ -214,7 +214,7 @@
   // 5. Títulos que sobem linha a linha
   if (window.SplitText) {
     gsap.registerPlugin(window.SplitText);
-    const titulos = document.querySelectorAll(".section-title:not([data-reveal]), .section-head__title, .nfc__title, .flow__title, .quote__title, .contact__title:not(:has(.w))");
+    const titulos = Array.from(document.querySelectorAll(".section-title:not([data-reveal]), .section-head__title, .nfc__title, .flow__title, .quote__title, .contact__title")).filter((t) => !t.querySelector(".w")); // .w: já dividido pela cena da inicial
     // Títulos que a rolagem pulou (de baixo da tela direto para cima dela, sem passar pela área visível)
     // não geram aviso do IntersectionObserver: um único ouvinte de rolagem os põe no lugar e depois se desliga.
     const pendentes = new Map();

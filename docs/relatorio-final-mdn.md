@@ -45,14 +45,14 @@ rótulo.
 Depois, um navegador com mouse (1440 px) e outro com toque (390 px) apertaram cada controle visível em cada altura da página: 1004 cliques e
 1330 toques, nenhum perdido. Na primeira passada, três se perderam, todos em links que ainda estavam entrando. O conserto e o teste são o ANI-028.
 
-| Rota | Entradas ao descer (computador / celular) | Cliques e toques, perdidos | Formulários e erros | Nota no celular / computador |
+| Rota | Blocos que entram ao descer (computador / celular) | Cliques e toques, perdidos | Formulários e erros | Nota no celular / computador |
 |---|---|---|---|---|
-| `/` | Cenas fixas / 47 | 487 e 369, **0** | Não tem; abre as etapas do orçamento (ORC-005 a 023) | 97 / 100 |
-| `/catalogo/` | 72 / 46 | 220 e 402, **0** | Pedido pelo WhatsApp: campo vazio, só espaços, correção, envio, script que não chega (INT-019 a 036, RED-013 a 015, FAL-001 e 002) | 98 / 100 |
+| `/` | 6, além das cenas fixas / 47 | 487 e 369, **0** | Não tem; abre as etapas do orçamento (ORC-005 a 023) | 97 / 100 |
+| `/catalogo/` | 46 / 46 | 220 e 402, **0** | Pedido pelo WhatsApp: campo vazio, só espaços, correção, envio, script que não chega (INT-019 a 036, RED-013 a 015, FAL-001 e 002) | 98 / 100 |
 | `/demonstracoes/` | 9 / 9 | 119 e 205, **0** | Site, catálogo, agenda e painel de exemplo (COMP-101, 103, 104) | 96 / 100 |
 | `/duvidas/` | 2 / 2 | 78 e 81, **0** | Não tem | 99 / 100 |
-| `/orcamento/` | 1 / 1 | 17 e 35, **0** | Cinco etapas: pular, voltar, recomeçar, data inválida, módulo que não chega (ORC-005 a 023, END-001 a 005) | 100 / 100 |
-| `/criacao-de-sites-olinda-recife/` | 27 / 27 | 68 e 176, **0** | Não tem | 100 / 100 |
+| `/orcamento/` | Nenhum / 1 | 17 e 35, **0** | Cinco etapas: pular, voltar, recomeçar, data inválida, módulo que não chega (ORC-005 a 023, END-001 a 005) | 100 / 100 |
+| `/criacao-de-sites-olinda-recife/` | 26 / 27 | 68 e 176, **0** | Não tem | 100 / 100 |
 | `/privacidade/` | 6 / 6 | 15 e 62, **0** | Não tem | 100 / 100 |
 | `/404.html` | Só abertura | Três links, conferidos | Não tem; responde 404 e não entra no Google (`noindex`) | Não medida |
 
@@ -69,11 +69,11 @@ continua inteiro para buscadores e leitores de tela.
 | Política de conteúdo (CSP) | Mudou uma impressão digital: a do script que prepara a chegada da página. Nenhuma origem nova, nada afrouxado |
 | Scripts no HTML | 10, todos com impressão digital. O teste SEG-001 reprova se um mudar sem atualizar a política |
 | Bibliotecas | Nenhuma nova. As de `assets/vendor/` são idênticas às do npm. `npm audit`: nenhuma falha conhecida, nem nelas nem nas de teste |
-| GitHub Actions | Sem mudança. Ações presas a um commit, permissão só de leitura |
+| GitHub Actions | Sem mudança. Ações presas a um commit. Os testes só leem o repositório; o vigia também pode abrir avisos (*issues*) |
 | Vercel, redirecionamentos, cabeçalhos | Sem mudança, fora a linha da CSP em `vercel.json` |
 | Formulários | Sem mudança. Nada é enviado a servidor: o texto vai para o WhatsApp |
 | Links externos | Todos com `noopener` |
-| O que fica guardado no navegador | Um número, a altura da cortina, por menos de um segundo, na sessão. Nenhum dado de quem visita |
+| O que passou a ficar guardado no navegador | Um número, a altura da cortina, entre uma página e outra, na sessão. Nenhum dado de quem visita |
 
 ## O que não foi tocado
 
@@ -88,7 +88,7 @@ continua inteiro para buscadores e leitores de tela.
 | **Publicar** | O site no ar é o de 24/12. Juntar à `main` não troca o domínio: é preciso promover a versão na Vercel ([publicacao.md](publicacao.md)) | Marco e Danillo |
 | **"Salvar na agenda" no ar** | Hoje, quem toca nesse link do rodapé fica com a tela coberta até recarregar. O conserto só chega com a publicação | Marco e Danillo |
 | **Conferência em aparelho de verdade** | Dez minutos num iPhone e num Android simples, na prévia do pull request: abertura do catálogo, troca de página, descida rápida, menu | Quem tiver os aparelhos |
-| **Buscar a página antes do clique** | Tiraria quase toda a espera na troca de página, ao custo de mais pedidos à hospedagem | Marco, depois de publicar |
+| **Preparar a página antes do clique** | No Chrome tiraria quase toda a espera da troca de página; no Safari, só a parte da rede. Custa carregar páginas que talvez ninguém abra | Marco, depois de publicar |
 
 ## Para não se repetir
 
