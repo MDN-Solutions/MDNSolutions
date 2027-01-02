@@ -39,4 +39,9 @@ jobs:
         run: |
           node server.mjs &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          PAR=4 node diag/paginas.mjs
+          echo "=== com o core.js antigo"; cp ../js/motion/core.js /tmp/core.js; cp diag/core-velho.js ../js/motion/core.js
+          npx playwright test e2e/08-compatibilidade.spec.mjs -g "COMP-1[012]6" --project=chromium --reporter=list || true
+          echo "=== com o core.js novo"; cp /tmp/core.js ../js/motion/core.js
+          npx playwright test e2e/08-compatibilidade.spec.mjs -g "COMP-1[012][56]" --project=chromium --reporter=list || true
+          npx playwright test e2e/13-rolagem.spec.mjs -g "GES-00" --project=chromium --reporter=list || true
+          PAR=4 VARIANTES=final ROTAS=/,/catalogo/,/demonstracoes/ node diag/paginas.mjs
