@@ -161,7 +161,8 @@ html.curtain-in { --t0: 430ms; }
    Nenhuma regra com data-reveal-state pode terminar em * : ela faria o navegador recalcular o estilo de tudo dentro do bloco a cada
    entrada, e a descida perdia quadros. Por isso os filhos de uma lista "itens" levam a marca [data-item]. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-reveal-state]:where([data-reveal="up"], [data-reveal="left"], [data-reveal="right"], [data-reveal="zoom"]) {
+  /* só quem está entrando tem transição. Com ela também em "hidden", esconder os blocos na carga virava uma transição de 0,8 s para cada um */
+  [data-reveal-state="shown"]:where([data-reveal="up"], [data-reveal="left"], [data-reveal="right"], [data-reveal="zoom"]) {
     transition:
       opacity var(--mdn-dur-slow) var(--mdn-ease-out) var(--reveal-delay, 0s),
       translate calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-delay, 0s),
@@ -199,10 +200,7 @@ html.curtain-in { --t0: 430ms; }
 
   /* o foco chegou antes da rolagem: aparece já, mas sem sair de onde está. Apertar também dá foco, e um link que pulasse para o lugar
      final nessa hora saía de baixo do ponteiro */
-  [data-reveal-state="hidden"]:focus-within, [data-reveal="itens"][data-reveal-state="hidden"]:focus-within > [data-item] {
-    opacity: 1;
-    transition: none;
-  }
+  [data-reveal-state="hidden"]:focus-within, [data-reveal="itens"][data-reveal-state="hidden"]:focus-within > [data-item] { opacity: 1; }
 }
 [data-reveal="linha"] { position: relative; }
 
@@ -215,7 +213,7 @@ html.curtain-in { --t0: 430ms; }
 /* Navegador sem translate/scale individuais (Safari 14.0 e anteriores, Chrome < 104): o mesmo efeito com transform */
 @supports not (translate: 1px) {
   @media (prefers-reduced-motion: no-preference) {
-    [data-reveal-state] {
+    [data-reveal-state="shown"] {
       transition:
         opacity var(--mdn-dur-slow) var(--mdn-ease-out) var(--reveal-delay, 0s),
         transform calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-delay, 0s);

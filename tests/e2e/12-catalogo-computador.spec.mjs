@@ -89,7 +89,7 @@ for (const [id, nome, width, height] of [["CAT-010", "computador", 1280, 800], [
   caso(id, { cat, descricao: `As funções chegam sem empurrar a página (${nome})`, proc: "Medir o lugar de cada seção ao abrir, passar pela página até o fim para tudo carregar, voltar ao topo e medir de novo", esperado: "Nenhuma seção muda de lugar e o deslocamento de layout (CLS) fica abaixo de 0,02" }, async ({ page, r }) => {
     await page.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { window.__cls += e.value; })).observe({ type: "layout-shift", buffered: true }); });
     await abrir(page, CATALOGO, { width, height });
-    const medir = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("main section[id], main article[id], .area__grid, .toque, .buy, footer")].map((e, i) => [`${e.id || e.className.split(" ")[0]}-${i}`, Math.round(e.getBoundingClientRect().top + scrollY)])));
+    const medir = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("main section[id], main article[id], .area__grid, .toque, .buy, footer")].map((e, i) => { let y = 0; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; return [`${e.id || e.className.split(" ")[0]}-${i}`, y]; }))); // o lugar no papel: a entrada por rolagem desloca só o desenho
     const antes = await medir();
     const altura = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < altura; y += Math.round(height * 0.7)) { await page.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y); await page.waitForTimeout(90); }

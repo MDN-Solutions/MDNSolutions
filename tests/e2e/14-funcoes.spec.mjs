@@ -285,6 +285,8 @@ caso("PRE-001", { cat, descricao: "Prévia das soluções acompanha a linha em f
   const desenho = () => page.evaluate(() => [...document.querySelectorAll("#presenca .previa svg")].map((s) => s.dataset.desenho).join("+"));
   const vistos = [];
   await page.locator("#presenca .svc-list").scrollIntoViewIfNeeded();
+  // as linhas entram ao chegar à tela. Se o mouse chegasse antes, o Playwright esperaria a linha parar e tentaria de novo rolando a página para outro lugar
+  await page.waitForFunction(() => { const l = document.querySelector("#presenca .svc-list"); return l.querySelectorAll("[data-reveal-state='hidden']").length === 0 && !l.getAnimations({ subtree: true }).some((a) => a.playState === "running"); });
   for (let i = 0; i < 4; i += 1) { await page.locator("#presenca [data-solucao]").nth(i).hover(); await page.waitForFunction((k) => document.querySelectorAll("#presenca [data-solucao]")[k].classList.contains("is-foco") && document.querySelectorAll("#presenca .previa svg").length === 1, i, { timeout: 8000 }); vistos.push(await desenho()); }
   await page.locator("#presenca .svc").first().focus();
   await expect.poll(desenho).toBe("landing"); const teclado = await desenho();

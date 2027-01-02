@@ -155,7 +155,8 @@ Tudo medido em laboratório: máquina de dois núcleos, sem placa de vídeo, e c
 | Olinda e Recife | 804 → 864 | 880 → 908 |
 | Privacidade | 744 → 784 | 756 → 868 |
 
-A maior pintura agora coincide com a primeira em todas. A regra que garante isso: o maior texto da primeira tela nunca começa invisível.
+São 35 ms a mais, em média, nas 14 medidas; repetidas com o código final, 45. A maior pintura agora coincide com a primeira em todas as páginas.
+A regra que garante isso: o maior texto da primeira tela nunca começa invisível.
 
 **Lighthouse no GitHub** (uma medição, sem compressão, celular / computador). `main` → agora: inicial 98/100 → 97/100; Soluções 98/100 → 98/100;
 Demonstrações 97/100 → 95/100; Dúvidas 99/100 → 99/100; Orçamento, Olinda e Recife e Privacidade 100/100 nas duas. Acessibilidade, boas práticas

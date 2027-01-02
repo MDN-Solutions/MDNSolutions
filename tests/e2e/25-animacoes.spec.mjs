@@ -12,6 +12,8 @@ const SEM_FIM = ["mdn-ticker", "ring", "drift", "clients-volta"];
 const anotar = (page) => page.addInitScript(() => {
   window.__ini = [];
   const nome = (e) => `${e.tagName.toLowerCase()}.${String(e.className.baseVal ?? e.className).split(" ")[0]}`;
+  // transição num bloco que ainda espera a rolagem: esconder na carga tem de ser seco
+  window.__transicoes = 0; addEventListener("transitionrun", (e) => { if (e.target.matches?.('[data-reveal-state="hidden"]')) window.__transicoes += 1; }, true);
   addEventListener("animationstart", (e) => { e.target.__n = e.target.__n || (window.__c = (window.__c || 0) + 1); window.__ini.push([e.animationName, nome(e.target), e.pseudoElement, e.target.__n]); }, true);
 });
 // a cada quadro dos primeiros 9 s, onde está cada elemento do seletor e até onde a cortina já liberou a tela
@@ -56,9 +58,9 @@ caso("ANI-001", { cat, descricao: "Toda página liga a abertura e deixa prontas 
   test.slow(); await anotar(page); const falhas = erros(page), visto = [];
   for (const vp of [DESKTOP, CELULAR]) for (const rota of TODAS) {
     await page.setViewportSize(vp); await page.goto(rota); await page.waitForTimeout(900);
-    const v = await page.evaluate(() => ({ abertura: window.__ini.filter(([n]) => /^(mdn-(entra|acende|sobe)|hero-)/.test(n)).length, esperando: document.querySelectorAll('[data-reveal-state="hidden"]').length, abaixo: [...document.querySelectorAll("[data-reveal]")].filter((e) => e.getBoundingClientRect().top >= innerHeight && !(document.documentElement.dataset.scenes === "pin" && e.closest("[data-pin]"))).length }));
+    const v = await page.evaluate(() => ({ transicoes: window.__transicoes, abertura: window.__ini.filter(([n]) => /^(mdn-(entra|acende|sobe)|hero-)/.test(n)).length, esperando: document.querySelectorAll('[data-reveal-state="hidden"]').length, abaixo: [...document.querySelectorAll("[data-reveal]")].filter((e) => e.getBoundingClientRect().top >= innerHeight && !(document.documentElement.dataset.scenes === "pin" && e.closest("[data-pin]"))).length }));
     visto.push(`${vp.width} ${rota} ${v.abertura}/${v.esperando}`);
-    expect(v.abertura, `${rota}: abertura`).toBeGreaterThan(2); expect(v.esperando, `${rota}: esperando a rolagem`).toBe(v.abaixo);
+    expect(v.abertura, `${rota}: abertura`).toBeGreaterThan(2); expect(v.esperando, `${rota}: esperando a rolagem`).toBe(v.abaixo); expect(v.transicoes, `${rota}: blocos apagando na carga`).toBe(0);
   }
   r(`abertura/esperando: ${visto.join("; ")}; erros: ${falhas.join(" | ") || "nenhum"}`); expect(falhas).toEqual([]);
 });

@@ -254,7 +254,7 @@ to { mask: linear-gradient(100deg, #000 44%, rgb(0 0 0 / 0.26) 56%) 0 0 / 232% 1
 @keyframes mdn-entra-marca { from { opacity: 0; transform: scale(0.6); } }
 @keyframes mdn-sobe { from { transform: translateY(132%); } }
 @media (prefers-reduced-motion: no-preference) {
-[data-reveal-state]:where([data-reveal="up"], [data-reveal="left"], [data-reveal="right"], [data-reveal="zoom"]) {
+[data-reveal-state="shown"]:where([data-reveal="up"], [data-reveal="left"], [data-reveal="right"], [data-reveal="zoom"]) {
 transition:
 opacity var(--mdn-dur-slow) var(--mdn-ease-out) var(--reveal-delay, 0s),
 translate calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-delay, 0s),
@@ -286,10 +286,7 @@ pointer-events: none;
 [data-reveal="cartao"][data-reveal-state="shown"] { animation: mdn-cartao calc(var(--mdn-dur-slow) + 200ms) var(--mdn-ease-out) var(--reveal-delay, 0s) backwards; }
 [data-reveal="cartao"][data-reveal-state="shown"] [data-descobre] { animation: mdn-descobre calc(var(--mdn-dur-slow) + 200ms) var(--mdn-ease-out) calc(var(--reveal-delay, 0s) + 60ms) backwards; }
 [data-reveal="titulo"][data-reveal-state="shown"] { animation: mdn-titulo var(--mdn-dur-cena) var(--mdn-ease-out) var(--reveal-delay, 0s) backwards; }
-[data-reveal-state="hidden"]:focus-within, [data-reveal="itens"][data-reveal-state="hidden"]:focus-within > [data-item] {
-opacity: 1;
-transition: none;
-}
+[data-reveal-state="hidden"]:focus-within, [data-reveal="itens"][data-reveal-state="hidden"]:focus-within > [data-item] { opacity: 1; }
 }
 [data-reveal="linha"] { position: relative; }
 @keyframes mdn-chega { from { opacity: 0; translate: 0 var(--mdn-rise); } }
@@ -299,7 +296,7 @@ transition: none;
 @keyframes mdn-risco { from { transform: scaleX(0); opacity: 1; } 55% { opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
 @supports not (translate: 1px) {
 @media (prefers-reduced-motion: no-preference) {
-[data-reveal-state] {
+[data-reveal-state="shown"] {
 transition:
 opacity var(--mdn-dur-slow) var(--mdn-ease-out) var(--reveal-delay, 0s),
 transform calc(var(--mdn-dur-slow) + 120ms) var(--mdn-ease-out) var(--reveal-delay, 0s);
