@@ -47,7 +47,7 @@
     const seta = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     const caixa = document.createElement("div");
     caixa.className = "tour";
-    caixa.setAttribute("role", "group");
+    caixa.setAttribute("role", "region"); // fora do <main>: como região, quem usa leitor de tela encontra
     caixa.setAttribute("aria-label", "Rolagem automática");
     caixa.innerHTML = `
       <div class="tour__painel" inert>

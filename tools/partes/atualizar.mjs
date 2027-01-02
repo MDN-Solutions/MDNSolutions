@@ -1,12 +1,13 @@
-// Grava o cabeçalho, o botão de WhatsApp e o rodapé em todas as páginas, e o número da MDN em todos os lugares onde ele aparece.
+// Grava o cabeçalho, o botão de WhatsApp e o rodapé em todas as páginas, o número da MDN em todos os lugares onde ele aparece e a
+// medição (liga ou desliga o envio e troca o texto da página de privacidade).
 // Uso, na raiz do projeto:  node tools/partes/atualizar.mjs        (grava)
 //                           node tools/partes/atualizar.mjs --ver  (só avisa se está em dia)
 // Os dados estão em dados.mjs e o HTML em partes.mjs. Nas páginas, cada parte fica entre dois comentários: o que está entre eles é
 // sempre refeito, então mudanças feitas ali à mão se perdem.
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { matriz } from "../../demonstracoes/assets/js/qr.js";
-import { numero, paginas } from "./dados.mjs";
-import { cabecalho, flutuante, rodape, telefone } from "./partes.mjs";
+import { medicao, numero, paginas } from "./dados.mjs";
+import { cabecalho, flutuante, rodape, telefone, textoDaMedicao } from "./partes.mjs";
 
 const raiz = new URL("../../", import.meta.url);
 const ler = (arquivo) => readFile(new URL(arquivo, raiz), "utf8");
@@ -19,8 +20,8 @@ async function gravar(arquivo, antes, depois) {
 
 /* ---------- Partes ---------- */
 const PARTES = { cabecalho, flutuante, rodape };
-function comPartes(html, pagina) {
-  for (const [nome, montar] of Object.entries(PARTES)) {
+function comPartes(html, pagina, partes = PARTES) {
+  for (const [nome, montar] of Object.entries(partes)) {
     const trecho = new RegExp(`([ \\t]*)<!-- parte: ${nome} [^>]*-->[\\s\\S]*?<!-- fim: ${nome} -->`);
     const achado = html.match(trecho);
     if (!achado) throw new Error(`${pagina.arquivo}: faltam os comentários da parte "${nome}"`);
@@ -45,10 +46,16 @@ function codigo(texto) {
 }
 
 /* ---------- Gravação ---------- */
+if (medicao && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(medicao)) throw new Error("medicao: o id do site no Umami tem o formato 00000000-0000-0000-0000-000000000000");
 const feitas = new Set(paginas.map((p) => p.arquivo));
 for (const p of paginas) { const html = await ler(p.arquivo); await gravar(p.arquivo, html, noHtml(comPartes(html, p))); }
 // páginas que não recebem as partes (404) também podem citar o número
 for (const arquivo of (await readdir(raiz)).filter((a) => a.endsWith(".html") && !feitas.has(a))) { const html = await ler(arquivo); await gravar(arquivo, html, noHtml(html)); }
+
+const aviso = { arquivo: "privacidade/index.html" }, politica = await ler(aviso.arquivo);
+await gravar(aviso.arquivo, politica, comPartes(politica, aviso, { medicao: textoDaMedicao }));
+const funcoes = await ler("assets/premium/funcoes.js");
+await gravar("assets/premium/funcoes.js", funcoes, funcoes.replace(/(const MEDICAO = ")[^"]*/, `$1${medicao}`));
 
 const pedido = await ler("assets/premium/pedido.js");
 await gravar("assets/premium/pedido.js", pedido, pedido.replace(/(export const NUMERO = ")\d+/, `$1${numero}`));

@@ -101,8 +101,8 @@ caso("INT-004", { cat: catI, descricao: "'Como funciona' saiu do menu, mas conti
   await abrir(page, HOME, DESKTOP); const m = await page.evaluate(() => [!!document.querySelector("section#como-funciona"), document.querySelector(".footer a[href='#como-funciona']")?.textContent]); r(String(m)); expect(m).toEqual([true, "Como funciona"]);
 });
 
-caso("INT-005", { cat: catI, descricao: "Todo link interno das páginas leva a uma página e a uma âncora que existem", proc: "Ler href internos das seis páginas e conferir arquivo e id; em /orcamento/#… conferir se o id é de uma solução ou de um negócio", esperado: "Nenhum link quebrado" }, async ({ r }) => {
-  const arquivos = { "/": "index.html", "/catalogo/": "catalogo/index.html", "/demonstracoes/": "demonstracoes/index.html", "/duvidas/": "duvidas/index.html", "/orcamento/": "orcamento/index.html", "/404.html": "404.html" }, html = {}; for (const [k, f] of Object.entries(arquivos)) html[k] = await ler(f);
+caso("INT-005", { cat: catI, descricao: "Todo link interno das páginas leva a uma página e a uma âncora que existem", proc: "Ler href internos de todas as páginas e conferir arquivo e id; em /orcamento/#… conferir se o id é de uma solução ou de um negócio", esperado: "Nenhum link quebrado" }, async ({ r }) => {
+  const arquivos = { "/": "index.html", "/catalogo/": "catalogo/index.html", "/demonstracoes/": "demonstracoes/index.html", "/duvidas/": "duvidas/index.html", "/orcamento/": "orcamento/index.html", "/criacao-de-sites-olinda-recife/": "criacao-de-sites-olinda-recife/index.html", "/privacidade/": "privacidade/index.html", "/404.html": "404.html" }, html = {}; for (const [k, f] of Object.entries(arquivos)) html[k] = await ler(f);
   const abas = new Set(["site", "catalogo", "agenda", "painel"]), ruins = []; let n = 0;
   const pedido = await ler("assets/premium/pedido.js"), pedivel = (a) => a.split(",").every((id) => new RegExp(`[\\s{]${id}: [{"]`).test(pedido));
   for (const [de, t] of Object.entries(html)) for (const [, href] of t.matchAll(/<a[^>]*\shref="([^"]*)"/g)) {

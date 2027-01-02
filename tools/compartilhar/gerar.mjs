@@ -11,6 +11,7 @@ const dado = async (arquivo, tipo) => `data:${tipo};base64,${(await readFile(new
 // [arquivo, primeira linha, título, frase, objetos de assets/img/objetos]
 const IMAGENS = [
   ["orcamento/og-orcamento.jpg", "Orçamento", "Cinco perguntas e a mensagem sai pronta.", "Site, catálogo, sistema ou placa NFC.", ["loja", "comida", "pet"]],
+  ["criacao-de-sites-olinda-recife/og-olinda-recife.jpg", "Olinda e Recife", "Criação de sites para negócios daqui.", "Landing page, site, catálogo ou sistema.", ["salao", "comida", "servicos"]],
 ];
 
 const fonte = await dado("assets/fonts/bricolage-grotesque-latin.woff2", "font/woff2");

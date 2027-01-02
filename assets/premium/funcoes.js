@@ -11,6 +11,7 @@
  *  - Orçamento          a[data-orcamento]: perguntas em etapas          → orcamento.js (no clique; sem ele, vale o endereço do link,
  *                       /orcamento/, que abre as etapas sozinha e aceita soluções e negócio no endereço: /orcamento/#pet,site)
  *  - Profundidade       catálogo                                        → profundidade.js (no primeiro gesto de rolagem)
+ *  - Pausa              [data-pausa] no catálogo: para o que anda sozinho → aqui mesmo
  *  - Gestos e desenhos  cenas da página inicial                         → /js/motion/gestures.js e process-art.js
  * Sem JavaScript os botões não aparecem (data-com-js) e ficam os links normais. Com ele, tudo já está no HTML com o tamanho
  * final: os módulos chegam depois sem empurrar a página.
@@ -111,6 +112,16 @@
   const prova = document.querySelector("[data-prova]");
   aoChegarPerto(prova, () => modulo("prova").then((m) => m.iniciar(prova)).catch(falha));
 
+  /* ---------- Pausar o que anda sozinho: faixa, anel e esferas do catálogo ---------- */
+  const pausa = document.querySelector("[data-pausa]");
+  if (pausa) {
+    pausa.addEventListener("click", () => { pausa.querySelector("span").textContent = raiz.toggleAttribute("data-parado") ? "Continuar as animações" : "Pausar as animações"; });
+    if ("IntersectionObserver" in window) { // fora da tela também param: não gastam bateria à toa
+      const vigia = new IntersectionObserver((r) => r.forEach((x) => x.target.toggleAttribute("data-fora", !x.isIntersecting)));
+      document.querySelectorAll(".hero, .faixa").forEach((el) => vigia.observe(el));
+    }
+  }
+
   /* ---------- Profundidade na rolagem do catálogo ---------- */
   if (document.querySelector(".areas")) window.addEventListener("scroll", () => modulo("profundidade").then((m) => m.iniciar()).catch(falha), { passive: true, once: true });
 
@@ -134,12 +145,12 @@
 })();
 
 /*
- * Eventos do site, sem fornecedor: nada sai do navegador enquanto ninguém chamar MDNEventos.conectar().
+ * Eventos do site. Nada sai do navegador enquanto a medição estiver desligada (MEDICAO, no fim do bloco).
  *
  *  - registrar(nome, dados)  anota um evento. Só passam os nomes e as propriedades da lista abaixo, e só ids curtos,
  *    números e verdadeiro/falso. Texto digitado, nome, telefone e mensagem não têm como entrar.
- *  - conectar(fn)            liga um fornecedor (Vercel Web Analytics, por exemplo): fn(nome, dados) recebe o que já foi
- *    anotado nesta página e o que vier depois. Exemplo e cuidados em docs/eventos.md.
+ *  - conectar(fn)            fn(nome, dados) recebe o que já foi anotado nesta página e o que vier depois. Quem usa é
+ *    medicao.js; como ligar e o que é enviado, em docs/eventos.md.
  *  - para acompanhar à mão:  document.addEventListener("mdn:evento", (e) => console.log(e.detail))
  *
  * Quem registra confere antes se MDNEventos existe: sem este bloco, o site funciona igual.
@@ -190,4 +201,8 @@
   });
 
   if (location.pathname.startsWith("/catalogo")) registrar("view_catalog");
+
+  /* ---------- Medição: vazia, nada sai do navegador. Troque em tools/partes/dados.mjs e rode node tools/partes/atualizar.mjs ---------- */
+  const MEDICAO = "";
+  if (MEDICAO) import("/assets/premium/medicao.js").then((m) => m.iniciar(MEDICAO)).catch(() => { /* sem a medição o site funciona igual */ });
 })();

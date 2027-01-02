@@ -39,9 +39,4 @@ jobs:
         run: |
           node server.mjs &
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          echo "=== teste novo com o CSS antigo"; cp ../assets/premium/premium.css /tmp/novo.css; cp diag/premium-velho.css ../assets/premium/premium.css
-          npx playwright test e2e/08-compatibilidade.spec.mjs -g "COMP-1[012]5" --project=chromium --reporter=list || true
-          echo "=== teste novo com o CSS novo"; cp /tmp/novo.css ../assets/premium/premium.css
-          npx playwright test e2e/08-compatibilidade.spec.mjs -g "COMP-1[012]5" --project=chromium --reporter=list || true
-          N=60 CARGA=3 PAR=3 CODIGOS=velho node diag/comp124.mjs
-          N=150 CARGA=3 PAR=3 CODIGOS=novo node diag/comp124.mjs
+          PAR=4 node diag/paginas.mjs

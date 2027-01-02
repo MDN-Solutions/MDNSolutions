@@ -127,6 +127,7 @@ for (const [pagina, rota] of [["home", HOME], ["catalogo", CATALOGO]]) for (cons
     const item = resumoLH.resultados.find((x) => x.pagina === pagina && x.modo === modo);
     const nota = item?.notas?.[categoria];
     r(`nota ${Math.round(nota * 100)} (Lighthouse ${item.lighthouse}; LCP ${item.metricas.lcpMs} ms, TBT ${item.metricas.tbtMs} ms, CLS ${item.metricas.cls})`);
+    expect(nota ?? "medição vazia", "o Lighthouse precisa ter conseguido medir").not.toBe("medição vazia");
     expect(nota).toBeGreaterThanOrEqual(minimo);
   });
 }

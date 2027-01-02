@@ -123,26 +123,8 @@
     <script>(function (d) { d.classList.add("com-funcoes", "com-pedido"); addEventListener("error", function (e) { if (/\/funcoes\.js/.test((e.target && e.target.src) || "")) d.classList.remove("com-funcoes", "com-pedido"); }, true); })(document.documentElement);</script>
     <link rel="stylesheet" href="/assets/shared/tokens.css" />
     <link rel="stylesheet" href="/assets/shared/partes.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/sections/hero.css" />
-    <link rel="stylesheet" href="css/sections/projects.css" />
-    <link rel="stylesheet" href="css/sections/services.css" />
-    <link rel="stylesheet" href="css/sections/flow.css" />
-    <link rel="stylesheet" href="css/sections/process.css" />
-    <link rel="stylesheet" href="css/sections/about.css" />
-    <link rel="stylesheet" href="css/sections/contact.css" />
-    <link rel="stylesheet" href="css/sections/clients.css" />
-    <link rel="stylesheet" href="css/motion.css" />
-    <link rel="stylesheet" href="css/scenes/core.css" />
-    <link rel="stylesheet" href="css/scenes/hero.css" />
-    <link rel="stylesheet" href="css/scenes/projects.css" />
-    <link rel="stylesheet" href="css/scenes/services.css" />
-    <link rel="stylesheet" href="css/scenes/process.css" />
-    <link rel="stylesheet" href="css/scenes/flow.css" />
-    <link rel="stylesheet" href="css/scenes/about.css" />
-    <link rel="stylesheet" href="css/scenes/closing.css" />
-    <link rel="stylesheet" href="css/scenes/lite.css" />
+    <!-- css/base.css, css/sections/, css/motion.css, css/scenes/ e assets/premium/premium.css, juntos por tools/css/juntar.mjs -->
+    <link rel="stylesheet" href="/css/inicio.css" />
 
     <!-- Cenas de rolagem: o modo é decidido antes da 1ª pintura para o layout não "pular".
          Cada recurso tem o seu requisito (veja window.MDNMotion abaixo); faltar um só não desliga tudo:
@@ -218,7 +200,6 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="/assets/premium/premium.css" />
     <script>(function(){try{var r=document.referrer&&new URL(document.referrer),n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],p=function(c){return c.replace(/\/index\.html$/,"/").replace(/\/?$/,"/")};if(r&&r.origin===location.origin&&p(r.pathname)!==p(location.pathname)&&(!n||n.type==="navigate")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("curtain-in")}catch(e){}})();</script>
     <script src="js/motion/core.js" defer></script>
     <script src="js/motion/scenes.js" defer></script>
@@ -952,16 +933,16 @@
         <div class="container">
           <aside class="product" data-reveal="zoom" data-spotlight aria-labelledby="product-title">
             <div class="product__visual">
-              <!-- Tela real do MDN Flow (Receitas e despesas). Os dois destaques são recortes da própria tela,
-                   em outra profundidade, e por isso ficam escondidos dos leitores de tela (alt vazio). -->
+              <!-- Tela do MDN Flow (Receitas e despesas) com lançamentos de exemplo, feita por tools/flow/gerar.mjs. Os dois destaques
+                   são recortes dela, em outra profundidade, e por isso ficam escondidos dos leitores de tela (alt vazio). -->
               <div class="product__art" data-stage="flow">
                 <div class="product__world">
                   <figure class="flow flow--shot">
                     <img
-                      src="assets/flow/flow-app.webp"
-                      srcset="assets/flow/flow-app-sm.webp 900w, assets/flow/flow-app.webp 1600w"
+                      src="assets/flow/flow-exemplo-1600.webp"
+                      srcset="assets/flow/flow-exemplo-900.webp 900w, assets/flow/flow-exemplo-1600.webp 1600w"
                       sizes="(min-width: 60em) 60vw, 92vw"
-                      alt="Tela Receitas e despesas do MDN Flow: filtros por período, tipo, situação, conta e categoria, totais de receitas, despesas e resultado, e os botões Nova despesa e Nova receita. Menu lateral com Dashboard, Agenda, Clientes, Produtos e serviços, Contas a pagar, Contas a receber, Transferências, Notas fiscais e Relatórios."
+                      alt="Tela Receitas e despesas do MDN Flow: filtros por período, tipo, situação, conta e categoria, totais de receitas, despesas e resultado, seis lançamentos de exemplo e os botões Nova despesa e Nova receita. Menu lateral com Dashboard, Agenda, Clientes, Produtos e serviços, Contas a pagar, Contas a receber, Transferências, Notas fiscais e Relatórios."
                       width="1600"
                       height="742"
                       loading="lazy"
@@ -972,15 +953,15 @@
                     <img src="assets/flow/flow-menu.webp" alt="" width="373" height="317" loading="lazy" decoding="async" />
                   </div>
                   <div class="flow flow--totals" aria-hidden="true">
-                    <img src="assets/flow/flow-totais.webp" alt="" width="1078" height="103" loading="lazy" decoding="async" />
+                    <img src="assets/flow/flow-exemplo-totais.webp" alt="" width="1078" height="103" loading="lazy" decoding="async" />
                   </div>
                 </div>
               </div>
-              <p class="product__caption">Tela de receitas e despesas do MDN Flow.</p>
+              <p class="product__caption">Receitas e despesas no MDN Flow. Os lançamentos são de exemplo.</p>
             </div>
             <div class="product__copy">
               <p class="product__kicker">Produto próprio</p>
-              <h3 class="product__title" id="product-title">MDN Flow</h3>
+              <h2 class="product__title" id="product-title">MDN Flow</h2>
               <p class="product__text">
                 Sistema de gestão financeira para negócios: controle de receitas, despesas e saldo.
               </p>
@@ -1041,6 +1022,7 @@
               negócios locais. Desenvolvemos experiências web e soluções digitais com foco em
               apresentação profissional, praticidade e nas necessidades de cada cliente.
             </p>
+            <p class="about__perto" data-reveal="up" style="--t: 0.28"><a href="/criacao-de-sites-olinda-recife/">Criação de sites em Olinda e Recife</a></p>
 
             <ul class="about__highlights">
               <li data-reveal="up" style="--t: 0.36">
@@ -1106,44 +1088,16 @@
       </section>
 
       <!-- ==================== CLIENTES ==================== -->
-      <!-- Faixa de logos em loop. A lista aparece 2x: a cópia (aria-hidden) fecha o loop sem "pulo".
-           Para incluir um cliente: coloque o SVG em assets/clients/ e repita o <li> nos dois grupos. -->
+      <!-- Uma linha parada, cada cliente uma vez. Para incluir um: o arquivo em assets/clients/ (SVG simples ou WebP com 228 px de altura) e um <li>. Nome e logo só com autorização -->
       <section class="clients" data-parada="Clientes" aria-labelledby="clientes-title">
         <div class="container">
           <h2 class="clients__title" id="clientes-title">Clientes que confiam na MDN Solutions</h2>
-        </div>
-        <div class="clients__viewport">
-          <ul class="clients__track">
-              <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/assis-tattoo.svg" alt="Assis Tattoo" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/fuctura.svg" alt="" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/assis-tattoo.svg" alt="" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide" aria-hidden="true"><img src="assets/clients/analu-store.svg" alt="" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/trio-vilela.svg" alt="" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/cliente-l.svg" alt="" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/fuctura.svg" alt="" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/assis-tattoo.svg" alt="" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide" aria-hidden="true"><img src="assets/clients/analu-store.svg" alt="" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/trio-vilela.svg" alt="" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/cliente-l.svg" alt="" width="969" height="749" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/fuctura.svg" alt="" width="451" height="451" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/assis-tattoo.svg" alt="" width="1725" height="2241" loading="lazy" decoding="async" /></li>
-              <li class="clients__item clients__item--wide" aria-hidden="true"><img src="assets/clients/analu-store.svg" alt="" width="1009" height="401" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/trio-vilela.svg" alt="" width="942" height="944" loading="lazy" decoding="async" /></li>
-              <li class="clients__item" aria-hidden="true"><img src="assets/clients/cliente-l.svg" alt="" width="969" height="749" loading="lazy" decoding="async" /></li>
+          <ul class="clients__lista">
+            <li class="clients__item"><img src="assets/clients/fuctura.svg" alt="Fuctura Tecnologia" width="451" height="451" loading="lazy" decoding="async" /></li>
+            <li class="clients__item"><img src="assets/clients/assis-tattoo.webp" alt="Assis Tattoo" width="176" height="228" loading="lazy" decoding="async" /></li>
+            <li class="clients__item clients__item--wide"><img src="assets/clients/analu-store.svg" alt="Analu Store" width="1009" height="401" loading="lazy" decoding="async" /></li>
+            <li class="clients__item"><img src="assets/clients/trio-vilela.svg" alt="Trio Vilela" width="942" height="944" loading="lazy" decoding="async" /></li>
+            <li class="clients__item"><img src="assets/clients/cliente-l.svg" alt="Cliente L" width="969" height="749" loading="lazy" decoding="async" /></li>
           </ul>
         </div>
       </section>
@@ -1175,6 +1129,7 @@
             <li><a class="footer__link" href="#como-funciona">Como funciona</a></li>
             <li><a class="footer__link" href="#sobre">Sobre</a></li>
             <li><a class="footer__link" href="/duvidas/">Dúvidas</a></li>
+            <li><a class="footer__link" href="/criacao-de-sites-olinda-recife/">Sites em Olinda e Recife</a></li>
             <li><a class="footer__link" href="/orcamento/" data-orcamento="" data-origem="rodape">Pedir orçamento</a></li>
           </ul>
         </nav>
@@ -1195,6 +1150,9 @@
       </div>
       <div class="container footer__bottom">
         <p>© <span data-year>2027</span> MDN Solutions. Todos os direitos reservados.</p>
+        <ul class="footer__legais">
+          <li><a class="footer__link" href="/privacidade/">Privacidade</a></li>
+        </ul>
       </div>
     </footer>
     <!-- fim: rodape -->

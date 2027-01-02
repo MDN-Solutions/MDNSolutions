@@ -421,6 +421,7 @@ function ligar() {
     depois(name);
   });
 
+  document.querySelectorAll("form.painel").forEach((f) => f.addEventListener("submit", (e) => e.preventDefault())); // navegador que não conhece method="dialog"
   let pausa = 0;
   campoNome.addEventListener("input", () => {
     estado.nome = campoNome.value;
