@@ -29,7 +29,7 @@ Como era e o que foi recuperado está em [restauracao-animacoes.md](restauracao-
 
 **Duas regras que não se quebram.** O maior texto da primeira tela nunca começa com `opacity: 0` (atrasa o LCP; use `texto` ou `titulo`). E nada que anda sozinho sem fim fica sem botão de pausa (WCAG 2.2.2).
 
-**E uma de medida.** Cada coisa que entra pesa na descida inteira, não só no instante em que aparece. Anime o bloco; deixe a fila para onde a ordem diz alguma coisa. Como medir está em [restauracao-animacoes.md](restauracao-animacoes.md#desempenho).
+**E uma de medida.** Cada coisa que entra pesa na descida inteira, não só no instante em que aparece. Anime o bloco; deixe a fila para onde a ordem diz alguma coisa. Como medir está em [restauracao-animacoes.md](restauracao-animacoes.md#7-desempenho).
 
 **Limpeza.** O observador das entradas se desliga quando a última entra. Os títulos por linha desligam o próprio observador e, no fim, o ouvinte de rolagem. As cenas da inicial têm `destroy()`, que solta o 3D. O que anda sem fim para fora da tela. Voltar pelo histórico (bfcache) tira a cortina.
 
